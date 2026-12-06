@@ -9,7 +9,7 @@
     "check:data": "node scripts/check-data.mjs"
   },
   "dependencies": {
-    "astro": "^7.4.13",
+    "astro": "^7.4.14",
     "marked": "^18.2.1",
     "sanitize-html": "^2.18.2"
   },
