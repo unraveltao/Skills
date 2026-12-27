@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Unravel Skills · Project review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111216;color:#eeeff4;font:14px/1.45 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;overflow:hidden}button,a{font:inherit;color:inherit;cursor:pointer;text-decoration:none}button{border:0;background:none;padding:0}svg{display:block}button:focus-visible,a:focus-visible{outline:2px solid #abafff;outline-offset:4px}
+header,footer,nav,.row,.btn,.group{display:flex;align-items:center}header,footer{justify-content:space-between;padding:0 24px;position:relative;z-index:4;background:#191a20}header{height:68px;border-bottom:1px solid #303137}.row{gap:13px}.title{font-size:16px;letter-spacing:-.35px;font-weight:600}.dim{color:#999da9}.slash{color:#636771;margin:0 1px;font-size:19px}.badge{font-size:11px;font-weight:500;color:#bec2d0;background:#2c2e37;border-radius:5px;padding:3px 8px;letter-spacing:.2px}
+nav{position:absolute;left:50%;transform:translateX(-50%);border:1px solid #36383f;border-radius:9px;padding:3px;background:#121318}nav>*{display:flex;gap:8px;padding:6px 15px;align-items:center;font-size:13px;color:#adafbc}nav span{border-radius:6px;background:#343540;color:white;box-shadow:0 1px 3px #08090a66}nav a:hover,.btn:hover,.group button:hover{background:#2c2e38;color:white}
+.btn{gap:9px;padding:8px 14px;border-radius:7px;font-size:13px;font-weight:500;border:1px solid #3b3d45}.primary{background:#7363e3;border-color:#8977ff;color:white}.primary:hover{background:#8170ef}
+footer{height:39px;border-top:1px solid #303137;color:#a3a5b2;font-size:12px}footer .row{gap:10px}.sep{width:1px;height:15px;margin:0 5px;background:#393a42}.amber{color:#f4be72}.dot{display:inline-block;background:currentColor;height:7px;width:7px;border-radius:50%}
+main{height:calc(100dvh - 107px);overflow:hidden;position:relative;touch-action:none;background-color:#121318;background-image:radial-gradient(#343640 1px,transparent 1.15px);background-size:20px 20px;cursor:grab}#scene{width:1672px;height:832px;position:absolute;transform-origin:top left}#wires{position:absolute;inset:0;overflow:visible}.edge{fill:none;stroke-width:2.2;stroke-linecap:round}.node{position:absolute;transform:translate(-50%,-50%);height:86px;width:86px;display:flex;justify-content:center;align-items:center;border:1.6px solid #565862;border-radius:17px;background:#22242b;box-shadow:0 4px 9px #0003,inset 0 1px 0 #ffffff06;cursor:grab;touch-action:none;user-select:none}
+.node:hover,.node.sel{border-color:#a399fc;box-shadow:0 0 0 4px #847aff22}
+.node:active,main:active{cursor:grabbing}
+.node .caption{position:absolute;top:calc(100% + 13px);left:50%;transform:translateX(-50%);width:max-content;text-align:center;font-weight:600;letter-spacing:-.2px;font-size:16px;line-height:1.3}
+.caption small{font-size:13px;color:#9b9fab;font-weight:400;letter-spacing:.1px;display:block;margin-top:4px}
+.node.agent{width:201px;height:103px;gap:15px;border-radius:16px;border-color:#8e81eb;background:#282538;box-shadow:0 0 0 4px #8a74ff15}
+.agent b{font-size:19px;letter-spacing:-.3px}.agent .agenttext{text-align:left;line-height:1.35}.agent small{display:block;color:#c0bdeb;font-size:12px}.agent .tool{position:absolute;bottom:-26px;background:#121318;color:#b5aaf7;left:55%;font-size:12px;padding:2px}
+.node.git{border-radius:100%;width:72px;height:72px;border-style:dashed;border-color:#a693fc;background:#262435}
+.node.owner{border-color:#d29e5d;background:#302920}.node.next{border-style:dashed;background:#1a1b21}.node.notion{border-top-left-radius:40px;border-bottom-left-radius:40px}.node.pr{border-color:#8a80d8}.node.linear{background:#25273b;border-color:#736fbe}
+.port{position:absolute;width:12px;height:12px;transform:translate(-50%,-50%);border:2px solid #9296a4;background:#22232b;border-radius:50%;pointer-events:none}.port.diamond{border-radius:2px;transform:translate(-50%,-50%) rotate(45deg)}
+#controls,.key{position:absolute;bottom:24px;z-index:2}.group{left:24px;background:#202127;border:1px solid #383a43;border-radius:9px;padding:4px;gap:2px;box-shadow:0 3px 8px #05050822}.group button{display:grid;place-items:center;min-width:34px;height:32px;border-radius:5px;color:#c4c6d0}.group button#percent{min-width:54px;font-size:13px}.key{right:26px;color:#b0b3c0;display:flex;align-items:center;gap:11px;font-size:12px}.key i{width:24px;border-top:2px solid #9295a3;margin-left:12px}.key i.dash{border-top:2px dashed #ad99ff}.key i.loop{border-top:2px dashed #efa858}
+#info{max-height:calc(100% - 40px);overflow:auto;z-index:3;position:absolute;left:22px;top:20px;background:#202128;border:1px solid #454750;box-shadow:0 14px 50px #0007;border-radius:14px;width:min(326px,90%);padding:20px;cursor:auto}#info h2{font-size:20px;margin:12px 0 5px}#info p{color:#c6c8d2;line-height:1.6;font-size:14px;margin:10px 0 18px}#info .row{justify-content:space-between}#info h4{font-size:11px;letter-spacing:1.3px;color:#a6a9b5;margin:17px 0 6px}#info .link{display:block;padding:7px 0;color:#c1baff;text-align:left}#info .link:hover{text-decoration:underline}#info .status{font-size:12px;letter-spacing:.45px;color:#d6cbff}#info .close{font-size:22px;color:#bdc0cb}
+@media(max-width:1050px){.brand,.explain,.key,.slash{display:none}.title{font-size:14px}.row{gap:7px}header,footer{padding:0 12px}}@media(max-width:760px){nav{position:static;transform:none}.badge,.title,.primary,nav span,.hide{display:none}header{height:56px}main{height:calc(100dvh - 95px)}}
+</style></head>
+<body>
+<header>
+<div class="row"><svg width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="#79aaff" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"><path d="M3 10 16 3 29 10 16 17Z" fill="#7899ff" stroke="none"/><path d="M3 16l13 7 13-7M3 22l13 7 13-7"/></svg><span class="brand title">Unravel Skills</span><span class="slash">/</span><span class="title">Design review</span><span class="badge">Draft PR #101</span></div>
+<nav><span><i data-ico="flow"></i>Canvas</span><a href="skills-review.html?theme=dark" id="view"><i data-ico="layers"></i>Archify</a></nav>
+<div class="row"><button class="btn" id="reset"><i data-ico="undo"></i>Reset layout</button><a class="btn primary" href="skills-review.workflow.json" download><i data-ico="download"></i>Workflow JSON</a></div></header>
+<main id="canvas"><div id="scene"><svg id="wires" width="1672" height="832"></svg></div>
+<div id="controls" class="group"><button id="fit" title="Fit workflow" data-ico="fit"></button><div class="sep"></div><button id="minus" title="Zoom out" data-ico="minus"></button><button id="percent" title="Actual size">100%</button><button id="plus" title="Zoom in" data-ico="plus"></button></div>
+<div class="key"><i></i>Workflow<i class="dash"></i>Reference<i class="loop"></i>Revision</div>
+<aside id="info" aria-label="Node details" hidden></aside></main>
+<footer><div class="row"><span class="dot amber"></span> Awaiting review <span class="sep"></span> 12 nodes · 13 links</div><div class="row explain">Drag to arrange &nbsp; · &nbsp; Select for details &nbsp; · &nbsp; Scroll to zoom</div><span>Design preview · Offline</span></footer>
+<script>
+const model=/*DATA*/null,marks=/*MARKS*/null;
+
+const $=id=>document.getElementById(id),scene=$('scene'),canvas=$('canvas'),info=$('info');
+const paths={
+flow:'M8 12h3a3 3 0 0 0 3-3V7h3m-7 5q4 0 4 4v1h3M2 9h6v6H2zM17 4h5v5h-5zM17 15h5v5h-5z',
+layers:'m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',
+undo:'M3 5v6h6M4 10a8.5 8.5 0 1 1 1 7',download:'M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5',fit:'M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5',minus:'M5 12h14',plus:'M5 12h14M12 5v14',
+grill:'M9 18H8l-5 3 1-6a8 8 0 0 1-1-4c0-5 4-9 9-9s9 4 9 9-4 8-9 8M9 8a3 3 0 1 1 4 3q-1 .5-1 1.5m0 3h.01',
+git:'M6 8v8M6 16c0-5 12-1 12-8M6 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 1 0 0 5m12 0a2.5 2.5 0 1 0 0-5 2.5 2.5 0 1 0 0 5M6 21a2.5 2.5 0 1 0 0-5 2.5 2.5 0 1 0 0 5',
+arch:'M9 2h6v5H9zM2 16h6v5H2zM16 16h6v5h-6zM5 16v-5h14v5m-7-5V7',
+visual:'M2 12q10-17 20 0-10 17-20 0zM15 12a3 3 0 1 0-6 0 3 3 0 1 0 6 0',
+owner:'M14 7a4 4 0 1 0-8 0 4 4 0 1 0 8 0M3 20v-1a6 6 0 0 1 6-6h2m2 4 3 3 6-7',
+next:'M5 22V3q3-2 7 0t8 0v11q-4 2-8 0t-7 0'};
+function lineIcon(id,size=16,color='currentColor'){return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="'+color+'" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"><path d="'+paths[id]+'"/></svg>'}
+document.querySelectorAll('[data-ico]').forEach(el=>el.innerHTML=lineIcon(el.dataset.ico));
+const palette={grill:'#bca2ff',git:'#c3acff',arch:'#67dbc8',visual:'#64cfb6',owner:'#f3ba6e',next:'#a5a8b7',ci:'#62acff',linear:'#9092ff'};
+const defaults={notion:[105,405],grill:[296,405],issue:[487,405],linear:[487,166],agent:[744,405],git:[744,650],pr:[970,405],ci:[1184,219],arch:[1100,625],visual:[1279,625],owner:[1410,405],next:[1580,405]};
+const nodes={},pos={...defaults},byId=Object.fromEntries(model.nodes.map(n=>[n.id,n]));
+const details={
+notion:['Project context','Start with the project brief. Record the goal and constraints before proposing a workflow. This preview does not read or write a live workspace.'],
+grill:['Skill · discovery','Clarify the intended outcome, the steps that must stay fixed and the decisions Codex can make. Capture acceptance criteria separately.'],
+issue:['GitHub · scope','Review the three linked issues. Keep the visual decision in #99 separate from the draft changes in #101.'],
+linear:['Tracking · linked issues','#98 ↔ E-287 · #99 ↔ E-288 · #100 ↔ E-289. Linear tracks progress. Approval stays with the project owner.'],
+agent:['Codex · external agent','Propose a change on a design branch. Preserve manual edits. If any acceptance criterion needs to change, ask for a separate decision.'],
+git:['Skill · proposed','Optional instructions for branch naming, small commits and opening a draft PR. This attachment illustrates the design, with no automatic invocation.'],
+pr:['GitHub · draft','Review the changes in PR #101. The interactive preview lives on a separate branch based on the draft.'],
+ci:['Validator · repository','Check the repository build and required checks for the exact revision under review. A rendered preview alone cannot clear this gate.'],
+arch:['Renderer · Archify','Render the same 12 nodes and 13 links with the native workflow renderer. Open Archify above for the original lane layout.'],
+visual:['Validator · preview','L0 checks the shape of the workflow. L1 checks rendered nodes, links, tool marks and browser interactions. Inspect labels and line crossings in the captures.'],
+owner:['Decision · awaiting review','Compare the draft with the agreed criteria and inspect both views. Approve the design for handoff or request changes from Codex. Neither path merges code.'],
+next:['Handoff · planned','After approval, package the agreed workflow, acceptance criteria and evidence for implementation. No release is triggered here.']};
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+function port(id,side,offset=0,diamond=false){
+ const p=document.createElement('i');p.className='port'+(diamond?' diamond':'');
+ p.style.left=side==='L'?'0':side==='R'?'100%':'50%';p.style.top=side==='T'?'0':side==='B'?'100%':'calc(50% + '+offset+'px)';nodes[id].append(p)
+}
+for(const n of model.nodes){
+ const id=n.id,el=nodes[id]=document.createElement('button');el.className='node '+id;el.dataset.id=id;el.setAttribute('aria-label',n.label);
+ const m=marks.find(v=>v.id===n.brand),size=id==='git'?34:42;
+ const logo=m?'<svg class="logo" viewBox="0 0 '+m.viewBox+' '+m.viewBox+'" width="41" height="41" fill="'+(palette[id]||'#f6f7fc')+'"><path d="'+m.path+'"/></svg>':lineIcon(id,size,palette[id]);
+ el.innerHTML=logo+(id==='agent'?'<span class="agenttext"><b>Codex</b><small>Design branch</small></span><span class="tool">Skill</span>':'<span class="caption">'+esc(n.label)+'<small>'+esc(n.sublabel)+'</small></span>');
+ scene.append(el);el.onclick=()=>{if(!moved)inspect(id)};el.onkeydown=()=>moved=false
+}
+for(const id of ['grill','issue','agent','pr','ci','arch','visual','next'])port(id,'L');
+for(const id of ['notion','grill','issue','linear','agent','ci','arch','visual','owner'])port(id,'R');
+for(const offset of [-13,13]){port('pr','R',offset);port('owner','L',offset)}
+port('agent','T');port('agent','B',0,true);port('owner','T');port('git','T',0,true);
+function draw(){
+ for(const [id,[x,y]] of Object.entries(pos)){nodes[id].style.left=x+'px';nodes[id].style.top=y+'px'}
+ let out='';
+ for(const e of model.edges){
+ const [x,y]=pos[e.from],[u,v]=pos[e.to],a=x+nodes[e.from].offsetWidth/2+5,b=u-nodes[e.to].offsetWidth/2-7;
+ let color=e.variant==='security'?'#dda25f':e.variant==='dashed'?'#ae99ff':e.variant==='emphasis'?'#ada3ee':'#959ba9';
+ let start=y+(e.from==='pr'?(e.to==='ci'?-13:13):0),end=v+(e.to==='owner'?(e.from==='ci'?-13:13):0);
+ let bend=Math.max(42,(b-a)*.5),path='M'+a+' '+start+' C'+(a+bend)+' '+start+' '+(b-bend)+' '+end+' '+b+' '+end,tx=(a+b)/2,ty=start-18;
+ if(e.id==='issue-linear'){let t=u+50,r=Math.max(a,t)+85;path='M'+a+' '+y+' C'+r+' '+y+' '+r+' '+v+' '+t+' '+v;tx=(a+t)/2+65;ty=(y+v)/2}
+ if(e.id==='git-agent'){let mid=(y+v)/2;path='M'+x+' '+(y-41)+' C'+x+' '+mid+' '+u+' '+mid+' '+u+' '+(v+59)}
+ if(e.id==='owner-agent'){const top=Math.min(y-120,v-120,pos.ci[1]-140);path='M'+x+' '+(y-48)+' V'+(top+50)+' Q'+x+' '+top+' '+(x-50)+' '+top+' H'+(u+50)+' Q'+u+' '+top+' '+u+' '+(top+50)+' V'+(v-59);tx=(x+u)/2;ty=top}
+ out+='<defs><marker id="arr'+e.id+'" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4 0 8Z" fill="'+color+'"/></marker></defs><path class="edge" stroke="'+color+'" d="'+path+'" marker-end="url(#arr'+e.id+')" '+(['security','dashed'].includes(e.variant)?'stroke-dasharray="6 7"':'')+'/>';
+ if(e.label)out+='<g transform="translate('+tx+' '+ty+')"><rect x="-32" y="-12" width="64" height="24" rx="8" fill="#16171e"/><text text-anchor="middle" y="4" fill="'+color+'" font-size="13">'+esc(e.label)+'</text></g>'
+ }
+ $('wires').innerHTML=out
+}
+
+function closeInfo(){info.hidden=true;Object.values(nodes).forEach(el=>el.classList.remove('sel'))}
+function inspect(id){
+ closeInfo();nodes[id].classList.add('sel');info.hidden=false;info.style.left=nodes[id].getBoundingClientRect().left<365?'auto':'22px';info.style.right=info.style.left==='auto'?'22px':'auto';
+ info.innerHTML='<div class="row"><span class="status">'+details[id][0]+'</span><button class="close" aria-label="Close">×</button></div><h2>'+esc(byId[id].label)+'</h2><p>'+details[id][1]+'</p>';
+ info.querySelector('.close').onclick=closeInfo;
+ for(const [key,other,title] of [['to','from','INPUTS'],['from','to','OUTPUTS']]){
+ const edges=model.edges.filter(e=>e[key]===id);if(!edges.length)continue;
+ const h=document.createElement('h4');h.textContent=title;info.append(h);
+ for(const e of edges){const item=document.createElement('button');item.className='link';item.textContent=(e.label?e.label+' → ':'')+byId[e[other]].label;item.onclick=()=>inspect(e[other]);info.append(item)}
+ }
+}
+let sx=0,sy=0,z=1,drag=null,moved=false;
+function transform(){scene.style.transform='translate('+sx+'px,'+sy+'px) scale('+z+')';canvas.style.backgroundPosition=sx+'px '+sy+'px';canvas.style.backgroundSize=(20*z)+'px '+(20*z)+'px';$('percent').textContent=Math.round(z*100)+'%'}
+function fit(){
+ let xs=Object.values(pos).map(p=>p[0]),ys=Object.values(pos).map(p=>p[1]);
+ let l=Math.min(0,Math.min(...xs)-105),r=Math.max(1672,Math.max(...xs)+92),t=Math.min(0,Math.min(...ys)-160),b=Math.max(832,Math.max(...ys)+170);
+ z=Math.min(canvas.clientWidth/(r-l),canvas.clientHeight/(b-t));sx=(canvas.clientWidth-(l+r)*z)/2;sy=(canvas.clientHeight-(t+b)*z)/2;transform()
+}
+function zoom(next,x=canvas.clientWidth/2,y=canvas.clientHeight/2){next=Math.min(3,Math.max(.12,next));sx=x-(x-sx)*next/z;sy=y-(y-sy)*next/z;z=next;transform()}
+canvas.onpointerdown=e=>{
+ if(e.button!==0||e.target.closest('#controls,#info'))return;
+ const el=e.target.closest('.node'),id=el?.dataset.id;moved=false;
+ drag={id,x:e.clientX,y:e.clientY,origin:id?pos[id]:[sx,sy]};(el||canvas).setPointerCapture(e.pointerId);
+ if(!el)closeInfo()
+};
+canvas.onpointermove=e=>{
+ if(!drag)return;let dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+ if(!moved&&Math.hypot(dx,dy)<4)return;
+ moved=true;let [x,y]=drag.origin;
+ if(drag.id){pos[drag.id]=[x+dx/z,y+dy/z];draw()}else{sx=x+dx;sy=y+dy;transform()}
+};
+canvas.onpointerup=canvas.onpointercancel=()=>drag=null;
+canvas.addEventListener('wheel',e=>{if(e.target.closest('#info'))return;e.preventDefault();zoom(z*Math.exp(-.0015*e.deltaY),e.clientX,e.clientY-canvas.getBoundingClientRect().top)},{passive:false});
+$('minus').onclick=()=>zoom(z/1.2);$('plus').onclick=()=>zoom(z*1.2);$('percent').onclick=()=>zoom(1);$('fit').onclick=fit;$('reset').onclick=()=>{closeInfo();Object.assign(pos,defaults);draw();fit()};
+window.onkeydown=e=>{if(e.key==='Escape')closeInfo()};window.onresize=fit;draw();fit();
+</script></body></html>
