@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "nodes": {
+    "source": {
+      "operation": "read.fixture",
+      "path": "skills/readme/SKILL.md"
+    },
+    "unrivel": {
+      "definition": "unrivel.node.json"
+    },
+    "check": {
+      "operation": "verify.fragments",
+      "requiredHeadings": [
+        "Core rules",
+        "Verification contract"
+      ],
+      "requireProvenance": true
+    }
+  },
+  "bindings": {
+    "unrivel.document": "source.markdown",
+    "check.fragments": "unrivel.fragments"
+  }
+}
