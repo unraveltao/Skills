@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Unrivel Skill · Node lab</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#121318 radial-gradient(#30313b .8px,transparent 1px) 0 0/20px 20px;color:#efeff6;font:14px/1.45 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color-scheme:dark;--mut:#a2a6b8;--lilac:#b8a6ff;--line:#383a46;--green:#68dabb;--gold:#f7bc73}
+button,input,select,textarea,a{font:inherit;color:inherit}button,a{cursor:pointer;background:none;border:0;padding:0;text-decoration:none}button:hover,a:hover{color:white;filter:brightness(1.18)}button:focus-visible,a:focus-visible,select:focus,input:focus,textarea:focus{outline:2px solid var(--lilac);outline-offset:2px}h1,h2,h3,p{margin:0}svg{display:block;flex:none}header,.row,.spread,.btn,.card,.tabs,.pin,.port,.pill,.toggle,label.check,footer{display:flex;align-items:center;gap:10px}.spread,header,footer{justify-content:space-between}
+header{height:68px;background:#1c1d24;border-bottom:1px solid #343541;padding:0 2.5vw}header .row{gap:14px}header b{font-size:16px;letter-spacing:-.3px}.slash{font-size:20px;color:#606473}.mut{color:var(--mut)}.sm{font-size:12.5px}.btn{border:1px solid #434552;border-radius:8px;background:#272932;padding:9px 14px;font-size:13px;font-weight:500;gap:8px;justify-content:center}.btn.primary{background:#7864e6;border-color:#917ff5;color:white}.pill{width:max-content;font-size:12px;padding:4px 9px;border-radius:6px;color:#b9bccc;background:#30313c;gap:6px}.pill.v{color:#c6b7ff;background:#373052}.good{color:var(--green)!important}.bad{color:var(--gold)!important}.purple{color:var(--lilac)}.dot{display:inline-block;border-radius:50%;width:7px;height:7px;background:currentColor}
+main{max-width:1596px;margin:auto;padding:0 24px}.flow{height:185px;display:grid;grid-template-columns:1fr minmax(100px,1fr) 1fr minmax(100px,1fr) 1fr;align-items:center;max-width:1210px;margin:auto}
+.card{height:80px;border-radius:14px;border:1.6px solid #50535e;background:#22242c;position:relative;text-align:left;gap:16px;padding:0 21px;box-shadow:0 6px 20px #0003}.card strong{display:block;font-size:16px;margin-bottom:3px;letter-spacing:-.25px}.card small{color:#afb1c2;font-size:12.5px}.card.active{background:#2b283f;border-color:#ac95ff;box-shadow:0 0 0 4px #8976ee20}.card .status{position:absolute;top:-8px;right:-6px;display:grid;place-items:center;background:#23443b;border:1px solid #63d4ae;border-radius:50%;width:21px;height:21px;color:#92f1d2}.card.warn .status{background:#674328;border-color:#d69d54;color:#ffd28e}
+.wire{display:grid;place-items:center;position:relative;background:#8f96a8;height:2px}.wire:before,.wire:after{content:'';position:absolute;top:-5px;width:9px;height:9px;border:2px solid #abadb9;border-radius:50%;background:#292a32;z-index:2}.wire:before{left:-5px}.wire:after{right:-5px}.wire b{position:absolute;top:-4px;right:10px;border-left:8px solid #abb1c5;border-top:5px solid transparent;border-bottom:5px solid transparent}.wire span{position:absolute;bottom:11px;padding:1px 6px;font:12px monospace;background:#15161e;color:#c7c9d6}.wire em{position:absolute;top:12px;font-size:12px;font-style:normal;color:var(--green)}
+.workspace{display:grid;grid-template-columns:28% 42% 30%;border:1px solid #3b3d49;background:#1c1d24;border-radius:15px;box-shadow:0 14px 50px #0003;overflow:hidden}
+section{min-width:0;padding:23px 25px 20px}section.middle{background:#21222b;border-inline:1px solid #3b3d49;padding-inline:30px}h2{font-size:17px;font-weight:600;letter-spacing:-.35px}.head{height:31px;margin-bottom:17px}.tabs{gap:25px;border-bottom:1px solid var(--line);margin-bottom:19px}.tabs button{color:#acafc0;font-size:13.5px;line-height:37px;padding:0 0 3px}.tabs button.active{color:#c1afff;border-bottom:2px solid #a68aff;font-weight:600}.link{color:var(--lilac);font-size:13px}
+.caption{font-size:11px;font-weight:600;letter-spacing:1.4px;text-transform:uppercase;color:var(--mut)}.mono,code,pre,textarea{font-family:ui-monospace,'SFMono-Regular',Consolas,monospace;font-size:12px;line-height:1.6}pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0}.path{display:flex;align-items:center;gap:7px;margin-top:7px;font-size:13px;color:#d2d3df;overflow-wrap:anywhere}.box,.list,.pin,.field input,.field select,textarea,.smallselect{border-radius:8px;background:#18191f;border:1px solid #3f414e}.list{margin:11px 0 16px;overflow:hidden;background:#24262f}.port{cursor:grab;padding:11px 12px;gap:8px}.port+.port,.check+.check,.frag+.frag{border-top:1px solid #393b46}.port .type{margin-left:auto}.port.on{background:#302d45}.type{font-size:11.5px;color:#b4b7c7;background:#343742;border-radius:5px;padding:2px 7px}.on .type{color:#d0c3ff;background:#493e70}.snippet{height:189px;background:#16171d;overflow:auto;padding:14px;line-height:1.72;color:#c1c4d5;margin:10px 0 9px}.snippet b{color:var(--lilac)}.field{display:block;margin-bottom:15px;min-width:0}.field>span,.label{display:block;font-size:13px;font-weight:500;color:#dddde9;margin-bottom:7px}.field input,.field select,.smallselect{width:100%;min-height:39px;padding:8px 11px;font-size:13.5px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:15px}.pin{min-height:40px;padding:9px 11px;border-color:#62578b;background:#29263c;color:#ccbeff;font-size:13px;margin-bottom:16px;width:100%}.pin:hover,.over{border-color:var(--lilac);background:#38304e}.grid{display:grid;grid-template-columns:1fr 1fr;gap:7px 9px;margin:8px 0 17px}.check{border:1px solid #41424f!important;padding:9px 11px;background:#262832;border-radius:7px;gap:9px!important;font-size:13px;cursor:pointer}.check:has(:checked){border-color:#655991!important;background:#312e47;color:#e4dcff}.check input,.toggle input{accent-color:#9277f8;height:16px;width:16px;flex:none;margin:0;cursor:pointer}.toggle{justify-content:space-between;cursor:pointer;margin-bottom:16px}.toggle input{appearance:none;width:34px;height:20px;border-radius:13px;background:#484954;display:flex;align-items:center;padding:3px}.toggle input:checked{background:#896ff1;justify-content:flex-end}.toggle input:after{content:'';background:white;border-radius:50%;width:14px;height:14px}
+.frag{padding:12px 13px;display:block;text-align:left;width:100%;line-height:1.5}.frag:hover{background:#2e303d}.frag .sub{color:var(--mut);font-size:12px;margin-top:4px}.panel{border-radius:10px;border:1px solid #325750;background:#1c332f;padding:14px 15px;margin-top:16px}.panel.warn{border-color:#695034;background:#342b22}.panel p{font-size:13px;margin-top:7px;color:#c0d6d0}.panel.warn p{color:#e9cbaa}.state{margin-bottom:10px}.tight{margin-top:16px;padding-top:17px;border-top:1px solid #393a47}.empty{padding:21px 15px;color:#a4a7ba}.rule{margin:10px 0;display:flex;align-items:center;gap:7px;font-size:13px}.editor{width:100%;height:336px;resize:vertical;padding:13px;white-space:pre;overflow:auto;color:#d0c9ff;tab-size:2}#errors:not(:empty){padding:10px 13px;margin:8px 0;color:#ffbe8a;background:#4a372d;border-radius:6px;font-size:13px}footer{padding:13px 3px 20px;font-size:12px;color:#999daf}.space{margin-top:17px}.lil{color:#b9a7ff}dialog{background:#23242c;color:#f3f4fa;border:1px solid #454856;border-radius:13px;padding:22px;width:min(700px,92vw)}dialog::backdrop{background:#030409ac;backdrop-filter:blur(3px)}dialog pre{margin-top:17px;background:#17181f;max-height:62vh;overflow:auto;padding:16px;color:#d7d9e9}.wrap{overflow-wrap:anywhere}#body{max-height:530px;overflow:auto;scrollbar-width:thin}#body .field:last-child{margin:0}
+@media(max-width:1250px){section,section.middle{padding:18px 16px}.grid{gap:6px}.card{gap:9px;padding-inline:12px}.card strong{font-size:14px}.flow{height:155px;grid-template-columns:1fr .65fr 1fr .65fr 1fr}.check{padding:8px;font-size:12px}.hide{display:none}}
+@media(max-width:1010px){.workspace{grid-template-columns:1fr 1.4fr}.workspace section:last-child{grid-column:1/-1;border-top:1px solid var(--line)}.card{justify-content:center}.card small,.wire em,header .slash,header .minor{display:none}.wire span{font-size:10px}.tabs{gap:14px}.card strong{font-size:13px}.card svg{width:23px}.card{height:65px}main{padding:0 12px}}
+@media(max-width:720px){.workspace{display:block}.workspace section.middle{border:1px solid var(--line)}.flow{grid-template-columns:1fr 24px 1fr 24px 1fr;height:124px}.card{padding:9px 1px;height:84px;flex-direction:column;gap:4px;text-align:center}.wire span,header b,footer .mut{display:none}.card strong{font-size:11px}header .row{gap:7px}.btn{font-size:12px;padding:8px}.grid{grid-template-columns:1fr}header{height:58px}.snippet{height:105px}.card .status svg{width:12px}#body{max-height:none}.path{font-size:12px}.head{margin-bottom:10px}}
+</style></head><body>
+<header><div class="row"><i data-icon="layers" data-color="#8ba8ff"></i><b>Unravel Skills</b><span class="slash">/</span><b class="minor">Node lab</b><span class="pill minor">Draft</span></div>
+<div class="row"><a class="mut sm minor" href="canvas.html">Project canvas</a><button class="btn" id="import"><i data-icon="upload"></i>Import definition</button><input hidden type="file" id="jsonFile" accept=".json"><button class="btn primary" id="export"><i data-icon="save"></i>Export draft</button></div></header>
+<main>
+<div class="flow">
+<button class="card" id="sourceCard"><i data-icon="file" data-color="#8abfff"></i><span><strong>Read Skill</strong><small>SKILL.md</small></span><span class="status"></span></button>
+<div class="wire"><b></b><span id="firstWire">markdown</span><em id="inCount"></em></div>
+<button class="card active" id="mainCard"><i data-icon="layers" data-color="#baa7ff"></i><span><strong id="nodeName">Unrivel Skill</strong><small>Extract sections</small></span><span class="status"></span></button>
+<div class="wire"><b></b><span>fragments[]</span><em id="outCount"></em></div>
+<button class="card" id="checkCard"><i data-icon="shield" data-color="#6ddabb"></i><span><strong>Validate</strong><small id="gateTitle">Review contract</small></span><span class="status"></span></button>
+</div>
+<div class="workspace">
+<section><div class="spread head"><h2 class="row"><i data-icon="in"></i>Input</h2><button id="loadText" class="link">Open .md</button><input type="file" hidden id="mdFile" accept=".md,.txt"></div>
+<div class="caption">Read Skill &nbsp; / &nbsp; Output</div><div class="path" id="path"></div>
+<div class="list" id="ports"></div>
+<div class="spread"><span class="caption">Source preview</span><button id="see" class="link">View file</button></div>
+<pre class="box snippet" id="sample"></pre>
+<div class="spread"><span class="sm mut" id="summary"></span><button class="link" id="reset">Reset demo</button></div>
+</section>
+<section class="middle"><div class="spread head"><h2 id="editorTitle" class="row"></h2><span class="pill v" id="version"></span></div>
+<div class="tabs" id="tabs"><button data-tab="params">Parameters</button><button data-tab="map">Bindings</button><button data-tab="def">Definition</button></div>
+<div id="errors" role="alert"></div><div id="body"></div></section>
+<section><div class="spread head"><h2 class="row"><i data-icon="out"></i>Output</h2><button class="link mono" id="showJson">{ } JSON</button></div>
+<div id="answer"></div></section>
+</div><footer><div class="row"><span class="dot good"></span>Offline preview <span class="mut">· &nbsp; Markdown sections only &nbsp; · &nbsp; No AI calls</span></div><div id="feedback" role="status"></div></footer>
+</main><dialog id="modal"><div class="spread"><h2 id="mt"></h2><button class="btn" id="close">Close</button></div><pre id="full"></pre></dialog>
+<script>
+const original=/*ORIGINAL*/null;
+const $=k=>document.getElementById(k),copy=x=>JSON.parse(JSON.stringify(x)),safe=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),json=x=>JSON.stringify(x,null,2);
+const icons={layers:'m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',file:'M14 2H5v20h14V7zM14 2v6h5M8 12h8M8 16h5',shield:'M12 2 3 6v5q0 7 9 11 9-4 9-11V6zM8 12l3 3 5-6',save:'M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5',upload:'M12 16V3M7 8l5-5 5 5M4 16v5h16v-5',in:'M3 12h12m-5-5 5 5-5 5M15 3h6v18h-6',out:'M10 12h11m-5-5 5 5-5 5M10 3H3v18h7',yes:'m5 12 5 5 9-10',no:'M6 6l12 12M6 18 18 6',arrow:'M4 12h16m-6-6 6 6-6 6',link:'m10 14 4-4M7 11l-3 3a4 4 0 0 0 6 6l4-4M17 13l3-3a4 4 0 1 0-6-6l-4 4',chev:'M9 6l6 6-6 6',drag:'M9 5h.1M15 5h.1M9 12h.1M15 12h.1M9 19h.1M15 19h.1'};
+function svg(id,n=17,color='currentColor'){return '<svg width="'+n+'" height="'+n+'" viewBox="0 0 24 24" fill="none" stroke="'+color+'" stroke-width="'+(id==='drag'?3:1.8)+'" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[id]+'"/></svg>'}
+document.querySelectorAll('[data-icon]').forEach(e=>e.innerHTML=svg(e.dataset.icon,e.closest('.card')?34:e.closest('h2')?19:e.closest('header')&&e.dataset.color?29:16,e.dataset.color));
+function download(name,text){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+function show(title,text){$('mt').textContent=title;$('full').textContent=text;$('modal').showModal()}
+$('close').onclick=()=>$('modal').close();
+let spec,flow,source,parameters,output,verdict,tab='params',sections,dirtyDef=false;
+const schema=original.definition.parameters.properties;
+const types={'source.markdown':'markdown','source.path':'string','source.count':'integer','unrivel.fragments':'fragment[]','unrivel.bundle':'markdown'};
+const destinations={'unrivel.document':'markdown','check.fragments':'fragment[]'};
+function insist(ok,message){if(!ok)throw new Error(message)}
+function validateSpec(n){
+ insist(n?.schemaVersion===1&&n.id==='unrivel'&&n.operation==='markdown.extractH2','Choose a v1 Unrivel definition. Unknown operations cannot run.');
+ insist(typeof n.title==='string'&&n.title.trim()&&n.title.length<48&&typeof n.version==='string'&&n.version.length<20,'Check the node title and version.');
+ for(const k of ['inputs','outputs'])insist(Object.keys(n[k]||{}).length===Object.keys(original.definition[k]).length&&Object.entries(original.definition[k]).every(([id,v])=>n[k]?.[id]?.type===v.type&&n[k]?.[id]?.required===v.required),'Incompatible '+k+'. Check port types.');
+ const props=n.parameters?.properties;
+ insist(n.parameters?.type==='object'&&props&&Object.keys(props).length<=10&&Array.isArray(n.parameters.required)&&Object.keys(schema).every(k=>Object.hasOwn(props,k)&&n.parameters.required.includes(k)),'The extractor requires parts, maxParts, order, provenance and label.');
+ for(const [k,v] of Object.entries(props)){
+ if(!Object.hasOwn(schema,k)){
+ insist(/^meta_[a-z][a-z0-9_]{0,30}$/.test(k)&&v&&typeof v.title==='string'&&v.title.length<=60,'Additional fields must use meta_ names.');
+ insist((v.type==='string'&&typeof v.default==='string'&&(v.enum?Array.isArray(v.enum)&&v.enum.every(s=>typeof s==='string')&&v.enum.includes(v.default):Number.isInteger(v.maxLength)&&v.maxLength>=v.default.length&&v.maxLength<=120))||(v.type==='boolean'&&typeof v.default==='boolean'),'Metadata supports text, choices or switches.');continue
+ }
+ insist(v&&v.type===schema[k].type&&typeof v.title==='string'&&v.title.trim()&&v.title.length<=64,'Invalid field definition for '+k);
+ if(v.type==='array')insist(v.items?.type==='string'&&v['x-optionsFrom']==='document.h2'&&v.uniqueItems===true&&v.minItems===1&&Array.isArray(v.default)&&v.default.length>0&&v.default.every(s=>typeof s==='string')&&new Set(v.default).size===v.default.length,'Use unique section names from document.h2.');
+ if(v.type==='boolean')insist(typeof v.default==='boolean','Use true or false for '+k);
+ if(v.type==='integer')insist([v.minimum,v.default,v.maximum].every(Number.isInteger)&&v.minimum>=1&&v.minimum<=v.default&&v.default<=v.maximum&&v.maximum<=100,'Invalid integer range.');
+ if(k==='order')insist(Array.isArray(v.enum)&&v.enum.length>0&&v.enum.every(s=>schema.order.enum.includes(s))&&v.enum.includes(v.default),'Choose source or selection order.');
+ if(k==='label')insist(!v.enum&&typeof v.default==='string'&&v.default.trim()&&Number.isInteger(v.maxLength)&&v.maxLength<=120&&v.default.length<=v.maxLength,'Invalid bundle name.');
+ }
+}
+function splitDoc(markdown){
+ const lines=markdown.replace(/\r\n?/g,'\n').split('\n'),starts=[];let fence=null;
+ lines.forEach((l,i)=>{
+ const f=l.match(/^ {0,3}([`]{3,}|~{3,})(.*)$/);
+ if(fence){if(f&&f[1][0]===fence[0]&&f[1].length>=fence.length&&!f[2].trim())fence=null;return}
+ if(f){fence=f[1];return}
+ const match=l.match(/^ {0,3}##[ \t]+(.+?)\s*$/);if(match)starts.push({heading:match[1].replace(/\s+#+$/,'').trim(),index:i});
+ });
+ insist(!fence,'Unclosed code fence. Check the source file.');
+ insist(starts.length<=120,'Choose a file with at most 120 sections.');
+ insist(new Set(starts.map(x=>x.heading)).size===starts.length,'Duplicate section names. Rename them before mapping.');
+ return starts.map(({heading,index},i)=>{let end=starts[i+1]?.index??lines.length;while(end>index&&!lines[end-1].trim())end--;return {heading,start:index+1,end,text:lines.slice(index,end).join('\n')}});
+}
+function loadSkill(md,path){const found=splitDoc(md);sections=found;source={markdown:md,path,count:found.length}}
+function apply(n){
+ validateSpec(n);spec=copy(n);
+ parameters=Object.fromEntries(Object.entries(spec.parameters.properties).map(([key,prop])=>[key,copy(prop.default)]));dirtyDef=false;
+}
+function bound(dest,records){
+ const ref=flow.bindings[dest];insist(types[ref]===destinations[dest],dest+' expects '+destinations[dest]+'. Received '+(types[ref]||'no value')+' from '+ref+'.');
+ const [node,field]=ref.split('.');return records[node][field]
+}
+function execute(){
+ output=null;verdict=null;
+ try{
+ const doc=bound('unrivel.document',{source}),actual=splitDoc(doc),p=parameters,defs=spec.parameters.properties;
+ insist(p.label.length<=defs.label.maxLength&&p.label.trim(),'Enter a bundle name.');
+ insist(Number.isInteger(p.maxParts)&&p.maxParts>=defs.maxParts.minimum&&p.maxParts<=defs.maxParts.maximum,'Section limit is outside the allowed range.');
+ insist(p.parts.length&&p.parts.length<=p.maxParts,'Select between 1 and '+p.maxParts+' sections.');
+ const rows=p.parts.map(h=>actual.find(x=>x.heading===h));insist(rows.every(Boolean),'One or more selected sections are missing. Update your selection.');
+ if(p.order==='Source order')rows.sort((a,b)=>a.start-b.start);
+ const fragments=rows.map(({heading,text,start,end})=>({heading,text,...(p.provenance?{source:{path:source.path,start,end}}:{})}));
+ output={fragments,metadata:Object.fromEntries(Object.entries(p).filter(([id])=>id.startsWith('meta_'))),bundle:'# '+p.label+'\n\n'+fragments.map(x=>x.text).join('\n\n')};
+ const received=bound('check.fragments',{unrivel:output}),rules=flow.nodes.check;
+ const lines=source.markdown.replace(/\r\n?/g,'\n').split('\n');
+ const tests=rules.requiredHeadings.map(h=>({label:h+' included',ok:received.some(x=>x.heading===h&&x.text.split('\n').slice(1).join('').trim())}));
+ if(rules.requireProvenance)tests.push({label:'Source lines match',ok:received.every(x=>x.source&&x.source.path===source.path&&lines.slice(x.source.start-1,x.source.end).join('\n')===x.text)});
+ verdict={status:tests.every(t=>t.ok)?'Pass':'Blocked',tests}
+ }catch(e){verdict={status:'Blocked',error:e.message,tests:[]}}
+}
+function ports(){
+ $('path').innerHTML=svg('file',16,'#91bafc')+safe(source.path);
+ $('ports').innerHTML=['markdown','path','count'].map(k=>'<button style="width:100%" class="port '+(flow.bindings['unrivel.document']==='source.'+k?'on':'')+'" draggable="true" data-ref="source.'+k+'">'+svg('drag',15,'#8e8fa3')+'<code>'+k+'</code><span class="type">'+types['source.'+k]+'</span></button>').join('');
+ $('sample').innerHTML=safe(source.markdown.slice(0,1200)).replace(/^(##? .*|[a-z]+:)/gm,'<b>$1</b>');
+ $('summary').textContent=source.count+' sections · '+source.markdown.trimEnd().split('\n').length+' lines';
+}
+const options=(arr,now)=>arr.map(a=>'<option '+(a===now?'selected':'')+'>'+safe(a)+'</option>').join('');
+function field([k,v]){
+ const x=parameters[k],attr=' id="p-'+k+'" data-key="'+k+'"',title=safe(v.title);
+ if(v.type==='array'){
+ const all=[...new Set([...sections.map(s=>s.heading),...x])];
+ return '<div class="spread"><span class="label">'+title+'</span><span class="sm purple" id="nparts">'+x.length+' selected</span></div><div class="grid">'+all.map(h=>'<label class="check"><input type="checkbox" data-key="'+k+'" value="'+safe(h)+'" '+(x.includes(h)?'checked':'')+'><span class="wrap">'+safe(h)+'</span></label>').join('')+'</div>'
+ }
+ if(v.type==='boolean')return '<label class="toggle"><span><span class="label" style="margin:0">'+title+'</span><span class="mut sm">'+safe(v.description||'')+'</span></span><input type="checkbox" '+attr+' '+(x?'checked':'')+'></label>';
+ return '<label class="field"><span>'+title+'</span>'+(v.enum?'<select '+attr+'>'+options(v.enum,x)+'</select>':'<input '+attr+' value="'+safe(x??'')+'" '+(v.type==='integer'?'type="number" min="'+v.minimum+'" max="'+v.maximum+'"':'maxlength="'+v.maxLength+'"')+'>')+'</label>'
+}
+function form(){
+ const entries=Object.entries(spec.parameters.properties);
+ let html='<div class="spread"><span class="label">Document <span class="mut sm"> · markdown</span></span><button class="link" data-go="map">Edit binding</button></div><button class="pin" id="drop" data-go="map">'+svg('link')+'<code>'+safe(flow.bindings['unrivel.document'])+'</code><span style="margin-left:auto">'+svg('chev')+'</span></button>';
+ for(let i=0;i<entries.length;i++){
+ if(['integer','string'].includes(entries[i][1].type)&&['integer','string'].includes(entries[i+1]?.[1].type))html+='<div class="pair">'+field(entries[i])+field(entries[++i])+'</div>';else html+=field(entries[i])
+ }
+ return html;
+}
+function mappings(){
+ return '<p class="mut sm">Choose an output field for each input. A type mismatch stops the connection.</p>'+Object.entries(destinations).map(([dest,t],i)=>'<div class="box space" style="padding:17px"><div class="spread"><span class="caption">'+(i?'02 · Send to validator':'01 · Read the source')+'</span><span class="sm" id="m'+i+'"></span></div><div class="space"><select class="smallselect mono" aria-label="'+dest+'" data-dest="'+dest+'">'+options(Object.keys(types).filter(k=>k.startsWith(i?'unrivel.':'source.')),flow.bindings[dest])+'</select></div><div class="row space">'+svg('arrow',16,'#b69dff')+'<code class="lil">'+dest+'</code><span class="type">'+t+'</span></div><div id="value'+i+'" class="sm mut space"></div></div>').join('')+'<button class="link space" id="wireJson">Inspect binding JSON</button>'
+}
+function render(){
+ $('errors').textContent='';$('editorTitle').innerHTML=svg('layers',22,'#b6a6ff')+safe(spec.title);$('version').textContent='v'+spec.version;
+ $('nodeName').textContent=spec.title;document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+ $('body').innerHTML=tab==='params'?form():tab==='map'?mappings():'<div class="spread" style="margin-bottom:10px"><code>unrivel.node.json</code><button id="defDownload" class="link">Download JSON</button></div><textarea spellcheck="false" id="raw" class="editor" aria-label="Node definition">'+safe(json(spec))+'</textarea><div class="spread space"><span class="sm mut">Apply to rebuild the form from defaults.</span><button class="btn primary" id="apply">Apply definition</button></div>';
+ $('body').scrollTop=0;ports();update()
+}
+function update(){
+ execute();
+ const ok=verdict.status==='Pass',out=output?.fragments||[],isBad=!!verdict.error;
+ $('inCount').textContent=output?source.count+' sections':'Check input';$('outCount').textContent=output&&!isBad?out.length+' items':'Stopped';
+ $('firstWire').textContent=types[flow.bindings['unrivel.document']];$('gateTitle').textContent=ok?'All checks passed':'Needs attention';
+ ['sourceCard','mainCard','checkCard'].forEach((id,i)=>{const good=[true,!!output,ok][i];$(id).classList.toggle('warn',!good);$(id).querySelector('.status').innerHTML=svg(good?'yes':'no',14)});
+ if($('nparts'))$('nparts').textContent=parameters.parts.length+' selected';
+ if(tab==='map')Object.keys(destinations).forEach((d,i)=>{
+ const type=types[flow.bindings[d]],match=type===destinations[d];
+ $('m'+i).className='sm '+(match?'good':'bad');$('m'+i).textContent=match?'✓ '+type:'Mismatch · '+type;
+ $('value'+i).textContent=match?(i?(output?out.length+' fragments received':'Waiting for upstream output'):source.count+' headings in '+source.path):'Expected '+destinations[d]+'. No value passed.'
+ });
+ $('answer').innerHTML='<div class="spread state"><span class="caption">Extracted fragments</span><span class="pill">'+out.length+' items</span></div><div class="list">'+(out.map((x,i)=>'<button class="frag" data-idx="'+i+'"><div class="spread"><div class="row"><span class="mono lil">0'+(i+1)+'</span><b>'+safe(x.heading)+'</b></div>'+svg('chev',15,'#aaaec0')+'</div><div class="sub" style="margin-left:26px">'+(x.source?safe(source.path.split('/').pop())+' &nbsp; L'+x.source.start+' – '+x.source.end:'No reference')+' &nbsp; · &nbsp; '+x.text.length+' chars</div></button>').join('')||'<div class="empty">No fragments produced</div>')+'</div><div class="spread"><code class="purple">unrivel.fragments</code>'+svg('arrow',15,'#abaaaf')+'<code>check.fragments</code></div><div id="verdict" class="panel '+(ok?'':'warn')+'"><div class="spread"><b class="row '+(ok?'good':'bad')+'">'+svg('shield',20)+' Validate</b><b class="'+(ok?'good':'bad')+'">'+verdict.status+'</b></div>'+(isBad?'<p>'+safe(verdict.error)+'</p>':verdict.tests.map(t=>'<div class="rule '+(t.ok?'good':'bad')+'">'+svg(t.ok?'yes':'no',15)+t.label+'</div>').join(''))+'</div><div class="spread tight"><button class="link" id="bundle" '+(output?'':'disabled')+'>Preview bundle</button><span class="mut sm">'+(ok?'Ready for review':'Review required')+'</span></div>';
+ $('feedback').textContent=ok?'Preview updated · No files changed':'Draft only · Check the highlighted condition'
+}
+function switchTab(t){if(dirtyDef&&!confirm('Discard unapplied definition edits?'))return;dirtyDef=false;tab=t;render()}
+function report(e){$('errors').textContent=e.message}
+function applyText(text){const n=JSON.parse(text);apply(n);tab='params';render();$('feedback').textContent='Definition applied · Form rebuilt'}
+function reset(){flow=copy(original.flow);loadSkill(original.text,flow.nodes.source.path);apply(original.definition);tab='params';render()}
+function bind(ref){if(dirtyDef)return report(Error('Apply the definition before rebinding.'));if(!['source.markdown','source.path','source.count'].includes(ref))return;flow.bindings['unrivel.document']=ref;switchTab('map')}
+$('ports').ondragstart=e=>e.dataTransfer.setData('text/plain',e.target.closest('[data-ref]').dataset.ref);
+$('body').ondragover=e=>{if(e.target.closest('#drop'))e.preventDefault()};
+$('body').ondrop=e=>{if(e.target.closest('#drop')){e.preventDefault();bind(e.dataTransfer.getData('text/plain'))}};
+$('body').oninput=e=>{
+ let el=e.target,k=el.dataset.key;
+ if(el.id==='raw'){dirtyDef=true;return}
+ if(el.dataset.dest){flow.bindings[el.dataset.dest]=el.value;update();return}
+ if(!k)return;
+ if(k==='parts')parameters.parts=el.checked?[...parameters.parts,el.value]:parameters.parts.filter(x=>x!==el.value);
+ else parameters[k]=el.type==='number'?(el.value===''?null:Number(el.value)):el.type==='checkbox'?el.checked:el.value;
+ update()
+};
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ try{
+ if(d.tab||d.go)return switchTab(d.tab||d.go);
+ if(d.ref)return bind(d.ref);
+ if(d.idx!==undefined){let f=output.fragments[Number(d.idx)];return show(f.heading,f.text)}
+ switch(b.id){
+ case 'apply':applyText($('raw').value);break;
+ case 'import':$('jsonFile').click();break;
+ case 'loadText':$('mdFile').click();break;
+ case 'reset':if(confirm('Restore the sample and discard all edits?'))reset();break;
+ case 'mainCard':switchTab('params');break;
+ case 'sourceCard':case 'see':show(source.path,source.markdown);break;
+ case 'checkCard':show('Validator · Read only',json({contract:flow.nodes.check,result:verdict}));break;
+ case 'bundle':show('Draft bundle',output.bundle);break;
+ case 'defDownload':download('unrivel.node.json',json(spec));break;
+ case 'showJson':show('Node output',json({unrivel:output,check:verdict}));break;
+ case 'wireJson':show('Workflow bindings',json(flow));break;
+ case 'export':insist(!dirtyDef,'Apply your changes before export.');download('unrivel.draft.json',json({mode:'preview-only',definition:spec,workflow:flow,source,parameters,output,verdict}));break;
+ }
+ }catch(err){report(err)}
+});
+for(const id of ['mdFile','jsonFile'])$(id).onchange=async e=>{
+ const file=e.target.files[0];if(!file)return;
+ try{
+ insist(file.size<=(id==='mdFile'?524288:65536),'File too large. Limit Markdown to 512 KiB and JSON to 64 KiB.');
+ const text=await file.text();
+ if(id==='jsonFile')applyText(text);
+ else{if(dirtyDef)throw Error('Apply the pending definition before loading a file.');loadSkill(text,file.name);flow.nodes.source.path=file.name;parameters.parts=sections.slice(0,parameters.maxParts).map(x=>x.heading);tab='params';render()}
+ }catch(err){report(err)}finally{e.target.value=''}
+};
+reset();
+</script></body></html>
