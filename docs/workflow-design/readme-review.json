@@ -1,0 +1,83 @@
+{
+  "title": "README Review",
+  "revision": 18,
+  "kind": "design-example",
+  "nodes": [
+    {
+      "id": "read",
+      "label": "Read repo",
+      "kind": "source"
+    },
+    {
+      "id": "draft",
+      "label": "Draft README",
+      "kind": "skill"
+    },
+    {
+      "id": "links",
+      "label": "Check links",
+      "kind": "verifier"
+    },
+    {
+      "id": "examples",
+      "label": "Check examples",
+      "kind": "verifier"
+    },
+    {
+      "id": "review",
+      "label": "Human review",
+      "kind": "approval",
+      "locked": true,
+      "rule": "Require approval before export.",
+      "join": "all",
+      "inputs": [
+        "links",
+        "examples"
+      ]
+    },
+    {
+      "id": "export",
+      "label": "Export Skill",
+      "kind": "output"
+    }
+  ],
+  "edges": [
+    {
+      "from": "read",
+      "to": "draft",
+      "on": "next"
+    },
+    {
+      "from": "draft",
+      "to": "links",
+      "on": "check"
+    },
+    {
+      "from": "draft",
+      "to": "examples",
+      "on": "check"
+    },
+    {
+      "from": "links",
+      "to": "review",
+      "on": "pass"
+    },
+    {
+      "from": "examples",
+      "to": "review",
+      "on": "pass"
+    },
+    {
+      "from": "review",
+      "to": "draft",
+      "on": "revise"
+    },
+    {
+      "from": "review",
+      "to": "export",
+      "on": "approve"
+    }
+  ],
+  "onCheckFailure": "stop",
+  "onRevisionChange": "invalidate prior check results and approval"
+}
