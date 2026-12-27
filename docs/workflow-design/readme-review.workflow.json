@@ -1,0 +1,198 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "README Review",
+    "locale": "en",
+    "animation": "trace",
+    "visual_preset": "signal-flow",
+    "quality_profile": "standard",
+    "output": "readme-review.html",
+    "legend": {
+      "entries": {
+        "frontend": {
+          "label": "Source and output"
+        },
+        "backend": {
+          "label": "Authoring"
+        },
+        "messagebus": {
+          "label": "Checks"
+        },
+        "security": {
+          "label": "Approval"
+        }
+      }
+    }
+  },
+  "lanes": [
+    {
+      "id": "agent",
+      "label": "Authoring"
+    },
+    {
+      "id": "checks",
+      "label": "Verification"
+    },
+    {
+      "id": "human",
+      "label": "Human review"
+    }
+  ],
+  "phases": [
+    {
+      "id": "prepare",
+      "label": "Prepare",
+      "fromCol": 0,
+      "toCol": 1
+    },
+    {
+      "id": "verify",
+      "label": "Verify",
+      "fromCol": 2,
+      "toCol": 3,
+      "variant": "emphasis"
+    },
+    {
+      "id": "ship",
+      "label": "Review + deliver",
+      "fromCol": 4,
+      "toCol": 5,
+      "variant": "dashed"
+    }
+  ],
+  "mainPath": [
+    "read",
+    "draft",
+    "links",
+    "review",
+    "export"
+  ],
+  "nodes": [
+    {
+      "id": "read",
+      "lane": "agent",
+      "col": 0,
+      "type": "frontend",
+      "icon": "doc",
+      "label": "Read repo",
+      "sublabel": "Source files",
+      "width": 146
+    },
+    {
+      "id": "draft",
+      "lane": "agent",
+      "col": 1,
+      "type": "backend",
+      "icon": "bot",
+      "label": "Draft README",
+      "sublabel": "Write the guide",
+      "width": 146
+    },
+    {
+      "id": "links",
+      "lane": "checks",
+      "col": 2,
+      "type": "messagebus",
+      "icon": "tool",
+      "label": "Check links",
+      "sublabel": "Resolve targets",
+      "width": 146
+    },
+    {
+      "id": "examples",
+      "lane": "checks",
+      "col": 3,
+      "type": "messagebus",
+      "icon": "tool",
+      "label": "Check examples",
+      "sublabel": "Test snippets",
+      "width": 146
+    },
+    {
+      "id": "review",
+      "lane": "human",
+      "col": 4,
+      "type": "security",
+      "icon": "lock",
+      "label": "Human review",
+      "sublabel": "Both checks pass",
+      "width": 146
+    },
+    {
+      "id": "export",
+      "lane": "agent",
+      "col": 5,
+      "type": "frontend",
+      "icon": "download",
+      "label": "Deliver README",
+      "sublabel": "Approved version",
+      "width": 146
+    }
+  ],
+  "edges": [
+    {
+      "id": "read-draft",
+      "from": "read",
+      "to": "draft",
+      "variant": "default"
+    },
+    {
+      "id": "draft-links",
+      "from": "draft",
+      "to": "links",
+      "variant": "emphasis"
+    },
+    {
+      "id": "draft-examples",
+      "from": "draft",
+      "to": "examples",
+      "variant": "emphasis"
+    },
+    {
+      "id": "links-review",
+      "from": "links",
+      "to": "review",
+      "variant": "default"
+    },
+    {
+      "id": "examples-review",
+      "from": "examples",
+      "to": "review",
+      "variant": "default"
+    },
+    {
+      "id": "review-export",
+      "from": "review",
+      "to": "export",
+      "variant": "emphasis",
+      "label": "Approved"
+    },
+    {
+      "id": "review-draft",
+      "from": "review",
+      "to": "draft",
+      "variant": "security",
+      "label": "Revise",
+      "role": "return"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Review rule",
+      "items": [
+        "Check links and examples independently.",
+        "Both checks must pass for the current draft."
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "When changes are requested",
+      "items": [
+        "Return to the draft and repeat both checks.",
+        "Deliver only the approved revision."
+      ]
+    }
+  ]
+}
