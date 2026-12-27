@@ -1,0 +1,305 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Unravel Skills · Design review",
+    "locale": "en",
+    "animation": "trace",
+    "visual_preset": "signal-flow",
+    "quality_profile": "standard",
+    "output": "skills-review.html",
+    "legend": {
+      "entries": {
+        "frontend": {
+          "label": "Planning"
+        },
+        "backend": {
+          "label": "Agent & Skills"
+        },
+        "messagebus": {
+          "label": "Verification"
+        },
+        "security": {
+          "label": "Human decision"
+        },
+        "external": {
+          "label": "Handoff"
+        }
+      }
+    }
+  },
+  "lanes": [
+    {
+      "id": "plan",
+      "label": "Project context"
+    },
+    {
+      "id": "build",
+      "label": "Agent & development"
+    },
+    {
+      "id": "check",
+      "label": "Visual evidence"
+    },
+    {
+      "id": "review",
+      "label": "Owner review"
+    }
+  ],
+  "phases": [
+    {
+      "id": "scope",
+      "label": "Define",
+      "fromCol": 0,
+      "toCol": 1
+    },
+    {
+      "id": "work",
+      "label": "Compose + propose",
+      "fromCol": 2,
+      "toCol": 3,
+      "variant": "emphasis"
+    },
+    {
+      "id": "decide",
+      "label": "Check + decide",
+      "fromCol": 4,
+      "toCol": 5,
+      "variant": "dashed"
+    }
+  ],
+  "mainPath": [
+    "notion",
+    "grill",
+    "issue",
+    "agent",
+    "pr",
+    "ci",
+    "owner",
+    "next"
+  ],
+  "nodes": [
+    {
+      "id": "notion",
+      "lane": "plan",
+      "col": 0,
+      "type": "frontend",
+      "brand": "notion",
+      "label": "Notion",
+      "sublabel": "Project brief",
+      "width": 148
+    },
+    {
+      "id": "grill",
+      "lane": "plan",
+      "col": 1,
+      "type": "backend",
+      "icon": "brain",
+      "label": "Grill Me",
+      "sublabel": "Scope + criteria",
+      "width": 148
+    },
+    {
+      "id": "issue",
+      "lane": "plan",
+      "col": 2,
+      "type": "frontend",
+      "brand": "github",
+      "label": "GitHub Issues",
+      "sublabel": "#98 · #99 · #100",
+      "width": 148
+    },
+    {
+      "id": "linear",
+      "lane": "plan",
+      "col": 3,
+      "type": "frontend",
+      "brand": "linear",
+      "label": "Linear",
+      "sublabel": "Linked work",
+      "width": 148
+    },
+    {
+      "id": "git",
+      "lane": "build",
+      "col": 1,
+      "type": "backend",
+      "icon": "terminal",
+      "label": "Git Workflow",
+      "sublabel": "Skill · proposed",
+      "width": 148
+    },
+    {
+      "id": "agent",
+      "lane": "build",
+      "col": 2,
+      "type": "backend",
+      "brand": "openai",
+      "label": "Codex",
+      "sublabel": "Design branch",
+      "width": 148
+    },
+    {
+      "id": "pr",
+      "lane": "build",
+      "col": 3,
+      "type": "frontend",
+      "brand": "github",
+      "label": "Draft PR #101",
+      "sublabel": "Review changes",
+      "width": 148
+    },
+    {
+      "id": "ci",
+      "lane": "build",
+      "col": 4,
+      "type": "messagebus",
+      "brand": "github-actions",
+      "label": "GitHub Actions",
+      "sublabel": "Build + checks",
+      "width": 148
+    },
+    {
+      "id": "arch",
+      "lane": "check",
+      "col": 3,
+      "type": "backend",
+      "icon": "chart",
+      "label": "Archify",
+      "sublabel": "Render workflow",
+      "width": 148
+    },
+    {
+      "id": "visual",
+      "lane": "check",
+      "col": 4,
+      "type": "messagebus",
+      "icon": "eye",
+      "label": "Visual check",
+      "sublabel": "HTML + captures",
+      "width": 148
+    },
+    {
+      "id": "owner",
+      "lane": "review",
+      "col": 4,
+      "type": "security",
+      "icon": "person",
+      "label": "Human review",
+      "sublabel": "Pending · #99",
+      "width": 148
+    },
+    {
+      "id": "next",
+      "lane": "review",
+      "col": 5,
+      "type": "external",
+      "icon": "flag",
+      "label": "Handoff",
+      "sublabel": "Next phase",
+      "width": 148
+    }
+  ],
+  "edges": [
+    {
+      "id": "notion-grill",
+      "from": "notion",
+      "to": "grill",
+      "variant": "default"
+    },
+    {
+      "id": "grill-issue",
+      "from": "grill",
+      "to": "issue",
+      "variant": "default"
+    },
+    {
+      "id": "issue-linear",
+      "from": "issue",
+      "to": "linear",
+      "variant": "dashed",
+      "label": "Track"
+    },
+    {
+      "id": "issue-agent",
+      "from": "issue",
+      "to": "agent",
+      "variant": "emphasis"
+    },
+    {
+      "id": "git-agent",
+      "from": "git",
+      "to": "agent",
+      "variant": "dashed"
+    },
+    {
+      "id": "agent-pr",
+      "from": "agent",
+      "to": "pr",
+      "variant": "emphasis"
+    },
+    {
+      "id": "pr-ci",
+      "from": "pr",
+      "to": "ci",
+      "variant": "emphasis"
+    },
+    {
+      "id": "pr-arch",
+      "from": "pr",
+      "to": "arch",
+      "variant": "default"
+    },
+    {
+      "id": "arch-visual",
+      "from": "arch",
+      "to": "visual",
+      "variant": "emphasis"
+    },
+    {
+      "id": "ci-owner",
+      "from": "ci",
+      "to": "owner",
+      "variant": "default"
+    },
+    {
+      "id": "visual-owner",
+      "from": "visual",
+      "to": "owner",
+      "variant": "default"
+    },
+    {
+      "id": "owner-next",
+      "from": "owner",
+      "to": "next",
+      "variant": "emphasis",
+      "label": "Approve"
+    },
+    {
+      "id": "owner-agent",
+      "from": "owner",
+      "to": "agent",
+      "variant": "security",
+      "label": "Revise",
+      "role": "return"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Design evidence",
+      "items": [
+        "GitHub tracks scope and draft changes. Linear mirrors the issues.",
+        "The Notion brief supplies context. Git Workflow is an optional Skill."
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Review pending",
+      "items": [
+        "Check repository CI and inspect the two rendered themes.",
+        "Request changes or approve the design for a separate implementation phase."
+      ]
+    }
+  ]
+}
