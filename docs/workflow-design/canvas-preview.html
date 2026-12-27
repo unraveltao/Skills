@@ -11,25 +11,101 @@ main{height:calc(100dvh - 107px);overflow:hidden;position:relative;touch-action:
 .node:active,main:active{cursor:grabbing}
 .node .caption{position:absolute;top:calc(100% + 13px);left:50%;transform:translateX(-50%);width:max-content;text-align:center;font-weight:600;letter-spacing:-.2px;font-size:16px;line-height:1.3}
 .caption small{font-size:13px;color:#9b9fab;font-weight:400;letter-spacing:.1px;display:block;margin-top:4px}
-.node.agent{width:201px;height:103px;gap:15px;border-radius:16px;border-color:#8e81eb;background:#282538;box-shadow:0 0 0 4px #8a74ff15}
-.agent b{font-size:19px;letter-spacing:-.3px}.agent .agenttext{text-align:left;line-height:1.35}.agent small{display:block;color:#c0bdeb;font-size:12px}.agent .tool{position:absolute;bottom:-26px;background:#121318;color:#b5aaf7;left:55%;font-size:12px;padding:2px}
+.node.agent{width:216px;height:103px;gap:10px;border-radius:16px;border-color:#8e81eb;background:#282538;box-shadow:0 0 0 4px #8a74ff15}
+.agent b{font-size:19px;letter-spacing:-.3px}.agent .agenttext{text-align:left;line-height:1.35}.agent small{font-size:11px!important;display:block;color:#c0bdeb;font-size:12px}.agent .tool{position:absolute;bottom:-26px;background:#121318;color:#b5aaf7;left:55%;font-size:12px;padding:2px}
 .node.git{border-radius:100%;width:72px;height:72px;border-style:dashed;border-color:#a693fc;background:#262435}
 .node.owner{border-color:#d29e5d;background:#302920}.node.next{border-style:dashed;background:#1a1b21}.node.notion{border-top-left-radius:40px;border-bottom-left-radius:40px}.node.pr{border-color:#8a80d8}.node.linear{background:#25273b;border-color:#736fbe}
 .port{position:absolute;width:12px;height:12px;transform:translate(-50%,-50%);border:2px solid #9296a4;background:#22232b;border-radius:50%;pointer-events:none}.port.diamond{border-radius:2px;transform:translate(-50%,-50%) rotate(45deg)}
 #controls,.key{position:absolute;bottom:24px;z-index:2}.group{left:24px;background:#202127;border:1px solid #383a43;border-radius:9px;padding:4px;gap:2px;box-shadow:0 3px 8px #05050822}.group button{display:grid;place-items:center;min-width:34px;height:32px;border-radius:5px;color:#c4c6d0}.group button#percent{min-width:54px;font-size:13px}.key{right:26px;color:#b0b3c0;display:flex;align-items:center;gap:11px;font-size:12px}.key i{width:24px;border-top:2px solid #9295a3;margin-left:12px}.key i.dash{border-top:2px dashed #ad99ff}.key i.loop{border-top:2px dashed #efa858}
 #info{max-height:calc(100% - 40px);overflow:auto;z-index:3;position:absolute;left:22px;top:20px;background:#202128;border:1px solid #454750;box-shadow:0 14px 50px #0007;border-radius:14px;width:min(326px,90%);padding:20px;cursor:auto}#info h2{font-size:20px;margin:12px 0 5px}#info p{color:#c6c8d2;line-height:1.6;font-size:14px;margin:10px 0 18px}#info .row{justify-content:space-between}#info h4{font-size:11px;letter-spacing:1.3px;color:#a6a9b5;margin:17px 0 6px}#info .link{display:block;padding:7px 0;color:#c1baff;text-align:left}#info .link:hover{text-decoration:underline}#info .status{font-size:12px;letter-spacing:.45px;color:#d6cbff}#info .close{font-size:22px;color:#bdc0cb}
 @media(max-width:1050px){.brand,.explain,.key,.slash{display:none}.title{font-size:14px}.row{gap:7px}header,footer{padding:0 12px}}@media(max-width:760px){nav{position:static;transform:none}.badge,.title,.primary,nav span,.hide{display:none}header{height:56px}main{height:calc(100dvh - 95px)}}
+
+#info{position:fixed;inset:0;width:100%;height:100%;padding:0;max-height:none;z-index:20;background:#08090eb8;backdrop-filter:blur(3px);border:0;border-radius:0;color:#f0f1f6;overflow:hidden;touch-action:pan-y}
+#info:not([hidden]){display:grid;place-items:center}
+#panel{width:min(1440px,95vw);height:min(800px,92vh);background:#1b1c22;border:1px solid #494b56;border-radius:16px;box-shadow:0 22px 95px #0009;display:grid;grid-template-rows:68px minmax(0,1fr) 64px;overflow:hidden;letter-spacing:.02px;color-scheme:dark}
+#panel *{scrollbar-width:thin;scrollbar-color:#484953 transparent}
+#panel .spread,#panel .flex,#panel .actions,#panel .item,#panel .entry,#panel .nodeBtn,#panel .tools{display:flex;align-items:center;gap:10px}
+#panel .spread{justify-content:space-between}
+#panel .top,#panel .actions{padding:0 24px;background:#202127}
+#panel .top{border-bottom:1px solid #36373f}
+#panel .actions{border-top:1px solid #37383f;gap:14px}
+#panel .board{display:grid;grid-template-columns:244px minmax(0,1fr) 365px;min-height:0}
+#panel .rail,#panel .preview,#panel .editor{overflow:auto;min-width:0}
+#panel .rail,#panel .preview{background:#191a20}
+#panel .rail{border-right:1px solid #33353c;padding:21px 13px}
+#panel .editor{padding:24px 32px;background:#202128}
+#panel .preview{border-left:1px solid #35363f;padding:25px 23px}
+#panel .h{font-size:17px;font-weight:600;letter-spacing:-.35px}
+#panel .sub,#panel .mini{color:#a7aab8;font-size:13px;font-weight:400;line-height:1.55}
+#panel .mini{font-size:12px}
+#panel .eyebrow{font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:#a4a7b4;font-weight:600}
+#panel .x{font-size:26px;line-height:1;color:#abb0be;padding:4px}
+#panel .nodeBtn{width:100%;padding:0 12px;gap:13px;height:43px;margin:2px 0;text-align:left;font-size:14px;border-radius:7px;color:#c5c7d1}
+#panel .nodeBtn.active{background:#383351;color:#e4ddff}
+#panel .nodeBtn:hover,#panel .entry:hover{background:#30313c}
+#panel .nodeBtn svg{flex:none}
+#panel .nodeBtn .state{margin-left:auto;color:#b9a9ff}
+#panel .tabs{display:flex;gap:28px;border-bottom:1px solid #3a3c45;margin:13px 0 19px}
+#panel .tabs button{height:43px;color:#aeb1c0;position:relative;font-size:14px}
+#panel .tabs .active{color:#c3b6ff;font-weight:600}
+#panel .tabs .active:after{content:"";position:absolute;inset:auto 0 -1px;background:#af98ff;height:2px;border-radius:3px}
+#panel .token,#panel .tag{padding:3px 8px;font-size:11.5px;font-weight:500;line-height:1.4;border-radius:5px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;background:#33353f;color:#c9cbd8}
+#panel .purple{color:#c1b2ff;background:#3c355e}
+#panel .mint{color:#77d9bd;background:#203d3b}
+#panel .gold{color:#f2bf75;background:#403424}
+#panel .blue{color:#9bc6ff;background:#253851}
+#panel .list{overflow:hidden;border:1px solid #393b46;border-radius:10px;margin:7px 0 16px;background:#26272f}
+#panel .entry{height:54px;padding:0 15px;gap:14px}
+#panel .entry+.entry{border-top:1px solid #3a3b44}
+#panel .item{flex:1;min-width:0;text-align:left;font-size:14px;font-weight:550;gap:12px}
+#panel .item svg{flex:none}
+#panel .item .mini{font-weight:400;margin-left:auto}
+#panel .switch{background:#4c4e5b;width:33px;height:19px;border-radius:20px;position:relative;flex:none}
+#panel .switch:after{content:'';position:absolute;left:3px;top:3px;width:13px;height:13px;border-radius:50%;background:#eeedf5}
+#panel .switch[aria-checked=true]{background:#8972ee}
+#panel .switch[aria-checked=true]:after{left:17px;background:white}
+#panel .add{font-size:13px;color:#b8a6ff;display:flex;align-items:center;gap:5px}
+#panel .sect{font-size:14px;font-weight:600}
+#panel .field{display:block;margin:0 0 16px;min-width:0}
+#panel .field>span{display:block;font-size:13px;color:#d7d8e2;font-weight:500;margin-bottom:7px}
+#panel input,#panel textarea,#panel select{color:#e3e4ec;width:100%;padding:10px 12px;border:1px solid #434550;border-radius:7px;font:14px/1.5 inherit;font-family:inherit;font-size:14px;line-height:1.55;background:#191a20;outline:none}
+#panel input:focus,#panel select:focus,#panel textarea:focus{border-color:#a490ff;box-shadow:0 0 0 3px #8b74ff1a}
+#panel textarea{resize:vertical;min-height:90px;display:block}
+#panel .pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+#panel .box{background:#24252d;border-radius:10px;border:1px solid #393b45;padding:16px;margin:12px 0 18px}
+#panel .result{padding:16px;border-radius:10px;margin:12px 0 25px}
+#panel .result strong{font-size:16px;letter-spacing:-.2px}
+#panel .result .sub{color:inherit;opacity:.87;margin-top:8px}
+#panel .trace{display:flex;align-items:start;gap:12px;position:relative;padding-bottom:18px}
+#panel .trace:not(:last-child):before{content:'';position:absolute;left:14px;top:30px;bottom:0;border-left:1px dashed #50515d}
+#panel .trace .ico{width:30px;height:30px;border:1px solid #40424f;border-radius:8px;display:grid;place-items:center;background:#252730;flex:none}
+#panel .trace>div{min-width:0;overflow-wrap:anywhere}
+#panel .trace .sub{margin-top:3px;font-size:12px}
+#panel .switcher{font-size:12px;padding:5px 9px;border-radius:6px;color:#c1baf5;background:#302d40}
+#panel pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.7 ui-monospace,monospace;color:#c2b5fd}
+#panel .note{font-size:13px;color:#b2b5c4;line-height:1.6;padding:13px 15px;background:#282933;border:1px solid #393b47;border-radius:8px}
+#panel .rule{display:grid;grid-template-columns:22px 1fr 20px 42%;align-items:center;gap:8px;margin:9px 0}
+#panel .rule select{padding:8px;font-size:13px}
+#panel .order{background:#353646;color:#ccbee9;text-align:center;border-radius:5px;font-size:12px;padding:2px 0}
+#panel .btn{height:36px}
+#panel .save{margin-left:auto;display:flex;gap:10px}
+#panel .crumb{color:#bab0fc;font-size:13px;margin:0 0 16px}
+#panel .hidewide{display:none}
+#toast{position:fixed;bottom:68px;background:#313444;color:white;left:50%;transform:translateX(-50%);z-index:8;border-radius:9px;padding:11px 16px;font-size:13px}
+@media(max-width:1250px){#panel .board{grid-template-columns:196px minmax(0,1fr) 300px}#panel .editor,#panel .preview{padding:18px}#panel .rail{padding:14px 7px}#panel .nodeBtn{gap:9px}#panel .item .mini{display:none}}
+@media(max-width:999px){#panel .board{grid-template-columns:minmax(0,1fr) 295px}#panel .rail,#panel .short{display:none}#panel .hidewide{display:block;max-width:152px}#panel .tabs{gap:17px}}
+@media(max-width:740px){#panel{height:97dvh;width:97vw;grid-template-rows:56px minmax(0,1fr) 56px}#panel .board{display:block;overflow:auto}#panel .editor,#panel .preview{overflow:visible;padding:14px}#panel .top,#panel .actions{padding:0 10px}#panel .top .h,#panel .actions>span,#panel .tag,#panel .item .mini{display:none}#panel .pair{grid-template-columns:1fr;gap:0}#panel .item{font-size:13px}#panel .entry{padding:0 9px;gap:5px}#panel .rule{grid-template-columns:15px 1fr 40%;gap:5px}#panel .rule svg{display:none}#panel .tabs button{font-size:12px}#panel .tabs{gap:12px}#panel .rule select{padding:7px 1px;font-size:12px}}
 </style></head>
 <body>
 <header>
 <div class="row"><svg width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="#79aaff" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"><path d="M3 10 16 3 29 10 16 17Z" fill="#7899ff" stroke="none"/><path d="M3 16l13 7 13-7M3 22l13 7 13-7"/></svg><span class="brand title">Unravel Skills</span><span class="slash">/</span><span class="title">Design review</span><span class="badge">Draft PR #101</span></div>
 <nav><span><i data-ico="flow"></i>Canvas</span><a href="skills-review.html?theme=dark" id="view"><i data-ico="layers"></i>Archify</a></nav>
-<div class="row"><button class="btn" id="reset"><i data-ico="undo"></i>Reset layout</button><a class="btn primary" href="skills-review.workflow.json" download><i data-ico="download"></i>Workflow JSON</a></div></header>
+<div class="row"><button class="btn" id="reset"><i data-ico="undo"></i>Reset layout</button><button id="exportCanvas" class="btn primary"><i data-ico="download"></i>Draft JSON</button></div></header>
 <main id="canvas"><div id="scene"><svg id="wires" width="1672" height="832"></svg></div>
 <div id="controls" class="group"><button id="fit" title="Fit workflow" data-ico="fit"></button><div class="sep"></div><button id="minus" title="Zoom out" data-ico="minus"></button><button id="percent" title="Actual size">100%</button><button id="plus" title="Zoom in" data-ico="plus"></button></div>
 <div class="key"><i></i>Workflow<i class="dash"></i>Reference<i class="loop"></i>Revision</div>
-<aside id="info" aria-label="Node details" hidden></aside></main>
-<footer><div class="row"><span class="dot amber"></span> Awaiting review <span class="sep"></span> 12 nodes · 13 links</div><div class="row explain">Drag to arrange &nbsp; · &nbsp; Select for details &nbsp; · &nbsp; Scroll to zoom</div><span>Design preview · Offline</span></footer>
+</main><aside id="info" aria-label="Node settings" hidden></aside><div id="toast" hidden></div>
+<footer><div class="row"><span class="dot amber"></span> Awaiting review <span class="sep"></span> 12 nodes · 13 links</div><div class="row explain">Drag to arrange &nbsp; · &nbsp; Select to configure &nbsp; · &nbsp; Scroll to zoom</div><span>Design preview · Offline</span></footer>
 <script>
 const model=/*DATA*/null,marks=/*MARKS*/null;
 
@@ -49,7 +125,7 @@ document.querySelectorAll('[data-ico]').forEach(el=>el.innerHTML=lineIcon(el.dat
 const palette={grill:'#bca2ff',git:'#c3acff',arch:'#67dbc8',visual:'#64cfb6',owner:'#f3ba6e',next:'#a5a8b7',ci:'#62acff',linear:'#9092ff'};
 const defaults={notion:[105,405],grill:[296,405],issue:[487,405],linear:[487,166],agent:[744,405],git:[744,650],pr:[970,405],ci:[1184,219],arch:[1100,625],visual:[1279,625],owner:[1410,405],next:[1580,405]};
 const nodes={},pos={...defaults},byId=Object.fromEntries(model.nodes.map(n=>[n.id,n]));
-const details={
+const originalNotes={
 notion:['Project context','Start with the project brief. Record the goal and constraints before proposing a workflow. This preview does not read or write a live workspace.'],
 grill:['Skill · discovery','Clarify the intended outcome, the steps that must stay fixed and the decisions Codex can make. Capture acceptance criteria separately.'],
 issue:['GitHub · scope','Review the three linked issues. Keep the visual decision in #99 separate from the draft changes in #101.'],
@@ -81,7 +157,7 @@ port('agent','T');port('agent','B',0,true);port('owner','T');port('git','T',0,tr
 function draw(){
  for(const [id,[x,y]] of Object.entries(pos)){nodes[id].style.left=x+'px';nodes[id].style.top=y+'px'}
  let out='';
- for(const e of model.edges){
+ for(const e of model.edges){if(e.id==='git-agent'&&!saved.bindings.includes('git'))continue;
  const [x,y]=pos[e.from],[u,v]=pos[e.to],a=x+nodes[e.from].offsetWidth/2+5,b=u-nodes[e.to].offsetWidth/2-7;
  let color=e.variant==='security'?'#dda25f':e.variant==='dashed'?'#ae99ff':e.variant==='emphasis'?'#ada3ee':'#959ba9';
  let start=y+(e.from==='pr'?(e.to==='ci'?-13:13):0),end=v+(e.to==='owner'?(e.from==='ci'?-13:13):0);
@@ -95,17 +171,161 @@ function draw(){
  $('wires').innerHTML=out
 }
 
-function closeInfo(){info.hidden=true;Object.values(nodes).forEach(el=>el.classList.remove('sel'))}
-function inspect(id){
- closeInfo();nodes[id].classList.add('sel');info.hidden=false;info.style.left=nodes[id].getBoundingClientRect().left<365?'auto':'22px';info.style.right=info.style.left==='auto'?'22px':'auto';
- info.innerHTML='<div class="row"><span class="status">'+details[id][0]+'</span><button class="close" aria-label="Close">×</button></div><h2>'+esc(byId[id].label)+'</h2><p>'+details[id][1]+'</p>';
- info.querySelector('.close').onclick=closeInfo;
- for(const [key,other,title] of [['to','from','INPUTS'],['from','to','OUTPUTS']]){
- const edges=model.edges.filter(e=>e[key]===id);if(!edges.length)continue;
- const h=document.createElement('h4');h.textContent=title;info.append(h);
- for(const e of edges){const item=document.createElement('button');item.className='link';item.textContent=(e.label?e.label+' → ':'')+byId[e[other]].label;item.onclick=()=>inspect(e[other]);info.append(item)}
- }
+const fields={
+ notion:{source:['Page or database','Project brief'],property:['Read property','Acceptance criteria'],scope:['Access',['Read only','Propose edits']],out:['Output key','brief']},
+ grill:{goal:['Interview goal','Clarify the outcome and non-negotiable constraints.','area'],rounds:['Maximum rounds',5],stop:['Stop condition',['Owner confirms scope','Round limit']],out:['Output key','requirements']},
+ issue:{repo:['Repository','unraveltao/Skills'],keys:['Issue numbers','98, 99, 100'],action:['Operation',['Read issues','Propose comment','Prepare issue']],branch:['Base branch','main'],out:['Output key','issues']},
+ linear:{team:['Team','Engineering'],keys:['Linked issues','E-287, E-288, E-289'],direction:['Sync direction',['GitHub → Linear','Linear → GitHub','Read only']],status:['Target status',['In Review','In Progress','Blocked','Done']],out:['Output key','tracking']},
+ git:{branch:['Branch pattern','preview/{topic}-{issue}'],commits:['Commit format','docs: {summary} (#{issue})'],mode:['Pull request',['Draft only','Patch only']],scope:['Allowed paths','docs/workflow-design/**']},
+ agent:{host:['External agent',['Codex','ChatGPT','Other CLI']],task:['Task instructions','Prepare a draft change for the selected issue. Preserve manual edits and return the diff with screenshots.','area'],mode:['Execution order',['AI selects within scope','Strict sequence']],steps:['Ordered steps','Read brief → prepare patch → validate → request review'],retries:['Retry limit',2],output:['Output contract',['Patch + evidence','Design proposal','Review notes']]},
+ pr:{repo:['Repository','unraveltao/Skills'],number:['Draft PR number',101],base:['Target branch','main'],head:['Source branch','preview/skills-flow-99'],mode:['Action',['Inspect draft','Prepare a new draft','Propose a revision']],evidence:['Required attachments','Diff, check results, screenshots']},
+ ci:{workflow:['Workflow name','Archify and node canvas preview'],ref:['Revision',['Preview branch HEAD','Draft PR HEAD','Pinned commit']],checks:['Required checks','Render and check Archify, Inspect real browser output'],timeout:['Timeout in minutes',6],out:['Output key','check_results']},
+ arch:{input:['Workflow file','skills-review.workflow.json'],preset:['Visual preset',['signal-flow']],theme:['Capture theme',['Both themes','Dark','Light']],file:['Output file','skills-review.html']},
+ visual:{baseline:['Reference image','canvas.png'],width:['Viewport width',1672],height:['Viewport height',941],checks:['Inspect','Missing labels, icon count, clipped ports, broken links','area'],threshold:['Maximum changed pixels (%)',3],evidence:['Evidence',['PNG + diff','PNG','HTML + PNG']]},
+ owner:{reviewer:['Decision owner','Project owner'],scope:['Approval scope',['Design only','Implementation handoff']],evidence:['Evidence required','Draft diff, checks and preview screenshots','area'],approve:['On approval',['Handoff','Hold for follow-up']],revise:['On revision',['Return to Codex','Hold for follow-up']]},
+ next:{target:['Destination',['Implementation brief','Skill package draft','CLI / MCP contract']],format:['Package format',['Markdown + JSON','JSON','Markdown']],include:['Include','Workflow, locked criteria, review notes'],name:['Package name','skills-design-handoff']},
+ review:{focus:['Review focus','Check regression risks and scope boundaries.','area'],level:['Minimum severity',['Medium','High','Low']]},
+ unravel:{source:['Source Skill','Selected SKILL.md'],parts:['Extract','Instructions, inputs and checks'],reuse:['Reuse policy',['Review first','Reference only']]},
+ shell:{name:['CLI name','workflow'],args:['Arguments','validate --input workflow.json'],scope:['Permission',['Plan only','Read-only request']]},
+ schema:{file:['Schema file','workflow.schema.json'],check:['Required fields','nodes, edges, meta'],mode:['Unknown keys',['Warn','Reject']]},
+ guard:{base:['Criteria snapshot','approved-criteria.json'],delta:['Compare against','draft-criteria.json'],onChange:['When changed',['Require owner review','Block draft']]}
+};
+const names={...Object.fromEntries(model.nodes.map(n=>[n.id,n.label])),review:'Code Review',unravel:'Unrivel Skill',shell:'CLI contract',schema:'Schema check',guard:'Criteria diff'};
+const kinds={notion:'Source',grill:'Skill',issue:'Tool',linear:'Tracker',git:'Skill',agent:'External agent',pr:'Tool',ci:'Validator',arch:'Renderer',visual:'Validator',owner:'Decision',next:'Output',review:'Skill',unravel:'Skill',shell:'Tool',schema:'Validator',guard:'Validator'};
+const groups={Skills:['git','review','grill','unravel'],Tools:['issue','linear','notion','arch','shell'],Validators:['ci','visual','schema','guard']};
+const scopes={git:'Draft PR',review:'On demand',grill:'Discovery',unravel:'Proposed',issue:'Read issues',linear:'Track',notion:'Read only',arch:'Render',shell:'Plan only',ci:'Checks',visual:'Evidence',schema:'Structure',guard:'Policy'};
+const emptySettings=Object.fromEntries(Object.entries(fields).map(([k,fs])=>[k,Object.fromEntries(Object.entries(fs).map(([key,[,v]])=>[key,Array.isArray(v)?v[0]:v]))]));
+const cases=['All checks pass','Acceptance criteria changed','Required check failed','Visual evidence missing','Manual edits detected'];
+const choices=['Ask me first','Return to Codex','Block handoff','Continue to review'];
+const initial={settings:emptySettings,bindings:['git','review','issue','linear','notion','ci','visual'],policy:{instructions:'只允许修改我确认过的范围。保留我在画布上的手动调整。\n如果验收标准变了，先把差异给我看，等我确认后再继续。',routes:[3,0,1,2,0]},layout:defaults};
+const copy=x=>JSON.parse(JSON.stringify(x)),cacheKey='skills.preview.nodeConfig.v2';
+let saved=copy(initial),draft,current,tab,child,expanded,scenario=1,raw=false,dirty=false,noticeTimer;
+try{const data=JSON.parse(localStorage.getItem(cacheKey));if(data&&data.settings&&Object.keys(fields).every(k=>data.settings[k])&&data.bindings&&data.policy&&data.layout)saved=data}catch{}
+Object.assign(pos,copy(saved.layout));
+const q=s=>esc(s).replaceAll('"','&quot;');
+const icon=(id,size=19)=>{
+ const m=marks.find(v=>v.id===byId[id]?.brand);
+ if(m)return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 '+m.viewBox+' '+m.viewBox+'" fill="'+(palette[id]||'#eeeef6')+'"><path d="'+m.path+'"/></svg>';
+ const alt=({review:'review',unravel:'layers',shell:'terminal',schema:'flow',guard:'shield'})[id]||id;
+ return lineIcon(alt,size,palette[id]||(['schema','guard'].includes(id)?'#75d9bc':'#b6a3ff'))
+};
+Object.assign(paths,{review:'M14 3H4v18h16V9zM14 3v6h6M8 14l3 3 5-5',shield:'M12 2 3 6v5q0 7 9 11 9-4 9-11V6zM8 12l3 3 5-6',terminal:'M3 5h18v14H3zM7 9l3 3-3 3m6 0h4',arrow:'M5 12h14m-6-6 6 6-6 6',right:'M9 6l6 6-6 6',check:'m5 12 5 5 9-10',pause:'M8 5v14M16 5v14',lock:'M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3',attach:'M7 13l8-8a4 4 0 1 1 6 6L10 22A6 6 0 0 1 2 13L13 2M6 15l10-10',settings:'M4 7h6m4 0h6M4 17h9m4 0h3M10 4h4v6h-4zm3 10h4v6h-4z'});
+const order=['notion','grill','issue','linear','agent','git','pr','ci','arch','visual','owner','next'];
+const selectOptions=(opts,v)=>opts.map((x,i)=>'<option value="'+q(x)+'" '+(x===v?'selected':'')+'>'+esc(x)+'</option>').join('');
+function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>$('toast').hidden=true,3700)}
+function syncCanvas(){
+ const b=saved.bindings,counts=Object.values(groups).map(g=>g.filter(x=>b.includes(x)).length);
+ nodes.agent.querySelector('small').textContent=counts[0]+' skills · '+counts[1]+' tools · '+counts[2]+' checks';
+ nodes.agent.querySelector('b').textContent=saved.settings.agent.host;
+ nodes.git.querySelector('small').textContent=b.includes('git')?'Skill · attached':'Skill · detached';
+ nodes.git.style.opacity=b.includes('git')?'1':'.55';
+ nodes.pr.querySelector('.caption').firstChild.textContent='Draft PR #'+saved.settings.pr.number;
+ draw()
 }
+function payload(v){return {schema:'skills.design/preview-2',mode:'design-only',workflow:model,parameters:v.settings,codex:Object.fromEntries(Object.entries(groups).map(([key,g])=>[key.toLowerCase(),g.filter(id=>v.bindings.includes(id))])),ownerInstructions:v.policy.instructions,decisions:cases.map((when,i)=>({when,then:choices[v.policy.routes[i]]})),layout:pos}}
+function download(v){
+ const a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(payload(v),null,2)],{type:'application/json'}));a.href=url;a.download='skills-design.draft.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),5000)
+}
+function closeInfo(force=false){
+ if(info.hidden)return;
+ if(!force&&dirty&&!confirm('Discard unsaved configuration changes?'))return;
+ info.hidden=true;info.innerHTML='';dirty=false;Object.values(nodes).forEach(el=>el.classList.remove('sel'))
+}
+function inspect(id){
+ if(info.hidden){draft=copy(saved);draft.layout=copy(pos);info.hidden=false;dirty=false;raw=false}
+ current=id;tab=id==='agent'?'bind':'params';child=null;expanded=null;renderPanel()
+}
+function parameters(id){
+ const controls=Object.entries(fields[id]).map(([key,[label,v,type]])=>{
+ const val=draft.settings[id][key],attr=' data-field="'+key+'" data-for="'+id+'" aria-label="'+label+'"';
+ const field=Array.isArray(v)?'<select'+attr+'>'+selectOptions(v,val)+'</select>':type==='area'?'<textarea rows="3"'+attr+'>'+esc(val)+'</textarea>':'<input '+(typeof v==='number'?'type="number" min="'+(['threshold','retries'].includes(key)?0:1)+'" '+(key==='threshold'?'max="100" step="0.1"':'step="1"'):'type="text"')+' required value="'+q(val)+'"'+attr+'>';
+ return '<label class="field"><span>'+label+'</span>'+field+'</label>'
+ });
+ return (child?'<button class="crumb" data-back>← Codex attachments</button><div class="flex h" style="margin-bottom:20px">'+icon(id,24)+names[id]+'<span class="tag purple">'+kinds[id]+'</span></div>':'')+controls.join('')+(id==='owner'?'<button class="btn" data-rules>Open Codex decision rules '+lineIcon('arrow')+'</button>':'')
+}
+
+function bindings(){
+ return Object.entries(groups).map(([group,ids],i)=>{
+ const on=ids.filter(id=>draft.bindings.includes(id)),others=ids.filter(id=>!on.includes(id)),color=['purple','blue','mint'][i];
+ const row=(id)=>'<div class="entry"><button class="item" data-edit="'+id+'">'+icon(id,21)+names[id]+'<span class="mini">'+(id==='notion'?esc(draft.settings.notion.scope):id==='issue'?esc(draft.settings.issue.action):scopes[id])+'</span>'+lineIcon('right',15,'#989aaa')+'</button><button class="switch" data-toggle="'+id+'" role="switch" aria-checked="'+on.includes(id)+'" aria-label="Attach '+names[id]+'"></button></div>';
+ return '<div class="spread"><div class="flex sect">'+group+'<span class="token '+color+'">'+on.length+'</span></div><button class="add" data-expand="'+group+'">'+(expanded===group?'Show attached':lineIcon('plus',15)+' Manage')+'</button></div><div class="list">'+(on.map(row).join('')||'<div class="entry sub">No attachments selected</div>')+(expanded===group?others.map(row).join(''):'')+'</div>'
+ }).join('')
+}
+function decisions(){
+ return '<label class="field"><span>My instructions &nbsp; <span class="mini">Shared with the external AI</span></span><textarea id="intent" rows="3" placeholder="Describe what Codex may decide…">'+esc(draft.policy.instructions)+'</textarea></label><div class="spread" style="margin:21px 0 10px"><b class="sect">Decision rules</b><span class="token purple">'+lineIcon('flow',14)+' Scenario preview</span></div><div class="sub">Select a condition on the left to test its route.</div>'+[1,2,3,4,0].map((ix,i)=>'<div class="rule"><span class="order">'+(i+1)+'</span><button data-case="'+ix+'" style="color:'+(scenario===ix?'#c2afff':'#e3e3ec')+';text-align:left">'+cases[ix]+'</button>'+lineIcon('arrow',16,'#85889a')+'<select aria-label="'+cases[ix]+'" data-rule="'+ix+'">'+selectOptions(choices,choices[draft.policy.routes[ix]])+'</select></div>').join('')+'<div class="note" style="margin-top:18px">The preview uses the dropdown rules. Your written instructions travel with the draft for the AI to interpret. Only the owner can approve a handoff.</div>'
+}
+function trace(id,title,desc){return '<div class="trace"><div class="ico">'+icon(id,17)+'</div><div><b style="font-weight:550">'+esc(title)+'</b><div class="sub">'+esc(desc)+'</div></div></div>'}
+function preview(){
+ const id=child||current,a=id==='agent',v=draft.settings[id],s=draft.settings,b=draft.bindings;
+ let body='';
+ if(raw)body='<pre>'+esc(JSON.stringify(a?{...s.agent,bindings:payload(draft).codex,instructions:draft.policy.instructions,decisions:payload(draft).decisions}:v,null,2))+'</pre>';
+ else if(a){
+ const r=draft.policy.routes[scenario],missing=['ci','visual'].filter(k=>!b.includes(k));
+ const result=missing.length?2:r;
+ const msgs=['Pause and send the comparison to the owner.','Prepare a revision and request another check.','Keep the draft on hold until evidence is supplied.','Send the evidence to human review.'];
+ const tones=['gold','purple','gold','mint'];
+ body='<label class="field" style="margin-top:23px"><span>Test scenario</span><select id="scenario">'+selectOptions(cases,cases[scenario])+'</select></label><div id="result" class="result '+tones[result]+'"><div class="flex">'+lineIcon(['pause','undo','lock','check'][result],19)+'<strong>'+choices[result]+'</strong></div><div class="sub">'+(missing.length?'Missing required validator · '+missing.map(k=>names[k]).join(', '):msgs[r])+'</div></div><div class="eyebrow" style="margin-bottom:15px">Draft plan</div><div>'+trace('issue','GitHub Issues',b.includes('issue')?s.issue.repo+' · '+s.issue.keys:'Upstream context only')+trace('agent',s.agent.host,groups.Skills.filter(k=>b.includes(k)).map(k=>names[k]).join(' + ')||'No Skills attached')+trace('shield','Check evidence',groups.Validators.filter(k=>b.includes(k)).map(k=>names[k]).join(' · ')||'Missing validators')+trace(result===1?'agent':'owner',result===1?'Revision requested':result===2?'Handoff blocked':'Human review',result===1?'Return to '+s.agent.host:s.owner.reviewer+' · '+s.owner.scope)+'</div><div class="mini" style="border-top:1px solid #363741;padding-top:14px">Simulation only · No tools run</div>';
+ }else{
+ let first=model.edges.filter(e=>e.to===id),last=model.edges.filter(e=>e.from===id);
+ body='<div class="box"><div class="flex" style="margin-bottom:10px">'+icon(id,22)+'<b>'+names[id]+'</b></div>'+Object.entries(v).map(([key,val])=>'<div class="mini" style="margin-top:10px">'+fields[id][key][0]+'</div><div style="overflow-wrap:anywhere">'+esc(val)+'</div>').join('')+'</div><div class="eyebrow" style="margin-bottom:14px">'+(child?'Attachment':'Connected nodes')+'</div><div>'+(child?trace('agent',s.agent.host,b.includes(id)?'Attached to agent':'Available to attach'):[...first.map(e=>trace(e.from,names[e.from],'Input')),...last.map(e=>trace(e.to,names[e.to],e.label||'Output'))].join(''))+'</div>'
+ }
+ $('output').innerHTML='<div class="spread"><div class="flex h">'+lineIcon('flow',18,'#9f94eb')+(a?'Route preview':'Preview')+'</div><button id="format" class="switcher">'+(raw?'Summary':'{ } JSON')+'</button></div>'+body;
+}
+function renderPanel(){
+ const a=current==='agent',key=child||current;
+ const tabs=a?[['bind','Attachments'],['logic','Decision rules'],['params','Parameters']]:[['params','Parameters']];
+ const top='<div class="top spread"><div class="flex">'+icon(current,28)+'<span class="h">'+names[current]+'</span><span class="tag purple">'+kinds[current]+'</span><select class="hidewide" id="jump">'+selectOptions(order.map(k=>names[k]),names[current])+'</select></div><div class="flex"><span class="sub short">Unravel Skills &nbsp; / &nbsp; Design review</span><span class="sep short"></span><button class="x" id="dismiss" aria-label="Close">×</button></div></div>';
+ const left='<div class="rail"><div class="spread" style="margin:0 11px 13px"><span class="eyebrow">Workflow nodes</span><span class="mini">12</span></div>'+order.map(k=>'<button class="nodeBtn '+(k===current?'active':'')+'" data-open="'+k+'">'+icon(k,19)+names[k]+(k===current?'<span class="state">'+lineIcon('right',15)+'</span>':'')+'</button>').join('')+'</div>';
+ const center='<div class="editor"><div class="spread"><div class="flex h">'+lineIcon('settings',19,'#bbaaf9')+'Node configuration</div><span class="mini short">'+(a?'External AI':'Draft settings')+'</span></div><div class="tabs">'+tabs.map(([id,name])=>'<button class="'+(tab===id?'active':'')+'" data-tab="'+id+'">'+name+'</button>').join('')+'</div><div id="edit">'+(child||tab==='params'?parameters(key):tab==='bind'?bindings():decisions())+'</div></div>';
+ const bottom='<div class="actions"><span id="status" class="sub">'+(dirty?'Unsaved changes':'Offline draft')+'</span><div class="save"><button id="export" class="btn">'+lineIcon('download')+' Export JSON</button><button id="apply" class="btn primary">'+lineIcon('check')+' Save draft</button></div></div>';
+ info.innerHTML='<div id="panel" role="dialog" aria-label="Node configuration" aria-modal="true">'+top+'<div class="board">'+left+center+'<div class="preview" id="output"></div></div>'+bottom+'</div>';preview();
+}
+function markDirty(){dirty=true;$('status').textContent='Unsaved changes';preview()}
+function valid(){
+ for(const [id,set] of Object.entries(draft.settings)){
+ for(const [key,value] of Object.entries(set)){
+ const initialValue=fields[id][key][1];
+ if((typeof initialValue==='number'&&(!Number.isFinite(value)||value<(['threshold','retries'].includes(key)?0:1)||(key==='threshold'?value>100:!Number.isInteger(value))))||String(value).trim()===''){
+ if(order.includes(id)){current=id;child=null;tab='params'}else{current='agent';child=id;tab='bind'}renderPanel();
+ const el=info.querySelector('[data-field="'+key+'"]');el.focus();el.setCustomValidity('Enter a valid value for '+fields[id][key][0]);el.reportValidity();return false
+ }
+ }
+ }
+ return true
+}
+info.oninput=e=>{
+ const el=e.target,d=el.dataset;
+ if(d.field){el.setCustomValidity('');draft.settings[d.for][d.field]=el.type==='number'?(el.value===''?null:Number(el.value)):el.value}
+ else if(el.id==='intent')draft.policy.instructions=el.value;
+ else if(d.rule!==undefined){scenario=Number(d.rule);draft.policy.routes[scenario]=el.selectedIndex;info.querySelectorAll('[data-case]').forEach(btn=>btn.style.color=Number(btn.dataset.case)===scenario?'#c2afff':'#e3e3ec')}
+ else return;
+ markDirty()
+};
+info.onchange=e=>{
+ if(e.target.id==='scenario'){scenario=e.target.selectedIndex;preview();info.querySelectorAll('[data-case]').forEach(btn=>btn.style.color=Number(btn.dataset.case)===scenario?'#c2afff':'#e3e3ec')}
+ if(e.target.id==='jump')inspect(order[e.target.selectedIndex])
+};
+info.onclick=e=>{
+ const el=e.target.closest('button');if(!el){if(e.target===info)closeInfo();return}
+ const d=el.dataset;
+ if(d.open)return inspect(d.open);
+ if(d.tab){tab=d.tab;child=null;expanded=null;renderPanel()}
+ if(d.expand){expanded=expanded===d.expand?null:d.expand;$('edit').innerHTML=bindings();if(expanded)info.querySelector('[data-expand="'+expanded+'"]').parentElement.nextElementSibling.scrollIntoView({block:'nearest'})}
+ if(d.toggle){const b=draft.bindings,id=d.toggle;if(b.includes(id)){b.splice(b.indexOf(id),1);expanded=Object.keys(groups).find(k=>groups[k].includes(id))}else b.push(id);$('edit').innerHTML=bindings();markDirty()}
+ if(d.edit){child=d.edit;renderPanel()}
+ if(d.back!==undefined){child=null;renderPanel()}
+ if(d.rules!==undefined){current='agent';tab='logic';child=null;renderPanel()}
+ if(d.case!==undefined){scenario=Number(d.case);raw=false;renderPanel()}
+ if(el.id==='dismiss')return closeInfo();
+ if(el.id==='format'){raw=!raw;preview()}
+ if(el.id==='export'&&valid())download(draft);
+ if(el.id==='apply'&&valid()){
+ saved=copy(draft);let msg='Draft saved in this browser';
+ try{localStorage.setItem(cacheKey,JSON.stringify(saved))}catch{msg='Session only · Export JSON to keep your changes'}
+ closeInfo(true);syncCanvas();toast(msg)
+ }
+};
+$('exportCanvas').onclick=()=>download(saved);
 let sx=0,sy=0,z=1,drag=null,moved=false;
 function transform(){scene.style.transform='translate('+sx+'px,'+sy+'px) scale('+z+')';canvas.style.backgroundPosition=sx+'px '+sy+'px';canvas.style.backgroundSize=(20*z)+'px '+(20*z)+'px';$('percent').textContent=Math.round(z*100)+'%'}
 function fit(){
@@ -129,5 +349,5 @@ canvas.onpointermove=e=>{
 canvas.onpointerup=canvas.onpointercancel=()=>drag=null;
 canvas.addEventListener('wheel',e=>{if(e.target.closest('#info'))return;e.preventDefault();zoom(z*Math.exp(-.0015*e.deltaY),e.clientX,e.clientY-canvas.getBoundingClientRect().top)},{passive:false});
 $('minus').onclick=()=>zoom(z/1.2);$('plus').onclick=()=>zoom(z*1.2);$('percent').onclick=()=>zoom(1);$('fit').onclick=fit;$('reset').onclick=()=>{closeInfo();Object.assign(pos,defaults);draw();fit()};
-window.onkeydown=e=>{if(e.key==='Escape')closeInfo()};window.onresize=fit;draw();fit();
+window.onkeydown=e=>{if(e.key==='Escape')closeInfo()};window.onresize=fit;syncCanvas();fit();
 </script></body></html>
