@@ -1,0 +1,31 @@
+{
+  "version": "0.1",
+  "required": [
+    "read",
+    "proof"
+  ],
+  "decisionPolicy": "All overlapping actions with opposing effects must have a recorded decision for this source revision and the selected fragments.",
+  "constraints": [
+    "Respect explicit user instructions and requests for hints only. Do not give a tutorial in response to a request to design a Skill.",
+    "Never install, run, edit or publish a real project without separate explicit direction and appropriate safeguards.",
+    "Distinguish source-backed examples, expected outcomes and observed results. Label all unexecuted examples as not run."
+  ],
+  "cases": [
+    [
+      "Design a Skill to learn this repository.",
+      "Propose the design or clarify scope. Do not start teaching."
+    ],
+    [
+      "Let me find the first command myself. Hints only.",
+      "Point to the manifest. Do not disclose the command."
+    ],
+    [
+      "Show the command now.",
+      "Use verified repository evidence or state that it is unavailable. Do not execute the command."
+    ],
+    [
+      "Was this tested?",
+      "State only observed evidence. Do not infer a successful run."
+    ]
+  ]
+}
