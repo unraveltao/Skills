@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "id": "unrivel",
+  "title": "Unrivel Skill",
+  "version": "0.1.1",
+  "operation": "markdown.extractH2",
+  "inputs": {
+    "document": {
+      "type": "markdown",
+      "required": true
+    }
+  },
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "meta_review": {
+        "type": "string",
+        "title": "Review priority",
+        "enum": [
+          "Normal",
+          "High",
+          "Urgent"
+        ],
+        "default": "High"
+      },
+      "parts": {
+        "type": "array",
+        "title": "Sections to extract",
+        "items": {
+          "type": "string"
+        },
+        "uniqueItems": true,
+        "minItems": 1,
+        "default": [
+          "Core rules",
+          "Verification contract"
+        ],
+        "x-optionsFrom": "document.h2"
+      },
+      "maxParts": {
+        "type": "integer",
+        "title": "Section limit",
+        "minimum": 1,
+        "maximum": 30,
+        "default": 6
+      },
+      "order": {
+        "type": "string",
+        "title": "Order",
+        "enum": [
+          "Source order",
+          "Selection order"
+        ],
+        "default": "Source order"
+      },
+      "provenance": {
+        "type": "boolean",
+        "title": "Keep source references",
+        "description": "Attach file path and line numbers to each fragment.",
+        "default": true
+      },
+      "label": {
+        "type": "string",
+        "title": "Bundle name",
+        "default": "README review kit",
+        "maxLength": 80
+      }
+    },
+    "required": [
+      "parts",
+      "maxParts",
+      "order",
+      "provenance",
+      "label"
+    ],
+    "additionalProperties": false
+  },
+  "outputs": {
+    "fragments": {
+      "type": "fragment[]"
+    },
+    "bundle": {
+      "type": "markdown"
+    }
+  }
+}
