@@ -1,0 +1,135 @@
+{
+  "schema": 1,
+  "title": "Repo Mentor",
+  "sourceRepo": "unraveltao/Skills",
+  "sourceRef": "4b41f1e1bbff8e732699951dc5ecb9ba4b100cb0",
+  "sources": [
+    {
+      "id": "idea",
+      "name": "Idea Advisor",
+      "path": "skills/idea-advisor/SKILL.md",
+      "color": "#b49bff",
+      "icon": "bulb"
+    },
+    {
+      "id": "git",
+      "name": "GitHub Project Coach",
+      "path": "skills/github-project-coach/SKILL.md",
+      "color": "#86bcff",
+      "icon": "git"
+    },
+    {
+      "id": "learn",
+      "name": "Learning Coach",
+      "path": "skills/learning-coach/references/practice.md",
+      "color": "#64d9b3",
+      "icon": "book"
+    }
+  ],
+  "fragments": [
+    {
+      "id": "intent",
+      "source": "idea",
+      "lines": [
+        15,
+        19
+      ],
+      "label": "Identify intent",
+      "excerpt": "Design the Skill's research, synthesis, and learning-support behavior; do not start the underlying tool tutorial."
+    },
+    {
+      "id": "plan",
+      "source": "idea",
+      "lines": [
+        28,
+        30
+      ],
+      "label": "Propose a design",
+      "excerpt": "When enough is known, analyze proactively."
+    },
+    {
+      "id": "read",
+      "source": "git",
+      "lines": [
+        14,
+        14
+      ],
+      "label": "Inspect project files",
+      "excerpt": "Follow references into the implementation to verify the advertised entry point, required inputs, outputs, and constraints."
+    },
+    {
+      "id": "demo",
+      "source": "git",
+      "lines": [
+        15,
+        15
+      ],
+      "label": "First command",
+      "excerpt": "Explain prerequisites, setup, the first command or code example, what success should look like, and a likely first troubleshooting check."
+    },
+    {
+      "id": "practice",
+      "source": "learn",
+      "lines": [
+        11,
+        11
+      ],
+      "label": "Try before reveal",
+      "excerpt": "Offer hints progressively; let the learner try before showing a full solution unless requested."
+    },
+    {
+      "id": "proof",
+      "source": "learn",
+      "lines": [
+        15,
+        17
+      ],
+      "label": "Verify evidence",
+      "excerpt": "Distinguish intended from observed behavior and disclose anything not run or inspected."
+    }
+  ],
+  "interpretation": "AI-assisted review of this recipe only. Unscoped fragments are tested at the same step. These scenario tags describe the combination, not the original activation conditions.",
+  "rules": [
+    {
+      "fragment": "demo",
+      "slot": "first-response",
+      "action": "reveal-command",
+      "when": [
+        "walkthrough",
+        "command-exercise",
+        "explicit-answer"
+      ],
+      "effect": "show"
+    },
+    {
+      "fragment": "practice",
+      "slot": "first-response",
+      "action": "reveal-command",
+      "when": [
+        "command-exercise"
+      ],
+      "effect": "withhold"
+    },
+    {
+      "fragment": "intent",
+      "slot": "entry",
+      "action": "start-tutorial",
+      "when": [
+        "design-skill"
+      ],
+      "effect": "withhold"
+    },
+    {
+      "fragment": "demo",
+      "slot": "entry",
+      "action": "start-tutorial",
+      "when": [
+        "design-skill",
+        "walkthrough",
+        "command-exercise",
+        "explicit-answer"
+      ],
+      "effect": "show"
+    }
+  ]
+}
