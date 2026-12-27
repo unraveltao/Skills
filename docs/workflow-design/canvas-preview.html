@@ -68,7 +68,7 @@ main{height:calc(100dvh - 107px);overflow:hidden;position:relative;touch-action:
 #panel .sect{font-size:14px;font-weight:600}
 #panel .field{display:block;margin:0 0 16px;min-width:0}
 #panel .field>span{display:block;font-size:13px;color:#d7d8e2;font-weight:500;margin-bottom:7px}
-#panel input,#panel textarea,#panel select{color:#e3e4ec;width:100%;padding:10px 12px;border:1px solid #434550;border-radius:7px;font:14px/1.5 inherit;font-family:inherit;font-size:14px;line-height:1.55;background:#191a20;outline:none}
+#panel input,#panel textarea,#panel select{color:#e3e4ec;width:100%;padding:10px 12px;border:1px solid #434550;border-radius:7px;font-family:inherit;font-size:14px;line-height:1.55;background:#191a20;outline:none}
 #panel input:focus,#panel select:focus,#panel textarea:focus{border-color:#a490ff;box-shadow:0 0 0 3px #8b74ff1a}
 #panel textarea{resize:vertical;min-height:90px;display:block}
 #panel .pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}
@@ -95,6 +95,8 @@ main{height:calc(100dvh - 107px);overflow:hidden;position:relative;touch-action:
 @media(max-width:1250px){#panel .board{grid-template-columns:196px minmax(0,1fr) 300px}#panel .editor,#panel .preview{padding:18px}#panel .rail{padding:14px 7px}#panel .nodeBtn{gap:9px}#panel .item .mini{display:none}}
 @media(max-width:999px){#panel .board{grid-template-columns:minmax(0,1fr) 295px}#panel .rail,#panel .short{display:none}#panel .hidewide{display:block;max-width:152px}#panel .tabs{gap:17px}}
 @media(max-width:740px){#panel{height:97dvh;width:97vw;grid-template-rows:56px minmax(0,1fr) 56px}#panel .board{display:block;overflow:auto}#panel .editor,#panel .preview{overflow:visible;padding:14px}#panel .top,#panel .actions{padding:0 10px}#panel .top .h,#panel .actions>span,#panel .tag,#panel .item .mini{display:none}#panel .pair{grid-template-columns:1fr;gap:0}#panel .item{font-size:13px}#panel .entry{padding:0 9px;gap:5px}#panel .rule{grid-template-columns:15px 1fr 40%;gap:5px}#panel .rule svg{display:none}#panel .tabs button{font-size:12px}#panel .tabs{gap:12px}#panel .rule select{padding:7px 1px;font-size:12px}}
+
+#panel .pair .field{margin-bottom:16px}
 </style></head>
 <body>
 <header>
@@ -178,7 +180,7 @@ const fields={
  linear:{team:['Team','Engineering'],keys:['Linked issues','E-287, E-288, E-289'],direction:['Sync direction',['GitHub → Linear','Linear → GitHub','Read only']],status:['Target status',['In Review','In Progress','Blocked','Done']],out:['Output key','tracking']},
  git:{branch:['Branch pattern','preview/{topic}-{issue}'],commits:['Commit format','docs: {summary} (#{issue})'],mode:['Pull request',['Draft only','Patch only']],scope:['Allowed paths','docs/workflow-design/**']},
  agent:{host:['External agent',['Codex','ChatGPT','Other CLI']],task:['Task instructions','Prepare a draft change for the selected issue. Preserve manual edits and return the diff with screenshots.','area'],mode:['Execution order',['AI selects within scope','Strict sequence']],steps:['Ordered steps','Read brief → prepare patch → validate → request review'],retries:['Retry limit',2],output:['Output contract',['Patch + evidence','Design proposal','Review notes']]},
- pr:{repo:['Repository','unraveltao/Skills'],number:['Draft PR number',101],base:['Target branch','main'],head:['Source branch','preview/skills-flow-99'],mode:['Action',['Inspect draft','Prepare a new draft','Propose a revision']],evidence:['Required attachments','Diff, check results, screenshots']},
+ pr:{repo:['Repository','unraveltao/Skills'],number:['Draft PR number',101],base:['Target branch','main'],head:['Source branch','docs/workflow-design-98'],mode:['Action',['Inspect draft','Prepare a new draft','Propose a revision']],evidence:['Required attachments','Diff, check results, screenshots']},
  ci:{workflow:['Workflow name','Archify and node canvas preview'],ref:['Revision',['Preview branch HEAD','Draft PR HEAD','Pinned commit']],checks:['Required checks','Render and check Archify, Inspect real browser output'],timeout:['Timeout in minutes',6],out:['Output key','check_results']},
  arch:{input:['Workflow file','skills-review.workflow.json'],preset:['Visual preset',['signal-flow']],theme:['Capture theme',['Both themes','Dark','Light']],file:['Output file','skills-review.html']},
  visual:{baseline:['Reference image','canvas.png'],width:['Viewport width',1672],height:['Viewport height',941],checks:['Inspect','Missing labels, icon count, clipped ports, broken links','area'],threshold:['Maximum changed pixels (%)',3],evidence:['Evidence',['PNG + diff','PNG','HTML + PNG']]},
@@ -199,7 +201,7 @@ const cases=['All checks pass','Acceptance criteria changed','Required check fai
 const choices=['Ask me first','Return to Codex','Block handoff','Continue to review'];
 const initial={settings:emptySettings,bindings:['git','review','issue','linear','notion','ci','visual'],policy:{instructions:'只允许修改我确认过的范围。保留我在画布上的手动调整。\n如果验收标准变了，先把差异给我看，等我确认后再继续。',routes:[3,0,1,2,0]},layout:defaults};
 const copy=x=>JSON.parse(JSON.stringify(x)),cacheKey='skills.preview.nodeConfig.v2';
-let saved=copy(initial),draft,current,tab,child,expanded,scenario=1,raw=false,dirty=false,noticeTimer;
+let saved=copy(initial),draft,current,tab,child,expanded,scenario=1,raw=false,sampleDiff=4.2,dirty=false,noticeTimer;
 try{const data=JSON.parse(localStorage.getItem(cacheKey));if(data&&data.settings&&Object.keys(fields).every(k=>data.settings[k])&&data.bindings&&data.policy&&data.layout)saved=data}catch{}
 Object.assign(pos,copy(saved.layout));
 const q=s=>esc(s).replaceAll('"','&quot;');
@@ -218,11 +220,11 @@ function syncCanvas(){
  nodes.agent.querySelector('small').textContent=counts[0]+' skills · '+counts[1]+' tools · '+counts[2]+' checks';
  nodes.agent.querySelector('b').textContent=saved.settings.agent.host;
  nodes.git.querySelector('small').textContent=b.includes('git')?'Skill · attached':'Skill · detached';
- nodes.git.style.opacity=b.includes('git')?'1':'.55';
+ document.querySelector('footer .row').lastChild.textContent=' 12 nodes · '+(b.includes('git')?13:12)+' links';nodes.git.style.opacity=b.includes('git')?'1':'.55';
  nodes.pr.querySelector('.caption').firstChild.textContent='Draft PR #'+saved.settings.pr.number;
  draw()
 }
-function payload(v){return {schema:'skills.design/preview-2',mode:'design-only',workflow:model,parameters:v.settings,codex:Object.fromEntries(Object.entries(groups).map(([key,g])=>[key.toLowerCase(),g.filter(id=>v.bindings.includes(id))])),ownerInstructions:v.policy.instructions,decisions:cases.map((when,i)=>({when,then:choices[v.policy.routes[i]]})),layout:pos}}
+function payload(v){return {schema:'skills.design/preview-2',mode:'design-only',workflow:{...model,edges:model.edges.filter(e=>e.id!=='git-agent'||v.bindings.includes('git'))},parameters:v.settings,codex:Object.fromEntries(Object.entries(groups).map(([key,g])=>[key.toLowerCase(),g.filter(id=>v.bindings.includes(id))])),ownerInstructions:v.policy.instructions,decisions:cases.map((when,i)=>({when,then:choices[v.policy.routes[i]]})),layout:pos}}
 function download(v){
  const a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(payload(v),null,2)],{type:'application/json'}));a.href=url;a.download='skills-design.draft.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),5000)
 }
@@ -259,6 +261,13 @@ function preview(){
  const id=child||current,a=id==='agent',v=draft.settings[id],s=draft.settings,b=draft.bindings;
  let body='';
  if(raw)body='<pre>'+esc(JSON.stringify(a?{...s.agent,bindings:payload(draft).codex,instructions:draft.policy.instructions,decisions:payload(draft).decisions}:v,null,2))+'</pre>';
+ else if(id==='visual'){
+ const valid=v.threshold!==null&&v.threshold>=0&&v.threshold<=100;
+ const pass=valid&&sampleDiff<=v.threshold;
+ const route=draft.policy.routes[pass?0:2];
+ const pct=x=>Math.max(0,Math.min(100,x/Math.max(10,sampleDiff,v.threshold)*100));
+ body='<div class="spread" style="margin:25px 0 9px"><span class="eyebrow">Sample difference</span><b>'+sampleDiff+'%</b></div><div class="flex" style="gap:6px">'+[1.5,3,4.2,8].map(n=>'<button class="btn '+(n===sampleDiff?'primary':'')+'" style="padding:6px 11px" data-pct="'+n+'">'+n+'%</button>').join('')+'</div><div class="box"><div class="spread sub"><span>Changed pixels</span><b>'+sampleDiff+'%</b></div><div style="background:#40414a;margin:13px 0 7px;height:7px;position:relative;border-radius:6px"><div style="border-radius:5px;height:100%;background:'+(pass?'#70d7b4':'#f4bb76')+';width:'+pct(sampleDiff)+'%"></div><i style="height:19px;position:absolute;top:-6px;left:'+pct(v.threshold)+'%;border-left:2px solid white"></i></div><div class="mini">Limit &nbsp; '+(valid?v.threshold+'%':'Invalid')+'</div></div><div class="result '+(pass?'mint':'gold')+'"><div class="flex">'+lineIcon(pass?'check':'undo',18)+'<strong id="verdict">'+(!valid?'Invalid limit':pass?'Pass':'Fail')+'</strong></div><div class="sub">'+(valid?sampleDiff+'% '+(pass?'≤':'&gt;')+' '+v.threshold+'% &nbsp; · &nbsp; '+choices[route]:'Choose a value from 0 to 100.')+'</div></div><div class="eyebrow" style="margin-bottom:14px">Evidence plan</div><div>'+trace('arch',v.baseline,v.width+' × '+v.height+' px')+trace('visual',v.evidence,v.checks)+'</div><div class="mini">Simulated pixels · No image comparison runs</div>'
+ }
  else if(a){
  const r=draft.policy.routes[scenario],missing=['ci','visual'].filter(k=>!b.includes(k));
  const result=missing.length?2:r;
@@ -308,11 +317,12 @@ info.onchange=e=>{
 info.onclick=e=>{
  const el=e.target.closest('button');if(!el){if(e.target===info)closeInfo();return}
  const d=el.dataset;
+ if(d.pct!==undefined){sampleDiff=Number(d.pct);return preview()}
  if(d.open)return inspect(d.open);
  if(d.tab){tab=d.tab;child=null;expanded=null;renderPanel()}
  if(d.expand){expanded=expanded===d.expand?null:d.expand;$('edit').innerHTML=bindings();if(expanded)info.querySelector('[data-expand="'+expanded+'"]').parentElement.nextElementSibling.scrollIntoView({block:'nearest'})}
  if(d.toggle){const b=draft.bindings,id=d.toggle;if(b.includes(id)){b.splice(b.indexOf(id),1);expanded=Object.keys(groups).find(k=>groups[k].includes(id))}else b.push(id);$('edit').innerHTML=bindings();markDirty()}
- if(d.edit){child=d.edit;renderPanel()}
+ if(d.edit){child=d.edit;raw=false;renderPanel()}
  if(d.back!==undefined){child=null;renderPanel()}
  if(d.rules!==undefined){current='agent';tab='logic';child=null;renderPanel()}
  if(d.case!==undefined){scenario=Number(d.case);raw=false;renderPanel()}
