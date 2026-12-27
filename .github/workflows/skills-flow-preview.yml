@@ -73,6 +73,8 @@ jobs:
           for(const s of recipe.sources){
             if(!/^skills\/[a-z-]+\/(references\/)?[a-zA-Z-]+\.md$/.test(s.path))throw Error('invalid input');
             s.blob=execFileSync('git',['hash-object',s.path],{encoding:'utf8'}).trim();
+            const pins={"idea":"c937d702358c0ce6d45c6c0c4bb555775dbcd5e2","git":"f8c2e94f9fd3129b73922c4ccb8e737a7f9f29b8","learn":"c04afed30c98fd8ac71c977952d0695166c51a88"};
+            if(s.blob!==pins[s.id])throw Error('source changed, review fragments again');
             const lines=read(s.path).split(/\r?\n/);
             for(const f of recipe.fragments.filter(x=>x.source===s.id)){
               f.text=lines.slice(f.lines[0]-1,f.lines[1]).join('\n');
@@ -102,10 +104,17 @@ jobs:
           const expect=(v,why)=>{if(!v)throw Error(why)};
           await page.goto(pathToFileURL(resolve('output/index.html')).href);
           await page.addStyleTag({url:pathToFileURL(resolve('node_modules/@fontsource/noto-sans-sc/400.css')).href});
+          const chars=[...new Set(fs.readFileSync('docs/workflow-design/assembly-preview.html','utf8').match(/[^\x00-\x7F]/gu))].join('');
+          await page.evaluate(async s=>{
+            const div=document.createElement('div');div.style.cssText='position:fixed;left:-500px;top:-900px;width:100px;opacity:.01;font:14px "Noto Sans SC"';div.textContent=s;document.body.appendChild(div);
+            await document.fonts.load('14px "Noto Sans SC"',s);await document.fonts.ready;
+            div.remove();
+          },chars);
           const capture=async(k,log=true)=>{
             await page.mouse.move(0,0);
             await page.evaluate(()=>document.fonts.ready);
-            await page.waitForTimeout(220);
+            await page.evaluate(async()=>{const s=document.body.innerText;await document.fonts.load('13px "Noto Sans SC"',s);await document.fonts.ready});
+            await page.waitForTimeout(360);
             await page.screenshot({path:'output/'+k+'.png',fullPage:true});
             if(log){
               const data=(await page.screenshot({type:'jpeg',quality:84})).toString('base64');
@@ -174,6 +183,13 @@ jobs:
           const subset=JSON.parse(await download('#draft'));
           expect(!subset.pending.length,'no contradictory effect after removal');
           await click('[data-frag="demo"]');
+          await page.setInputFiles('#readDraft',{name:'recipe.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(changed))});
+          await page.waitForSelector('#confirm');
+          expect(await page.isDisabled('#export')&&await page.isDisabled('#confirm'),'require review on external import');
+          const reopened=JSON.parse(await download('#draft'));
+          expect(reopened.history.length===5&&!Object.keys(reopened.decisions).length,'restore draft history without auto approvals');
+          console.log('VERIFIED restored choices retained as history only');
+          await click('[data-page="assemble"]');
           await page.setViewportSize({width:390,height:844});
           await capture('assembly-mobile',false);
           await click('#gate');
