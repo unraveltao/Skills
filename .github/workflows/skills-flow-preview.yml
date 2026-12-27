@@ -41,6 +41,7 @@ jobs:
           fi
       - name: Inspect real browser output
         run: |
+          sudo apt-get install -y --no-install-recommends fonts-noto-cjk || (sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends fonts-noto-cjk)
           npm install --ignore-scripts --no-audit --no-fund playwright-core@1.55.0
           node --input-type=module <<'JS'
           import { chromium } from 'playwright-core';
@@ -67,8 +68,7 @@ jobs:
               if(await page.locator('.logo').count()<6) throw Error('missing marks');
             }
             await page.screenshot({path:'output/'+theme+'.png'});
-            const str=(await page.screenshot({type:'jpeg',quality:90})).toString('base64');
-            for(let i=0;i<str.length;i+=3000) console.log('PREVIEW_'+theme+' '+str.slice(i,i+3000));
+
           }
           if(fs.existsSync('output/index.html')){
             await page.keyboard.press('Escape');
@@ -83,6 +83,70 @@ jobs:
             await page.locator('#view').click({timeout:2500});
             await page.waitForTimeout(700);
             if(!page.url().includes('skills-review.html'))throw Error('viewer link');
+            await page.goto(pathToFileURL(resolve('output/index.html')).href);
+            page.setDefaultTimeout(3500);
+            const click=selector=>page.locator(selector).click();
+            const take=async name=>{
+              await page.evaluate(()=>document.fonts.ready);
+              await page.mouse.move(5,5);
+              await page.waitForTimeout(130);
+              await page.screenshot({path:'output/'+name+'.png'});
+              const str=(await page.screenshot({type:'jpeg',quality:84})).toString('base64');
+              for(let i=0;i<str.length;i+=3000) console.log('PREVIEW_'+name+' '+str.slice(i,i+3000));
+            };
+            await click('[data-id="agent"]');
+            await take('bindings');
+            await click('[data-tab="logic"]');
+            await take('decisions');
+            await click('[data-open="visual"]');
+            await take('visual');
+            await click('[data-open="issue"]');
+            await take('github');
+            for(const id of ['notion','grill','issue','linear','agent','git','pr','ci','arch','visual','owner','next']){
+              await click('[data-open="'+id+'"]');
+              if(id==='agent')await click('[data-tab="params"]');
+              const fields=await page.locator('[data-field]').count();
+              if(fields<3)throw Error('fields for '+id);
+              console.log('VERIFIED settings',id,fields);
+            }
+            await click('[data-open="agent"]');
+            await click('[data-expand="Skills"]');
+            await click('[data-toggle="unravel"]');
+            await click('[data-edit="unravel"]');
+            await page.fill('[data-field="source"]','example/SKILL.md');
+            await click('[data-back]');
+            await click('[data-expand="Tools"]');
+            await click('[data-toggle="arch"]');
+            await click('[data-toggle="ci"]');
+            if(!(await page.innerText('#result')).includes('Block handoff'))throw Error('missing validator');
+            await click('[data-toggle="ci"]');
+            await click('[data-toggle="schema"]');
+            await click('[data-tab="logic"]');
+            await page.fill('#intent','手动修改需要保留');
+            await page.selectOption('[data-rule="1"]',{label:'Block handoff'});
+            if(!(await page.innerText('#result')).includes('Block handoff'))throw Error('policy');
+            await page.selectOption('#scenario',{label:'Required check failed'});
+            if(!(await page.innerText('#result')).includes('Return to Codex'))throw Error('scenario');
+            await click('[data-open="visual"]');
+            await page.fill('[data-field="threshold"]','105');
+            await click('#apply');
+            if(!await page.isVisible('#panel'))throw Error('invalid threshold saved');
+            await page.fill('[data-field="threshold"]','2.5');
+            await click('#apply');
+            await page.reload();
+            await click('[data-id="agent"]');
+            if(await page.locator('[aria-checked="true"]').count()!==10)throw Error('bindings persistence');
+            const [download]=await Promise.all([page.waitForEvent('download'),click('#export')]);
+            const config=JSON.parse(fs.readFileSync(await download.path(),'utf8'));
+            if(config.parameters.unravel.source!=='example/SKILL.md'||config.parameters.visual.threshold!==2.5||config.ownerInstructions!=='手动修改需要保留'||config.decisions[1].then!=='Block handoff'||!config.codex.tools.includes('arch')||!config.codex.validators.includes('schema'))throw Error('draft export');
+            console.log('VERIFIED bindings, required validators, route simulation, field validation, save, reload and JSON export');
+            await page.keyboard.press('Escape');
+            await page.setViewportSize({width:390,height:844});
+            await click('[data-id="agent"]');
+            await click('[data-tab="logic"]');
+            if(await page.evaluate(()=>document.querySelector('.board').scrollWidth>document.querySelector('.board').clientWidth+2))throw Error('mobile overflow');
+            await page.screenshot({path:'output/mobile.png'});
+            console.log('VERIFIED narrow decision panel');
           }
           await browser.close();
           if(errors.length)throw Error(errors.join(' / '));
