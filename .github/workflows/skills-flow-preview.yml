@@ -1,0 +1,95 @@
+name: Archify and node canvas preview
+on:
+  push:
+    branches: ['preview/skills-flow-99']
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          sparse-checkout: docs/workflow-design
+      - uses: actions/checkout@v6
+        with:
+          repository: tt-a1i/archify
+          ref: 4bf3d33a43a7f95e8c0af6c6194eafda4fcc8c87
+          path: vendor
+          persist-credentials: false
+      - name: Render and check Archify
+        run: |
+          mkdir output
+          cp docs/workflow-design/skills-review.workflow.json output/
+          cd output
+          node ../vendor/archify/renderers/workflow/render-workflow.mjs skills-review.workflow.json skills-review.html
+          node ../vendor/archify/scripts/check-render-output.mjs skills-review.html
+      - name: Generate optional node canvas
+        run: |
+          if test -f docs/workflow-design/canvas-preview.html; then
+            node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import {BRAND_MARKS} from './vendor/archify/renderers/shared/generated-brand-marks.mjs';
+          const data=JSON.parse(fs.readFileSync('output/skills-review.workflow.json'));
+          const marks=BRAND_MARKS.filter(icon=>data.nodes.some(n=>n.brand===icon.id));
+          if(marks.length!==5)throw Error('check brand sources');
+          const source=fs.readFileSync('docs/workflow-design/canvas-preview.html','utf8');
+          fs.writeFileSync('output/index.html',source.replace('/*DATA*/null',()=>JSON.stringify(data)).replace('/*MARKS*/null',()=>JSON.stringify(marks)));
+          JS
+          fi
+      - name: Inspect real browser output
+        run: |
+          npm install --ignore-scripts --no-audit --no-fund playwright-core@1.55.0
+          node --input-type=module <<'JS'
+          import { chromium } from 'playwright-core';
+          import fs from 'node:fs';
+          import {pathToFileURL} from 'node:url';
+          import {resolve} from 'node:path';
+          const browser=await chromium.launch({channel:'chrome',headless:true});
+          const page=await browser.newPage({viewport:{width:1672,height:941}});
+          let errors=[];
+          page.on('pageerror',e=>errors.push(e.message));
+          for(const theme of ['dark','light','canvas','inspect']){
+            const native=theme==='dark'||theme==='light';
+            if(!native&&!fs.existsSync('output/index.html'))break;
+            if(theme!=='inspect')await page.goto(pathToFileURL(resolve('output',native?'skills-review.html':'index.html')).href+(native?'?theme='+theme+'&present=1':''));
+            await page.waitForTimeout(900);
+            if(theme==='inspect'){
+              await page.locator('[data-id="owner"]').click({timeout:3500});
+              await page.waitForTimeout(350);
+              if(!await page.locator('#info').isVisible())throw Error('detail missing');
+            }
+            if(theme==='canvas'){
+              if(await page.locator('[data-id]').count()!==12) throw Error('node count');
+              if(await page.locator('.edge').count()!==13) throw Error('edge count');
+              if(await page.locator('.logo').count()<6) throw Error('missing marks');
+            }
+            await page.screenshot({path:'output/'+theme+'.png'});
+            const str=(await page.screenshot({type:'jpeg',quality:90})).toString('base64');
+            for(let i=0;i<str.length;i+=3000) console.log('PREVIEW_'+theme+' '+str.slice(i,i+3000));
+          }
+          if(fs.existsSync('output/index.html')){
+            await page.keyboard.press('Escape');
+            const node=page.locator('[data-id="agent"]');
+            const box=await node.boundingBox();
+            await page.mouse.move(box.x+25,box.y+25);
+            await page.mouse.down();
+            await page.mouse.move(box.x+61,box.y+41,{steps:6});
+            await page.mouse.up();
+            if((await node.boundingBox()).x<box.x+10)throw Error('drag failed');
+            await page.locator('#fit').click({timeout:2500});
+            await page.locator('#view').click({timeout:2500});
+            await page.waitForTimeout(700);
+            if(!page.url().includes('skills-review.html'))throw Error('viewer link');
+          }
+          await browser.close();
+          if(errors.length)throw Error(errors.join(' / '));
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Skills-Workflow-Preview
+          path: output/
+          retention-days: 30
