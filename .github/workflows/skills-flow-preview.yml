@@ -1,7 +1,7 @@
 name: Archify and node canvas preview
 on:
   push:
-    branches: ['preview/skills-flow-99']
+    branches: ['preview/unrivel-99']
 permissions:
   contents: read
 jobs:
@@ -12,7 +12,9 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-          sparse-checkout: docs/workflow-design
+          sparse-checkout: |
+            docs/workflow-design
+            skills/readme
       - uses: actions/checkout@v6
         with:
           repository: tt-a1i/archify
@@ -36,9 +38,22 @@ jobs:
           const marks=BRAND_MARKS.filter(icon=>data.nodes.some(n=>n.brand===icon.id));
           if(marks.length!==5)throw Error('check brand sources');
           const source=fs.readFileSync('docs/workflow-design/canvas-preview.html','utf8');
-          fs.writeFileSync('output/index.html',source.replace('/*DATA*/null',()=>JSON.stringify(data)).replace('/*MARKS*/null',()=>JSON.stringify(marks)));
+          fs.writeFileSync('output/canvas.html',source.replace('/*DATA*/null',()=>JSON.stringify(data)).replace('/*MARKS*/null',()=>JSON.stringify(marks)));
           JS
           fi
+      - name: Assemble node lab
+        run: |
+          cp docs/workflow-design/unrivel*.json output/
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          const read=p=>fs.readFileSync(p,'utf8');
+          const flow=JSON.parse(read('output/unrivel.flow.json'));
+          const definition=JSON.parse(read('output/unrivel.node.json'));
+          const text=read('skills/readme/SKILL.md');
+          const payload=JSON.stringify({flow,definition,text}).replaceAll('<','\\u003c');
+          const page=read('docs/workflow-design/unrivel-preview.html').replace('/*ORIGINAL*/null',()=>payload);
+          fs.writeFileSync('output/index.html',page);
+          JS
       - name: Inspect real browser output
         run: |
           sudo apt-get install -y --no-install-recommends fonts-noto-cjk || (sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends fonts-noto-cjk)
@@ -52,123 +67,91 @@ jobs:
           const page=await browser.newPage({viewport:{width:1672,height:941}});
           let errors=[];
           page.on('pageerror',e=>errors.push(e.message));
-          for(const theme of ['dark','light','canvas','inspect']){
-            const native=theme==='dark'||theme==='light';
-            if(!native&&!fs.existsSync('output/index.html'))break;
-            if(theme!=='inspect')await page.goto(pathToFileURL(resolve('output',native?'skills-review.html':'index.html')).href+(native?'?theme='+theme+'&present=1':''));
-            await page.waitForTimeout(900);
-            if(theme==='inspect'){
-              await page.locator('[data-id="owner"]').click({timeout:3500});
-              await page.waitForTimeout(350);
-              if(!await page.locator('#info').isVisible())throw Error('detail missing');
-            }
-            if(theme==='canvas'){
-              if(await page.locator('[data-id]').count()!==12) throw Error('node count');
-              if(await page.locator('.edge').count()!==13) throw Error('edge count');
-              if(await page.locator('.logo').count()<6) throw Error('missing marks');
-            }
-            await page.screenshot({path:'output/'+theme+'.png'});
-
+          page.setDefaultTimeout(4000);
+          const url=pathToFileURL(resolve('output/index.html')).href;
+          const click=s=>page.locator(s).click();
+          const expect=(ok,msg)=>{if(!ok)throw Error(msg)};
+          const capture=async (name,emit=true)=>{
+            await page.mouse.move(3,4);
+            await page.evaluate(()=>document.fonts.ready);
+            await page.waitForTimeout(120);
+            await page.screenshot({path:'output/'+name+'.png',fullPage:true});
+            if(!emit)return;
+            const data=(await page.screenshot({type:'jpeg',quality:83})).toString('base64');
+            for(let i=0;i<data.length;i+=3000)console.log('PREVIEW_'+name+' '+data.slice(i,i+3000));
+          };
+          const pass=async()=>expect((await page.innerText('#verdict')).includes('Pass'),'expected pass');
+          const draft=async()=>{
+            const [d]=await Promise.all([page.waitForEvent('download'),click('#export')]);
+            return JSON.parse(fs.readFileSync(await d.path(),'utf8'));
+          };
+          await page.goto(url);
+          await capture('extract');
+          await pass();
+          let cfg=await draft();
+          expect(cfg.source.count===6&&cfg.output.fragments.length===3,'extraction');
+          expect(cfg.output.fragments.map(x=>x.source.start).join(',')==='23,35,53','line numbers');
+          for(const item of cfg.output.fragments){
+            const raw=fs.readFileSync('skills/readme/SKILL.md','utf8').split('\n');
+            expect(raw.slice(item.source.start-1,item.source.end).join('\n')===item.text,'source mismatch');
           }
-          if(fs.existsSync('output/index.html')){
-            await page.keyboard.press('Escape');
-            const node=page.locator('[data-id="agent"]');
-            const box=await node.boundingBox();
-            await page.mouse.move(box.x+25,box.y+25);
-            await page.mouse.down();
-            await page.mouse.move(box.x+61,box.y+41,{steps:6});
-            await page.mouse.up();
-            if((await node.boundingBox()).x<box.x+10)throw Error('drag failed');
-            await page.locator('#fit').click({timeout:2500});
-            await page.locator('#view').click({timeout:2500});
-            await page.waitForTimeout(700);
-            if(!page.url().includes('skills-review.html'))throw Error('viewer link');
-            await page.goto(pathToFileURL(resolve('output/index.html')).href);
-            page.setDefaultTimeout(3500);
-            const click=selector=>page.locator(selector).click();
-            const take=async name=>{
-              await page.evaluate(()=>document.fonts.ready);
-              await page.mouse.move(5,5);
-              await page.waitForTimeout(130);
-              await page.screenshot({path:'output/'+name+'.png'});
-              const str=(await page.screenshot({type:'jpeg',quality:84})).toString('base64');
-              for(let i=0;i<str.length;i+=3000) console.log('PREVIEW_'+name+' '+str.slice(i,i+3000));
-            };
-            await click('[data-id="agent"]');
-            await take('bindings');
-            await click('[data-tab="logic"]');
-            await take('decisions');
-            await click('[data-open="visual"]');
-            await take('visual');
-            const verdict=async v=>{if((await page.innerText('#verdict'))!==v)throw Error('visual verdict '+v)};
-            await verdict('Fail');
-            await click('[data-pct="3"]');
-            await verdict('Pass');
-            await click('[data-pct="4.2"]');
-            await page.fill('[data-field="threshold"]','5');
-            await verdict('Pass');
-            await page.screenshot({path:'output/visual-pass.png'});
-            await page.fill('[data-field="threshold"]','3');
-            await verdict('Fail');
-            console.log('VERIFIED sample 4.2 vs 3 and 5 percent and equality at 3 percent');
-            await click('[data-open="issue"]');
-            await take('github');
-            for(const id of ['notion','grill','issue','linear','agent','git','pr','ci','arch','visual','owner','next']){
-              await click('[data-open="'+id+'"]');
-              if(id==='agent')await click('[data-tab="params"]');
-              const fields=await page.locator('[data-field]').count();
-              if(fields<3)throw Error('fields for '+id);
-              await page.mouse.move(5,5);
-              await page.screenshot({path:'output/nodes/'+id+'.png'});
-              console.log('VERIFIED settings',id,fields);
-            }
-            await click('[data-open="agent"]');
-            await click('[data-expand="Skills"]');
-            await page.mouse.move(5,5);
-            await page.screenshot({path:'output/skill-picker.png'});
-            await click('[data-toggle="unravel"]');
-            await click('[data-edit="unravel"]');
-            await page.fill('[data-field="source"]','example/SKILL.md');
-            await click('[data-back]');
-            await click('[data-expand="Tools"]');
-            await click('[data-toggle="arch"]');
-            await click('[data-toggle="ci"]');
-            if(!(await page.innerText('#result')).includes('Block handoff'))throw Error('missing validator');
-            await click('[data-toggle="ci"]');
-            await click('[data-toggle="schema"]');
-            await click('[data-tab="logic"]');
-            await page.fill('#intent','手动修改需要保留');
-            await page.selectOption('[data-rule="1"]',{label:'Block handoff'});
-            if(!(await page.innerText('#result')).includes('Block handoff'))throw Error('policy');
-            await page.selectOption('#scenario',{label:'Required check failed'});
-            if(!(await page.innerText('#result')).includes('Return to Codex'))throw Error('scenario');
-            await click('[data-open="visual"]');
-            await page.fill('[data-field="threshold"]','105');
-            await click('#apply');
-            if(!await page.isVisible('#panel'))throw Error('invalid threshold saved');
-            await page.fill('[data-field="threshold"]','2.5');
-            await click('#apply');
-            await page.reload();
-            await click('[data-id="agent"]');
-            if(await page.locator('[aria-checked="true"]').count()!==10)throw Error('bindings persistence');
-            const [download]=await Promise.all([page.waitForEvent('download'),click('#export')]);
-            const config=JSON.parse(fs.readFileSync(await download.path(),'utf8'));
-            if(config.parameters.unravel.source!=='example/SKILL.md'||config.parameters.visual.threshold!==2.5||config.ownerInstructions!=='手动修改需要保留'||config.decisions[1].then!=='Block handoff'||!config.codex.tools.includes('arch')||!config.codex.validators.includes('schema'))throw Error('draft export');
-            console.log('VERIFIED bindings, required validators, route simulation, field validation, save, reload and JSON export');
-            await page.keyboard.press('Escape');
-            await page.setViewportSize({width:390,height:844});
-            await click('[data-id="agent"]');
-            await click('[data-tab="logic"]');
-            if(await page.evaluate(()=>document.querySelector('.board').scrollWidth>document.querySelector('.board').clientWidth+2))throw Error('mobile overflow');
-            await page.screenshot({path:'output/mobile.png'});
-            console.log('VERIFIED narrow decision panel');
-          }
+          fs.writeFileSync('output/example.draft.json',JSON.stringify(cfg,null,2));
+          console.log('VERIFIED exact source spans',cfg.output.fragments.map(x=>[x.source.start,x.source.end]));
+          await click('[data-tab="map"]');
+          await capture('mapping');
+          await page.selectOption('[data-dest="check.fragments"]','unrivel.bundle');
+          expect((await page.innerText('#verdict')).includes('expects fragment[]'),'wrong output binding');
+          await capture('wrong-type',false);
+          await page.selectOption('[data-dest="check.fragments"]','unrivel.fragments');
+          await page.selectOption('[data-dest="unrivel.document"]','source.count');
+          expect((await page.innerText('#verdict')).includes('expects markdown'),'wrong input binding');
+          await page.selectOption('[data-dest="unrivel.document"]','source.markdown');
+          await click('[data-tab="params"]');
+          await pass();
+          await click('[value="Verification contract"]');
+          await capture('blocked');
+          cfg=await draft();
+          expect(cfg.verdict.status==='Blocked'&&cfg.output.fragments.length===2&&!cfg.verdict.tests[1].ok,'must block');
+          await click('[value="Verification contract"]');
+          await click('#p-provenance');
+          expect((await draft()).verdict.status==='Blocked','provenance');
+          await click('#p-provenance');
+          await page.fill('#p-maxParts','1');
+          expect((await draft()).output===null,'stale output');
+          await page.fill('#p-maxParts','6');
+          await pass();
+          await click('[data-tab="def"]');
+          await capture('definition',false);
+          await page.fill('#raw','{"id":"unknown"}');
+          await click('#apply');
+          expect((await page.innerText('#errors')).includes('Unknown operations'),'invalid definition');
+          await page.reload();
+          await page.setInputFiles('#jsonFile','output/unrivel.review.node.json');
+          await page.waitForSelector('#p-meta_review');
+          await capture('imported');
+          await pass();
+          expect((await draft()).output.fragments.length===2,'expected two parts');
+          await page.selectOption('#p-meta_review','Urgent');
+          cfg=await draft();
+          expect(cfg.output.metadata.meta_review==='Urgent','dynamic control not exported');
+          await page.setInputFiles('#mdFile',{name:'test.md',mimeType:'text/markdown',buffer:Buffer.from('## Core rules\nOne\n~~~js\n## Skipped\n~~~\n## Verification contract\nTwo')});
+          await page.locator('#summary').filter({hasText:'2 sections'}).waitFor();
+          await pass();
+          await page.locator('[data-ref="source.count"]').dragTo(page.locator('#drop'));
+          expect((await page.innerText('#verdict')).includes('expects markdown'),'drag mismatched port');
+          console.log('VERIFIED custom import, dynamic metadata, Markdown input, fences, pin drag, typed ports, independent gate, draft export');
+          await page.reload();
+          await page.setViewportSize({width:390,height:844});
+          await capture('mobile',false);
+          expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+2),'mobile overflow');
+          await page.goto(pathToFileURL(resolve('output/canvas.html')).href);
+          await page.waitForSelector('[data-id="agent"]');
           await browser.close();
           if(errors.length)throw Error(errors.join(' / '));
           JS
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Skills-Workflow-Preview
+          name: Unrivel-Node-Lab
           path: output/
           retention-days: 30
