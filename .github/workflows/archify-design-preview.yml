@@ -1,0 +1,52 @@
+name: Archify example preview
+on:
+  push:
+    branches: ['preview/archify-99']
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          sparse-checkout: docs/workflow-design
+      - uses: actions/checkout@v6
+        with:
+          repository: tt-a1i/archify
+          ref: 4bf3d33a43a7f95e8c0af6c6194eafda4fcc8c87
+          path: vendor
+          persist-credentials: false
+      - name: Render the synthetic workflow
+        run: |
+          mkdir output
+          cp docs/workflow-design/readme-review.workflow.json output/
+          cd output
+          node ../vendor/archify/renderers/workflow/render-workflow.mjs readme-review.workflow.json readme-review.html
+          node ../vendor/archify/scripts/check-render-output.mjs readme-review.html
+      - name: Capture the standalone viewer
+        run: |
+          cd output
+          for theme in dark light; do
+            google-chrome --headless --disable-gpu --disable-dev-shm-usage --hide-scrollbars --window-size=1672,941 --virtual-time-budget=3500 --screenshot="$theme.png" "file://$PWD/readme-review.html?theme=$theme&present=1"
+          done
+          python3 -m pip install --quiet pillow
+          python3 - <<'PY'
+          from PIL import Image
+          import base64,io
+          for theme in ['dark','light']:
+              preview=Image.open(theme+'.png').convert('RGB')
+              buffer=io.BytesIO()
+              preview.save(buffer,format='JPEG',quality=92)
+              encoded=base64.b64encode(buffer.getvalue()).decode()
+              for i in range(0,len(encoded),3000):
+                  print('PREVIEW_'+theme+' '+encoded[i:i+3000])
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: archify-readme-review
+          path: output/
+          retention-days: 14
