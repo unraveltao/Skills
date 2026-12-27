@@ -100,6 +100,17 @@ jobs:
             await take('decisions');
             await click('[data-open="visual"]');
             await take('visual');
+            const verdict=async v=>{if((await page.innerText('#verdict'))!==v)throw Error('visual verdict '+v)};
+            await verdict('Fail');
+            await click('[data-pct="3"]');
+            await verdict('Pass');
+            await click('[data-pct="4.2"]');
+            await page.fill('[data-field="threshold"]','5');
+            await verdict('Pass');
+            await page.screenshot({path:'output/visual-pass.png'});
+            await page.fill('[data-field="threshold"]','3');
+            await verdict('Fail');
+            console.log('VERIFIED sample 4.2 vs 3 and 5 percent and equality at 3 percent');
             await click('[data-open="issue"]');
             await take('github');
             for(const id of ['notion','grill','issue','linear','agent','git','pr','ci','arch','visual','owner','next']){
@@ -107,10 +118,14 @@ jobs:
               if(id==='agent')await click('[data-tab="params"]');
               const fields=await page.locator('[data-field]').count();
               if(fields<3)throw Error('fields for '+id);
+              await page.mouse.move(5,5);
+              await page.screenshot({path:'output/nodes/'+id+'.png'});
               console.log('VERIFIED settings',id,fields);
             }
             await click('[data-open="agent"]');
             await click('[data-expand="Skills"]');
+            await page.mouse.move(5,5);
+            await page.screenshot({path:'output/skill-picker.png'});
             await click('[data-toggle="unravel"]');
             await click('[data-edit="unravel"]');
             await page.fill('[data-field="source"]','example/SKILL.md');
