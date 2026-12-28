@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "baseline": "4b41f1e1bbff8e732699951dc5ecb9ba4b100cb0",
+  "first": "06f97877586cfc8029c5929a84e1e865f515f169",
+  "checked": "9f505a1db8a143c786df67d102f56d7356055330",
+  "path": "skills/learning-coach/references/practice.md",
+  "blob": "c04afed30c98fd8ac71c977952d0695166c51a88",
+  "scenarios": [
+    "Repository snapshot",
+    "Line shift only",
+    "Rule change"
+  ],
+  "old": "Offer hints progressively; let the learner try before showing a full solution unless requested.",
+  "proposal": "Start each practice task with a complete worked example, then ask the learner to repeat it.",
+  "targeted": "For a requested demonstration, show the complete worked example. In practice mode, offer a hint first and wait for an attempt or an explicit request. Never reveal the solution when the learner asks for hints only.",
+  "consumers": [
+    {
+      "id": "repo",
+      "name": "Repo Mentor",
+      "uses": [
+        "practice",
+        "proof"
+      ],
+      "source": "V4 sample",
+      "about": "Project onboarding",
+      "decision": "RM-01",
+      "icon": "box"
+    },
+    {
+      "id": "lab",
+      "name": "Practice Lab",
+      "uses": [
+        "practice"
+      ],
+      "source": "Demo fixture",
+      "about": "Guided exercises",
+      "decision": "PL-01",
+      "icon": "bulb"
+    },
+    {
+      "id": "evidence",
+      "name": "Evidence Review",
+      "uses": [
+        "proof"
+      ],
+      "source": "Demo fixture",
+      "about": "Evidence checks",
+      "icon": "shield"
+    }
+  ]
+}
