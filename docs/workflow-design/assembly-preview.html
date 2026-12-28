@@ -23,7 +23,7 @@ const questions={
  [start]:{label:'设计还是教学',title:'用户要设计一个 Skill，要现在开课吗？',hint:'设计请求里也会提到 GitHub。把教程片段无条件接上去，用户还在设计工具，AI 就已经开始上课了。',type:'Scope',who:['留在产品设计阶段','进入项目上手教程'],scenario:['Design','Teach','Unclear'],asks:['帮我设计一个教新人上手 GitHub 项目的 Skill。','现在开始教我怎么上手这个 GitHub 项目。','做个 GitHub 入门的东西吧。'],advice:'建议按意图分流。设计任务只给方案；明确要学才进入教学，意图不清时只问一个问题。'.replace('；','，'),options:[['先做方案','先给设计提案，待用户确认切换'],['先询问','开始辅导前确认用户意图'],['按意图分流','仅在意图不明时追问'],['自写规则','描述进入教学的条件']],rules:['Start with a design plan. Enter instruction only after the user explicitly switches to teaching. If already requested, honor that switch.','Confirm whether to design or teach before starting a tutorial. Never start a tutorial from a design request alone.','Classify the active request from the conversation. When designing a Skill, deliver a design proposal. Teach only for a direct teaching request. If genuinely ambiguous, ask a single intent question.']}
 };
 let page='assemble',selected=F.map(f=>f.id),mode='Compose',decisions={},history=[],which=reveal,choice=null,custom='',sample=0,file='SKILL.md',draftTime;
-const modes=['Compose','Embed','Reference'],descs=['整合成一份可独立阅读的新规则。','合并生效规则，原文片段随包保留。','保留生效规则，按固定版本引用原文。'];
+const modes=['Compose','Embed','Reference'],descs=['Write one standalone set of instructions.','Include a copy of each source fragment.','Link to each fragment at its pinned revision.'];
 function scan(){
  const active=R.rules.filter(r=>selected.includes(r.fragment)),found=[];
  for(let i=0;i<active.length;i++)for(const b of active.slice(i+1)){
@@ -99,7 +99,7 @@ function record(){
  const d={revision:history.length+1,issue:which,option:choice,text:choice===3?custom.trim():'',rule:choice===3?custom.trim():questions[which].rules[choice],affected:c.ids,sourceRevision:R.sourceRef,composition:stamp(),supersedes:decisions[which]?.revision||null};
  history.push(d);decisions[which]=d;
  if(pending().length){which=pending()[0].key;loadCurrent()}else{page='preview';file='SKILL.md'}
- render();if(page!=='preview')notify('Rule confirmed · Draft updated')
+ render();if(page!=='preview')notify('Rule confirmed · Draft updated');else $('toast').hidden=true
 }
 function plan(){
  const on=k=>selected.includes(k);let lines=[];
