@@ -1,7 +1,7 @@
-name: Archify and Unrivel assembly review
+name: Archify and Unrivel update lab
 on:
   push:
-    branches: ['preview/assembly-99']
+    branches: ['preview/upstream-99']
 permissions:
   contents: read
 jobs:
@@ -85,8 +85,20 @@ jobs:
           const payload=JSON.stringify({recipe,acceptance,license:read('LICENSE')}).replaceAll('<','\\u003c');
           const script=read('node_modules/fflate/umd/index.js');
           const page=read('docs/workflow-design/assembly-preview.html').replace('/*ZIP*/',()=>script).replace('/*PAYLOAD*/null',()=>payload);
-          fs.writeFileSync('output/index.html',page);
+          fs.writeFileSync('output/assembly.html',page);
           JS
+      - uses: actions/checkout@v6
+        with:
+          ref: 06f97877586cfc8029c5929a84e1e865f515f169
+          path: revision-first
+          persist-credentials: false
+          sparse-checkout: skills/learning-coach/references
+      - uses: actions/checkout@v6
+        with:
+          ref: 9f505a1db8a143c786df67d102f56d7356055330
+          path: revision-checked
+          persist-credentials: false
+          sparse-checkout: skills/learning-coach/references
       - name: Inspect real browser output
         run: |
           node --input-type=module <<'JS'
@@ -102,9 +114,29 @@ jobs:
           page.setDefaultTimeout(5000);
           const click=s=>page.locator(s).first().click(),get=s=>page.locator(s).first().innerText();
           const expect=(v,why)=>{if(!v)throw Error(why)};
+          const read=p=>fs.readFileSync(p,'utf8');
+          await page.goto(pathToFileURL(resolve('output/assembly.html')).href);
+          await click('#gate');
+          for(let i=0;i<2;i++){
+            await click('[data-choice="2"]');
+            await click('#confirm');
+          }
+          const [downloaded]=await Promise.all([page.waitForEvent('download'),click('#export')]);
+          const pkg=unzipSync(fs.readFileSync(await downloaded.path()));
+          const baseline=Object.fromEntries(Object.entries(pkg).map(([k,d])=>[k.replace('repo-mentor/',''),k.endsWith('.json')?JSON.parse(strFromU8(d)):strFromU8(d)]));
+          const data=await page.evaluate(()=>D),update=JSON.parse(read('docs/workflow-design/upstream.review.json')),suite=JSON.parse(read('docs/workflow-design/upstream.cases.json'));
+          const upstream=read(update.path);
+          for(const rev of ['first','checked']){
+            expect(upstream===read('revision-'+rev+'/'+update.path),'real source diverged');
+            console.log('VERIFIED identical source',rev,update[rev]);
+          }
+          fs.writeFileSync('output/replay-cases.json',JSON.stringify(suite,null,2));
+          const payload=JSON.stringify({...data,update,suite,baseline,upstream}).replaceAll('<','\\u003c');
+          const html=read('docs/workflow-design/upstream-preview.html').replace('/*ZIP*/',()=>read('node_modules/fflate/umd/index.js')).replace('/*PAYLOAD*/null',()=>payload);
+          fs.writeFileSync('output/index.html',html);
           await page.goto(pathToFileURL(resolve('output/index.html')).href);
           await page.addStyleTag({url:pathToFileURL(resolve('node_modules/@fontsource/noto-sans-sc/400.css')).href});
-          const chars=[...new Set(fs.readFileSync('docs/workflow-design/assembly-preview.html','utf8').match(/[^\x00-\x7F]/gu))].join('');
+          const chars=[...new Set(fs.readFileSync('docs/workflow-design/upstream-preview.html','utf8').match(/[^\x00-\x7F]/gu))].join('');
           await page.evaluate(async s=>{
             const div=document.createElement('div');div.style.cssText='position:fixed;left:-500px;top:-900px;width:100px;opacity:.01;font:14px "Noto Sans SC"';div.textContent=s;document.body.appendChild(div);
             await document.fonts.load('14px "Noto Sans SC"',s);await document.fonts.ready;
@@ -117,7 +149,7 @@ jobs:
             await page.waitForTimeout(360);
             await page.screenshot({path:'output/'+k+'.png',fullPage:true});
             if(log){
-              const data=(await page.screenshot({type:'jpeg',quality:84})).toString('base64');
+              const data=(await page.screenshot({type:'jpeg',quality:81})).toString('base64');
               for(let i=0;i<data.length;i+=3000)console.log('PREVIEW_'+k+' '+data.slice(i,i+3000));
             }
           };
@@ -125,82 +157,54 @@ jobs:
             const [d]=await Promise.all([page.waitForEvent('download'),click(sel)]);
             return fs.readFileSync(await d.path());
           };
-          const pack=async(kind)=>{
-            const data=await download('#export'),z=unzipSync(data);
-            const read=name=>strFromU8(z['repo-mentor/'+name]);
-            const state=JSON.parse(read('decisions.json'));
-            expect(state.mode===kind&&Object.keys(state.decisions).length===2,'decision record');
-            expect(JSON.parse(read('sources.lock.json')).dependencies.length===6,'dependency lock');
-            expect(JSON.parse(read('acceptance.json')).cases.length===4,'cases');
-            expect(read('SKILL.md').includes('name: repo-mentor')&&!read('SKILL.md').includes('[Pending'),'active instructions');
-            expect(!!z['repo-mentor/references/fragments.md']===(kind==='Embed'),'embedding');
-            if(kind==='Reference')expect(read('SKILL.md').includes('/blob/4b41f1e'),'pinned refs');
-            console.log('VERIFIED pack',kind,Object.keys(z).length);
-            return data;
-          };
-          await capture('assembly');
-          expect(await page.isDisabled('#export'),'initial export');
-          await click('#gate');
-          expect(await page.isDisabled('#confirm'),'no implied approvals');
-          await capture('conflict');
-          await click('[data-evidence="practice"]');
-          expect((await get('#content')).includes('Offer hints progressively'),'source excerpt');
-          await click('#close');
-          await click('[data-choice="2"]');
-          expect(await page.isDisabled('#export'),'selection is not approval');
-          expect(!(await get('#behavior')).includes('npm run dev'),'hidden answer in practice');
-          await click('[data-case="1"]');
-          expect((await get('#behavior')).includes('npm run dev'),'direct demonstration');
-          await capture('decision');
-          await click('#confirm');
-          expect(await page.isDisabled('#export'),'second question needed');
-          await capture('scope',false);
-          await click('[data-choice="2"]');
-          await click('#confirm');
-          await capture('composed');
-          fs.writeFileSync('output/EXAMPLE-only-C-C.zip',await pack('Compose'));
-          await click('[data-page="assemble"]');
-          for(const k of ['Embed','Reference']){
-            await click('[data-mode="'+k+'"]');
-            await pack(k);
-          }
-          page.on('dialog',dialog=>dialog.accept());
-          await click('[data-frag="proof"]');
-          expect(await page.isDisabled('#export'),'missing required');
-          await click('[data-frag="proof"]');
-          await click('#gate');
-          expect(await page.isDisabled('#confirm'),'selection changes must reopen');
-          await click('[data-choice="3"]');
-          expect(await page.isDisabled('#confirm'),'empty custom rule');
-          await page.fill('#custom','Give a single hint before showing the solution.');
-          await click('#confirm');
-          await click('[data-choice="1"]');
-          await click('#confirm');
-          const changed=JSON.parse(await download('#draft'));
-          expect(changed.history.length===5&&changed.decisions['reveal-command'].rule.includes('single hint'),'custom and history');
-          await click('[data-page="assemble"]');
-          await click('[data-frag="demo"]');
-          const subset=JSON.parse(await download('#draft'));
-          expect(!subset.pending.length,'no contradictory effect after removal');
-          await click('[data-frag="demo"]');
-          await page.setInputFiles('#readDraft',{name:'recipe.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(changed))});
-          await page.waitForSelector('#confirm');
-          expect(await page.isDisabled('#export')&&await page.isDisabled('#confirm'),'require review on external import');
-          const reopened=JSON.parse(await download('#draft'));
-          expect(reopened.history.length===5&&!Object.keys(reopened.decisions).length,'restore draft history without auto approvals');
-          console.log('VERIFIED restored choices retained as history only');
-          await click('[data-page="assemble"]');
+          await click('[data-scene="0"]');
+          expect(await page.evaluate(()=>affected().length===0&&diff('proof').status==='Identical'),'unchanged snapshot');
+          await capture('snapshot',false);
+          await click('[data-scene="1"]');
+          expect(await page.evaluate(()=>affected().length===0&&diff('proof').status==='Moved'&&diff('proof').from===17),'moves');
+          await capture('relocated',false);
+          await click('[data-scene="2"]');
+          expect(await page.evaluate(()=>affected().length===2&&diff('proof').status==='Moved'),'propagation');
+          console.log('VERIFIED real snapshot 0, moves 0, simulated change 2, no false positive for evidence');
+          await capture('impact');
+          await click('[data-tab="compare"]');
+          await capture('rulechange');
+          await click('[data-tab="check"]');
+          expect(await page.isDisabled('#zip'),'no export before testing');
+          await click('#run');
+          expect(await page.isDisabled('#approve')&&await page.locator('.testRow.warn').count()===1,'failure gate');
+          await capture('regression');
+          await click('[data-policy="scope"]');
+          expect(await page.isDisabled('#approve'),'stale result');
+          await click('#run');
+          expect(await page.isDisabled('#zip'),'missing confirmation');
+          await click('#approve');
+          await capture('rescoped');
+          const result=await download('#zip'),z=unzipSync(result),file=k=>strFromU8(z[k]);
+          const prev='rollback/repo-mentor/',next='candidate/repo-mentor/';
+          expect(file(prev+'SKILL.md')===baseline['SKILL.md']&&file(next+'SKILL.md').includes(update.targeted),'candidate + rollback');
+          expect(file(prev+'acceptance.json')===file(next+'acceptance.json'),'acceptance drift');
+          expect(JSON.parse(file('replays/repo.json')).every(r=>r.pass),'policy replay');
+          expect(!Object.keys(z).some(k=>k.includes('practice-lab/')),'held target leaked');
+          fs.writeFileSync('output/EXAMPLE-Repo-Mentor-Review.zip',result);
+          console.log('VERIFIED first run 4/5, scoped run 5/5, approval, exact rollback, isolated candidate, identical acceptance');
+          await click('[data-tab="impact"]');
+          await click('[data-pick="lab"]');
+          expect(await page.isDisabled('#zip'),'selection drift');
+          await click('[data-tab="check"]');
+          await click('#run');await click('#approve');
+          const two=unzipSync(await download('#zip'));
+          expect(two['candidate/practice-lab/SKILL.md']&&two[next+'SKILL.md'],'multiple selection');
+          await click('[data-tab="impact"]');
           await page.setViewportSize({width:390,height:844});
-          await capture('assembly-mobile',false);
-          await click('#gate');
-          await capture('decision-mobile',false);
-          console.log('VERIFIED missing input gate, withdrawal, custom choice and recalculation');
+          await capture('impact-mobile',false);
+          console.log('VERIFIED new selection requires new review and new test');
           await browser.close();
           if(errors.length)throw Error(errors.join(' | '));
           JS
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Unrivel-Assembly-Lab
+          name: Unrivel-Update-Lab
           path: output/
           retention-days: 30
