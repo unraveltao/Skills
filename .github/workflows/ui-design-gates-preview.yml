@@ -1,7 +1,7 @@
 name: UI Design gate preview
 on:
   push:
-    branches: ['preview/drag-notes-99']
+    branches: ['preview/skill-packs-99']
 permissions:
   contents: read
 jobs:
@@ -37,7 +37,7 @@ jobs:
           page.setDefaultTimeout(5500);
           const l=k=>page.locator('[data-do="'+k+'"]').first(),click=k=>l(k).click(),check=(v,s)=>{if(!v)throw Error(s);console.log('CHECK',s)},select=(k,v)=>page.locator('[data-select="'+k+'"]').selectOption(v);
           const snap=async (name,show=true)=>{
-            if(!['drag','wire'].includes(name))await page.mouse.move(0,0);
+            if(!['drag','wire','reuse'].includes(name))await page.mouse.move(0,0);
             await page.waitForTimeout(200);
             await page.screenshot({path:'sample/'+name+'.png'});
             if(show){const b=(await page.screenshot({type:'jpeg',quality:85})).toString('base64');for(let i=0;i<b.length;i+=3000) console.log('SNAP_'+name+' '+b.slice(i,i+3000))}
@@ -48,20 +48,20 @@ jobs:
           const at=async k=>{const el=l(k);await el.scrollIntoViewIfNeeded();const r=await el.boundingBox();return [r.x+r.width/2,r.y+r.height/2]};
           const drag=async(k,pic,end)=>{let [x,y]=await at(k);await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(...end,{steps:12});if(pic)await snap(pic);await page.mouse.up();await page.waitForTimeout(100)};
           const connect=async(a,b)=>drag('out:'+a,'',await at('in:'+b));
-          await snap('library');
-          await drag('part:2','drag',await point(580,616));
+          await snap('library',false);
+          await drag('part:2','',await point(580,616));
           const kid=await page.evaluate(()=>graph.blocks.at(-1).id);
           check(await page.evaluate(()=>graph.blocks.length===11&&graph.blocks.at(-1).title==='Keyboard path'),'add a Skill by dragging');
           await connect('node-wireframe',kid);
           check(await page.evaluate(()=>graph.links.length===15),'connect output to new input');
           await page.waitForTimeout(3500);
-          await drag('out:'+kid,'wire',await at('in:g1'));
+          await drag('out:'+kid,'',await at('in:g1'));
           check(await page.evaluate(()=>graph.links.length===16),'connect to first gate');
           await snap('linked',false);
           await connect('node-wireframe',kid);await connect(kid,'node-wireframe');await connect(kid,'node-release');
           check(await page.evaluate(()=>graph.links.length===16),'duplicate, cycle and gate bypass refused');
           await page.waitForTimeout(3500);
-          await click('pin:node-wireframe');await snap('notes');await click('context');await snap('aiview');
+          await click('pin:node-wireframe');await snap('notes',false);await click('context');await snap('aiview',false);
           await click('close');await drag('part:16','',await point(110,616));
           check(await page.evaluate(()=>graph.blocks.at(-1).title==='Linear'),'add a tool');
           const tool=await page.evaluate(()=>graph.blocks.at(-1).id);await click('out:'+tool);await click('in:node-wireframe');
@@ -94,12 +94,59 @@ jobs:
           check(await page.evaluate(()=>graph.blocks.length===1&&!graph.links.length),'compose on a fresh canvas');
           await page.setViewportSize({width:390,height:844});await page.reload();await click('shelf');await click('part:1');
           check(await page.evaluate(()=>graph.blocks.length===11),'add by tapping on mobile');
+          await page.setViewportSize({width:1672,height:955});await page.reload();
+          const frame=async(a,b)=>{
+            await page.mouse.move(...await point(...a));await page.mouse.down();await page.mouse.move(...await point(...b),{steps:15});await page.mouse.up();await page.waitForTimeout(130)
+          };
+          await frame([215,91],[700,530]);
+          check(await page.evaluate(()=>multi.length===3&&multi.includes('node-wireframe')),'marquee selects exactly three steps');
+          await snap('selection');
+          await click('pack');await page.fill('#packname','Design kit');await snap('create',false);await click('packOK');
+          const getPack=()=>page.evaluate(()=>graph.blocks.filter(b=>b.skillFlow).map(b=>b.id));
+          let [pid]=await getPack();
+          check(await page.evaluate(id=>book.length===1&&graph.blocks.length===8&&inList(id).length===2&&outList(id).length===1&&outList(id)[0].to==='g1'&&block(id).skillFlow.notes[0].targetId==='node-wireframe'&&block(id).skillFlow.links.length===5,pid),'internal notes and branches preserved, outside edges rerouted through gate');
+          await click('undo');check(await page.evaluate(()=>graph.blocks.length===10&&graph.notes.length===1&&book.length===1),'undo restores nodes while retaining reusable template');
+          await click('redo');await page.waitForTimeout(3500);await snap('packed');
+          const part=()=>page.evaluate(()=>libraryData().findIndex(b=>b.skillFlow));
+          await drag('part:'+await part(),'reuse',await point(1100,618));
+          const second=(await getPack())[1];
+          check(await page.evaluate(id=>{const f=block(id).skillFlow;return f.blocks.every(b=>!book[0].skillFlow.blocks.some(n=>n.id===b.id))&&f.notes[0].targetId===f.blocks.find(b=>b.title==='Wireframe').id},second),'dragged copy has new IDs and remapped note');
+          await connect('node-build',second);await connect(second,'g2');
+          await l('node:'+second).dblclick();await page.waitForFunction(()=>!!insideSkill);
+          check(await page.evaluate(id=>insideSkill.id===id&&graph.blocks.length===5,second),'double click opens the correct instance');
+          const step=title=>page.evaluate(t=>graph.blocks.find(b=>b.title===t).id,title);
+          const proto=await step('Prototype'),wire=await step('Wireframe'),exit=await step('Output');
+          await click('node:'+proto);await page.fill('#rename','Mobile UI');await click('rename');await click('close');
+          await page.waitForTimeout(3500);await snap('inside');
+          await drag('part:2','',await point(580,600));const keyboard=await step('Keyboard path');
+          await click('finish');check(await page.evaluate(()=>!!insideSkill),'disconnected step blocks save');
+          await connect(wire,keyboard);await connect(keyboard,exit);
+          await page.waitForTimeout(3500);await snap('edit');
+          await click('finish');
+          check(await page.evaluate(([p,q])=>!insideSkill&&block(q).skillFlow.blocks.length===6&&block(q).skillFlow.blocks.some(b=>b.title==='Mobile UI')&&block(p).skillFlow.blocks.length===5&&block(p).skillFlow.blocks.some(b=>b.title==='Prototype')&&book[0].skillFlow.blocks.some(b=>b.title==='Prototype')&&inList(q)[0].from==='node-build'&&outList(q)[0].to==='g2',[pid,second]),'saved edits affect only one copy and keep both external routes');
+          await page.waitForTimeout(3500);await snap('copies');
+          await click('node:'+second);await click('saveCopy');await page.fill('#packname','Mobile kit');await click('copyOK');
+          await click('export');const [file]=await Promise.all([page.waitForEvent('download'),click('save')]);const packed=JSON.parse(fs.readFileSync(await file.path()));fs.copyFileSync(await file.path(),'sample/Design-kit.workflow.json');
+          check(packed.mySkills.length===2&&packed.nodes.some(n=>n.id===second&&n.skillFlow.notes.length===1),'export carries the reusable templates and both copies');
+          await page.reload();check(await page.evaluate(()=>book.length===2&&book[0].title==='Mobile kit'),'library survives same browser reload');
+          await click('menu');await click('blank');await click('blankOk');await drag('part:'+await part(),'',await point(495,295));
+          check(await page.evaluate(()=>graph.blocks.length===1&&graph.blocks[0].skillFlow.blocks.length===6),'reuse edited template on a new canvas');
+          await page.evaluate(()=>localStorage.clear());await page.reload();await page.locator('#jsonfile').setInputFiles(await file.path());await click('restore');
+          check(await page.evaluate(id=>book.length===2&&block(id).skillFlow.blocks.length===6&&block(id).skillFlow.links.length===7&&!owner.some(Boolean),second),'JSON restores nested graphs into an empty library without approvals');
+          await l('node:'+second).dblclick();await page.waitForFunction(()=>!!insideSkill);await click('part:1');await click('discard');await click('discardOK');
+          check(await page.evaluate(id=>!insideSkill&&block(id).skillFlow.blocks.length===6,second),'cancel leaves instance untouched');
+          await frame([155,80],[1050,550]);await click('pack');
+          check(await page.evaluate(()=>!$('box').open&&graph.blocks.length===9),'nested or cross-gate selection refused');
+          await page.reload();await frame([453,88],[1029,555]);await click('pack');
+          check(await page.evaluate(()=>!$('box').open&&$('toast').textContent.includes('approval gate')),'cross-gate grouping refused on original flow');
+          await page.keyboard.press('Escape');await page.keyboard.down('Shift');await click('node:node-spec');await click('node:node-prototype');await page.keyboard.up('Shift');
+          check(await page.evaluate(()=>multi.length===2),'shift-click selection');
           check(!errors.length,'no browser exceptions');
           await browser.close();
           JS
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: UI-Design-Composer
+          name: UI-Design-Skills
           path: sample/
           retention-days: 30
