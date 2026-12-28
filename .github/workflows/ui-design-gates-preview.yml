@@ -56,6 +56,7 @@ jobs:
           await page.reload();await click('lib');await click('pick:m3');await select('p','0');
           check(await page.evaluate(()=>order(0).map(m=>m.id).join(',')==='m1,m3,m2,m4'),'prioritize eligible first');
           await page.locator('#files').setInputFiles([{name:'one.md',mimeType:'text/markdown',buffer:Buffer.from('---\nname: one\n---\n# Sample\n## Audit\nTest\n~~~\n## code\n~~~\n## Review\nSecond')},{name:'other.md',mimeType:'text/markdown',buffer:Buffer.from('# Other\nReal text')}]);
+          await page.waitForFunction(()=>mods.length===12);
           check(await page.evaluate(()=>mods.length===12&&mods.filter(m=>m.active).length===7),'two Markdown files split, code fence retained, opt-in');
           await click('kind:must');await click('use');await click('export');
           const [d]=await Promise.all([page.waitForEvent('download'),click('save')]);
