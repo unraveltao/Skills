@@ -1,7 +1,7 @@
 name: UI Design gate preview
 on:
   push:
-    branches: ['preview/ui-design-gates-99']
+    branches: ['preview/paper-ui-99']
 permissions:
   contents: read
 jobs:
@@ -17,11 +17,20 @@ jobs:
         run: |
           mkdir sample
           cp docs/workflow-design/ui-gates.html sample/index.html
-          npm install --ignore-scripts --no-fund --no-audit --fetch-retries=1 playwright-core@1.55.0
+          npm install --ignore-scripts --no-fund --no-audit --fetch-retries=1 playwright-core@1.55.0 @fontsource-variable/inter@5 @fontsource/caveat@5 lucide-static@0.468.0
           node --input-type=module <<'JS'
           import {chromium} from 'playwright-core';
           import {pathToFileURL} from 'node:url';
           import fs from 'node:fs';
+          const read=f=>fs.readFileSync(f,'utf8'),data=f=>fs.readFileSync(f).toString("base64");
+          let h=read('sample/index.html').replace('INTER_FONT',data('node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2')).replace('NOTE_FONT',data('node_modules/@fontsource/caveat/files/caveat-latin-500-normal.woff2'));
+          const lib={cursor:'mouse-pointer-2',hand:'hand',down:'chevron-down',note:'pencil-line',undo:'undo-2',redo:'redo-2',grid:'blocks',folder:'folder-open',fit:'scan',import:'file-up',download:'download',lock:'lock-keyhole',open:'lock-keyhole-open',chat:'messages-square',pen:'pencil',doc:'file-text',person:'user-round',diff:'split-square-horizontal',flow:'workflow',play:'play',screen:'panels-top-left',spark:'bot',settings:'sliders-horizontal',reset:'rotate-ccw',eye:'eye',key:'keyboard',layers:'layers',yes:'check',no:'x',back:'arrow-left',next:'arrow-right',alert:'triangle-alert'};
+          const out={};for(const [key,name] of Object.entries(lib)){const p='node_modules/lucide-static/icons/'+name+'.svg'; if(fs.existsSync(p))out[key]=read(p).split(/<svg[^>]*>/)[1].split('</svg>')[0];else console.log('Fallback icon',name)}
+          h=h.replace('/*LUCIDE*/{}',()=>JSON.stringify(out));
+          fs.writeFileSync('sample/index.html',h);
+          for(const name of ['@fontsource-variable/inter','@fontsource/caveat','lucide-static']){
+            const dir='node_modules/'+name+'/',license=fs.readdirSync(dir).find(f=>/^LICENSE|^OFL/i.test(f));if(license)fs.copyFileSync(dir+license,'sample/'+name.split('/').at(-1)+'-license.txt');
+          }
           const browser=await chromium.launch({channel:'chrome',headless:true});
           const page=await browser.newPage({viewport:{width:1672,height:955}});
           const errors=[];page.on('pageerror',e=>{console.log('PAGE_ERR',e.message);errors.push(e.message)});
@@ -34,7 +43,15 @@ jobs:
             if(show){const b=(await page.screenshot({type:'jpeg',quality:85})).toString('base64');for(let i=0;i<b.length;i+=3000) console.log('SNAP_'+name+' '+b.slice(i,i+3000))}
           };
           await page.goto(pathToFileURL('sample/index.html').href);
+          await page.evaluate(()=>document.fonts.ready);
           await snap('overview');
+          const node=page.locator('[data-do="node:2"]'),bb=await node.boundingBox();
+          await page.mouse.move(bb.x+45,bb.y+16);await page.mouse.down();await page.mouse.move(bb.x+45,bb.y+46,{steps:6});await page.mouse.up();await page.waitForTimeout(100);
+          check(await page.evaluate(()=>nodes[2][4]>350),'move node on canvas');
+          await click('undo');check(await page.evaluate(()=>nodes[2][4]===330),'undo movement');
+          await click('note');await page.locator('#annotation').fill('Keep settings');await click('updateNote');
+          check(await page.evaluate(()=>recipe().layout.note==='Keep settings'),'note editable');
+          await click('undo');await page.reload();
           await click('gate:0');await snap('conditions');
           await click('sim');
           check(await page.evaluate(()=>!result(0).ok&&!result(1).enabled),'owner still needed');
@@ -48,7 +65,7 @@ jobs:
           await click('sim');await select('test:m6','Fail');
           check(await page.evaluate(()=>result(1).ready&&!result(1).ok),'Any passes group only');
           await select('test:m5','Fail');check(await l('approve').isDisabled(),'required failure blocks Any');
-          await page.reload();await click('lib');await snap('modules');
+          await page.reload();await click('lib');await snap('modules');await page.locator('#find').fill('Keyboard');check(await page.locator('.entry:visible').count()===1,'filter modules');await page.locator('#find').fill('');
           await click('pick:m4');await select('p','0');await click('return:0');await click('sim');
           await select('test:m4','Fail');await select('test:m1','Pass');await select('test:m2','Pass');await select('test:m3','Pass');await click('approve');
           check(await page.evaluate(()=>result(0).ok),'P0 advisory not blocking');
@@ -75,6 +92,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: UI-Design-Gates
+          name: UI-Design-Canvas
           path: sample/
           retention-days: 30
