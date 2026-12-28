@@ -121,7 +121,7 @@ jobs:
           await drag('part:2','',await point(580,600));const keyboard=await step('Keyboard path');
           await click('finish');check(await page.evaluate(()=>!!insideSkill),'disconnected step blocks save');
           await connect(wire,keyboard);await connect(keyboard,exit);
-          await page.waitForTimeout(3500);await snap('edit');
+          await page.waitForTimeout(3500);await click('fit');await snap('edit');
           await click('finish');
           check(await page.evaluate(([p,q])=>!insideSkill&&block(q).skillFlow.blocks.length===6&&block(q).skillFlow.blocks.some(b=>b.title==='Mobile UI')&&block(p).skillFlow.blocks.length===5&&block(p).skillFlow.blocks.some(b=>b.title==='Prototype')&&book[0].skillFlow.blocks.some(b=>b.title==='Prototype')&&inList(q)[0].from==='node-build'&&outList(q)[0].to==='g2',[pid,second]),'saved edits affect only one copy and keep both external routes');
           await page.waitForTimeout(3500);await snap('copies');
@@ -141,6 +141,13 @@ jobs:
           check(await page.evaluate(()=>!$('box').open&&$('toast').textContent.includes('approval gate')),'cross-gate grouping refused on original flow');
           await page.keyboard.press('Escape');await page.keyboard.down('Shift');await click('node:node-spec');await click('node:node-prototype');await page.keyboard.up('Shift');
           check(await page.evaluate(()=>multi.length===2),'shift-click selection');
+          const seed={graph:{blocks:packed.nodes,links:packed.edges,notes:packed.annotations},book:packed.mySkills};
+          const demo=h.replace('const demoSeed=null;',()=> 'const demoSeed='+JSON.stringify(seed).replaceAll('<','\\u003c')+';');
+          fs.writeFileSync('sample/Design-kit.html',demo);
+          await page.goto(pathToFileURL('sample/Design-kit.html').href);await page.evaluate(()=>document.fonts.ready);
+          check(await page.evaluate(()=>book.length===2&&graph.blocks.filter(b=>b.skillFlow).length===2),'ready-to-open demo shows a three-step and a four-step copy');
+          await l('node:'+second).dblclick();await page.waitForFunction(()=>!!insideSkill);
+          check(await page.evaluate(()=>graph.blocks.some(b=>b.title==='Keyboard path')&&graph.notes.length===1),'bundled demo opens directly into the edited branch on double click');
           check(!errors.length,'no browser exceptions');
           await browser.close();
           JS
