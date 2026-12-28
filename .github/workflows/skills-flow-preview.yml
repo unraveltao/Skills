@@ -180,11 +180,11 @@ jobs:
           expect(await page.isDisabled('#zip'),'missing confirmation');
           await click('#approve');
           await capture('rescoped');
-          const result=await download('#zip'),z=unzipSync(result),file=k=>strFromU8(z[k]);
+          const result=await download('#zip'),z=unzipSync(result),file=k=>{expect(z[k],'missing ZIP entry '+k);return strFromU8(z[k])};
           const prev='rollback/repo-mentor/',next='candidate/repo-mentor/';
           expect(file(prev+'SKILL.md')===baseline['SKILL.md']&&file(next+'SKILL.md').includes(update.targeted),'candidate + rollback');
           expect(file(prev+'acceptance.json')===file(next+'acceptance.json'),'acceptance drift');
-          expect(JSON.parse(file('replays/repo.json')).every(r=>r.pass),'policy replay');
+          expect(JSON.parse(file('replays/repo-mentor.json')).every(r=>r.pass),'policy replay');
           expect(!Object.keys(z).some(k=>k.includes('practice-lab/')),'held target leaked');
           fs.writeFileSync('output/EXAMPLE-Repo-Mentor-Review.zip',result);
           console.log('VERIFIED first run 4/5, scoped run 5/5, approval, exact rollback, isolated candidate, identical acceptance');
