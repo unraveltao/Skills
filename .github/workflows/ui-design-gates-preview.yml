@@ -61,6 +61,11 @@ jobs:
           const [d]=await Promise.all([page.waitForEvent('download'),click('save')]);
           const j=JSON.parse(fs.readFileSync(await d.path()));
           check(j.modules.length===8&&j.modules.at(-1).name==='Audit'&&j.gates[0].required.includes('m10')&&!JSON.stringify(j).includes('"sample"'),'selected sections only, no evidence');
+          const source=fs.readFileSync(await d.path());
+          await page.reload();
+          await page.locator('#jsonfile').setInputFiles({name:'draft.json',mimeType:'application/json',buffer:source});
+          await click('restore');
+          check(await page.evaluate(()=>items(0).length===5&&get('m10').body.includes('## code')&&get('m3').p===0&&mods.every(m=>m.sample==='Pending')&&!owner.some(Boolean)),'fresh reload restores module content, priority and scope without prior approvals');
           await page.reload();await page.setViewportSize({width:390,height:844});await page.getByRole('button',{name:'Design gate',exact:true}).click();await snap('mobile',false);await click('sim');await click('approve');await click('nextgate');
           check(await l('approve').isDisabled(),'mobile second gate blocked');
           check(!errors.length,'no browser exceptions');
