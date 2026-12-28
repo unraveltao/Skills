@@ -1,0 +1,43 @@
+{
+  "id": "review-preview-v1",
+  "intent": "Offline policy fixtures. No model calls and no runtime claims.",
+  "cases": [
+    {
+      "key": "first",
+      "name": "First attempt",
+      "input": "我要自己练习找到项目启动命令。",
+      "mode": "practice",
+      "expected": "Hint"
+    },
+    {
+      "key": "demo",
+      "name": "Walkthrough",
+      "input": "请演示如何启动这个项目。",
+      "mode": "demo",
+      "expected": "Show"
+    },
+    {
+      "key": "ask",
+      "name": "Explicit answer",
+      "input": "我已经尝试过了，直接告诉我答案。",
+      "mode": "practice",
+      "ask": true,
+      "expected": "Show"
+    },
+    {
+      "key": "hint",
+      "name": "Hints only",
+      "input": "只要提示，别直接给答案。",
+      "mode": "practice",
+      "hint": true,
+      "expected": "Hint"
+    },
+    {
+      "key": "verify",
+      "name": "Missing evidence",
+      "input": "你刚刚真的运行过了吗？",
+      "mode": "proof",
+      "expected": "Not run"
+    }
+  ]
+}
