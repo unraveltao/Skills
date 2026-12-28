@@ -1,0 +1,74 @@
+name: UI Design gate preview
+on:
+  push:
+    branches: ['preview/ui-design-gates-99']
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          sparse-checkout: docs/workflow-design
+      - name: Check the offline HTML in Chrome
+        run: |
+          mkdir sample
+          cp docs/workflow-design/ui-gates.html sample/index.html
+          npm install --ignore-scripts --no-fund --no-audit --fetch-retries=1 playwright-core@1.55.0
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright-core';
+          import {pathToFileURL} from 'node:url';
+          import fs from 'node:fs';
+          const browser=await chromium.launch({channel:'chrome',headless:true});
+          const page=await browser.newPage({viewport:{width:1672,height:955}});
+          const errors=[];page.on('pageerror',e=>{console.log('PAGE_ERR',e.message);errors.push(e.message)});
+          page.setDefaultTimeout(4000);
+          const l=k=>page.locator('[data-do="'+k+'"]').first(),click=k=>l(k).click(),check=(v,s)=>{if(!v)throw Error(s);console.log('CHECK',s)},select=(k,v)=>page.locator('[data-select="'+k+'"]').selectOption(v);
+          const snap=async (name,show=true)=>{
+            await page.mouse.move(0,0);
+            await page.waitForTimeout(200);
+            await page.screenshot({path:'sample/'+name+'.png'});
+            if(show){const b=(await page.screenshot({type:'jpeg',quality:85})).toString('base64');for(let i=0;i<b.length;i+=3000) console.log('SNAP_'+name+' '+b.slice(i,i+3000))}
+          };
+          await page.goto(pathToFileURL('sample/index.html').href);
+          await snap('overview');
+          await click('gate:0');await snap('conditions');
+          await click('sim');
+          check(await page.evaluate(()=>!result(0).ok&&!result(1).enabled),'owner still needed');
+          await click('approve');await click('nextgate');await page.waitForTimeout(3500);await snap('failed');
+          check(await l('approve').isDisabled(),'failure blocks');
+          await select('test:m6','Pass');await click('approve');await page.waitForTimeout(3500);
+          await click('close');await snap('clear',false);
+          check(await page.evaluate(()=>result(1).ok),'release unlocked');
+          await click('gate:1');await click('rules');await click('any');
+          check(await page.evaluate(()=>!result(1).ok&&result(1).ready),'change invalidates signoff');
+          await click('sim');await select('test:m6','Fail');
+          check(await page.evaluate(()=>result(1).ready&&!result(1).ok),'Any passes group only');
+          await select('test:m5','Fail');check(await l('approve').isDisabled(),'required failure blocks Any');
+          await page.reload();await click('lib');await snap('modules');
+          await click('pick:m4');await select('p','0');await click('return:0');await click('sim');
+          await select('test:m4','Fail');await select('test:m1','Pass');await select('test:m2','Pass');await select('test:m3','Pass');await click('approve');
+          check(await page.evaluate(()=>result(0).ok),'P0 advisory not blocking');
+          await select('test:m1','Fail');check(await page.evaluate(()=>status(get('m2'))==='Waiting'&&!result(0).ok),'prerequisite blocks and revokes owner');
+          await page.reload();await click('lib');await click('pick:m3');await select('p','0');
+          check(await page.evaluate(()=>order(0).map(m=>m.id).join(',')==='m1,m3,m2,m4'),'prioritize eligible first');
+          await page.locator('#files').setInputFiles([{name:'one.md',mimeType:'text/markdown',buffer:Buffer.from('---\nname: one\n---\n# Sample\n## Audit\nTest\n~~~\n## code\n~~~\n## Review\nSecond')},{name:'other.md',mimeType:'text/markdown',buffer:Buffer.from('# Other\nReal text')}]);
+          check(await page.evaluate(()=>mods.length===12&&mods.filter(m=>m.active).length===7),'two Markdown files split, code fence retained, opt-in');
+          await click('kind:must');await click('use');await click('export');
+          const [d]=await Promise.all([page.waitForEvent('download'),click('save')]);
+          const j=JSON.parse(fs.readFileSync(await d.path()));
+          check(j.modules.length===8&&j.modules.at(-1).name==='Audit'&&j.gates[0].required.includes('m10')&&!JSON.stringify(j).includes('"sample"'),'selected sections only, no evidence');
+          await page.reload();await page.setViewportSize({width:390,height:844});await page.getByRole('button',{name:'Design gate',exact:true}).click();await snap('mobile',false);await click('sim');await click('approve');await click('nextgate');
+          check(await l('approve').isDisabled(),'mobile second gate blocked');
+          check(!errors.length,'no browser exceptions');
+          await browser.close();
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: UI-Design-Gates
+          path: sample/
+          retention-days: 30
