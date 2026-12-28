@@ -1,7 +1,7 @@
 name: UI Design gate preview
 on:
   push:
-    branches: ['preview/paper-ui-99']
+    branches: ['preview/drag-notes-99']
 permissions:
   contents: read
 jobs:
@@ -24,7 +24,7 @@ jobs:
           import fs from 'node:fs';
           const read=f=>fs.readFileSync(f,'utf8'),data=f=>fs.readFileSync(f).toString("base64");
           let h=read('sample/index.html').replace('INTER_FONT',data('node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2')).replace('NOTE_FONT',data('node_modules/@fontsource/caveat/files/caveat-latin-500-normal.woff2'));
-          const lib={cursor:'mouse-pointer-2',hand:'hand',down:'chevron-down',note:'pencil-line',undo:'undo-2',redo:'redo-2',grid:'blocks',folder:'folder-open',fit:'scan',import:'file-up',download:'download',lock:'lock-keyhole',open:'lock-keyhole-open',chat:'messages-square',pen:'pencil',doc:'file-text',person:'user-round',diff:'split-square-horizontal',flow:'workflow',play:'play',screen:'panels-top-left',spark:'bot',settings:'sliders-horizontal',reset:'rotate-ccw',eye:'eye',key:'keyboard',layers:'layers',yes:'check',no:'x',back:'arrow-left',next:'arrow-right',alert:'triangle-alert'};
+          const lib={pin:'pin',grip:'grip-vertical',side:'panel-left',trash:'trash-2',search:'search',cursor:'mouse-pointer-2',hand:'hand',down:'chevron-down',note:'pencil-line',undo:'undo-2',redo:'redo-2',grid:'blocks',folder:'folder-open',fit:'scan',import:'file-up',download:'download',lock:'lock-keyhole',open:'lock-keyhole-open',chat:'messages-square',pen:'pencil',doc:'file-text',person:'user-round',diff:'split-square-horizontal',flow:'workflow',play:'play',screen:'panels-top-left',spark:'bot',settings:'sliders-horizontal',reset:'rotate-ccw',eye:'eye',key:'keyboard',layers:'layers',yes:'check',no:'x',back:'arrow-left',next:'arrow-right',alert:'triangle-alert'};
           const out={};for(const [key,name] of Object.entries(lib)){const p='node_modules/lucide-static/icons/'+name+'.svg'; if(fs.existsSync(p))out[key]=read(p).split(/<svg[^>]*>/)[1].split('</svg>')[0];else console.log('Fallback icon',name)}
           h=h.replace('/*LUCIDE*/{}',()=>JSON.stringify(out));
           fs.writeFileSync('sample/index.html',h);
@@ -34,69 +34,72 @@ jobs:
           const browser=await chromium.launch({channel:'chrome',headless:true});
           const page=await browser.newPage({viewport:{width:1672,height:955}});
           const errors=[];page.on('pageerror',e=>{console.log('PAGE_ERR',e.message);errors.push(e.message)});
-          page.setDefaultTimeout(4000);
+          page.setDefaultTimeout(5500);
           const l=k=>page.locator('[data-do="'+k+'"]').first(),click=k=>l(k).click(),check=(v,s)=>{if(!v)throw Error(s);console.log('CHECK',s)},select=(k,v)=>page.locator('[data-select="'+k+'"]').selectOption(v);
           const snap=async (name,show=true)=>{
-            await page.mouse.move(0,0);
+            if(!['drag','wire'].includes(name))await page.mouse.move(0,0);
             await page.waitForTimeout(200);
             await page.screenshot({path:'sample/'+name+'.png'});
             if(show){const b=(await page.screenshot({type:'jpeg',quality:85})).toString('base64');for(let i=0;i<b.length;i+=3000) console.log('SNAP_'+name+' '+b.slice(i,i+3000))}
           };
           await page.goto(pathToFileURL('sample/index.html').href);
           await page.evaluate(()=>document.fonts.ready);
-          await snap('overview');
-          const node=page.locator('[data-do="node:2"]'),bb=await node.boundingBox();
-          await page.mouse.move(bb.x+45,bb.y+16);await page.mouse.down();await page.mouse.move(bb.x+45,bb.y+46,{steps:6});await page.mouse.up();await page.waitForTimeout(100);
-          check(await page.evaluate(()=>nodes[2][4]>350),'move node on canvas');
-          await click('undo');check(await page.evaluate(()=>nodes[2][4]===330),'undo movement');
-          await click('note');await page.locator('#annotation').fill('Keep settings');await click('updateNote');
-          check(await page.evaluate(()=>recipe().layout.note==='Keep settings'),'note editable');
-          await click('undo');await page.reload();
-          await click('gate:0');await snap('conditions');
-          await click('sim');
-          check(await page.evaluate(()=>!result(0).ok&&!result(1).enabled),'owner still needed');
-          await click('approve');await click('nextgate');await page.waitForTimeout(3500);await snap('failed');
-          check(await l('approve').isDisabled(),'failure blocks');
-          await select('test:m6','Pass');await click('approve');await page.waitForTimeout(3500);
-          await click('close');await snap('clear',false);
-          check(await page.evaluate(()=>result(1).ok),'release unlocked');
-          await click('gate:1');await click('rules');await click('any');
-          check(await page.evaluate(()=>!result(1).ok&&result(1).ready),'change invalidates signoff');
-          await click('sim');await select('test:m6','Fail');
-          check(await page.evaluate(()=>result(1).ready&&!result(1).ok),'Any passes group only');
-          await select('test:m5','Fail');check(await l('approve').isDisabled(),'required failure blocks Any');
-          await page.reload();await click('lib');await snap('modules');await page.locator('#find').fill('Keyboard');check(await page.locator('.entry:visible').count()===1,'filter modules');await page.locator('#find').fill('');
-          await click('pick:m4');await select('p','0');await click('return:0');await click('sim');
-          await select('test:m4','Fail');await select('test:m1','Pass');await select('test:m2','Pass');await select('test:m3','Pass');await click('approve');
-          check(await page.evaluate(()=>result(0).ok),'P0 advisory not blocking');
-          await select('test:m1','Fail');check(await page.evaluate(()=>status(get('m2'))==='Waiting'&&!result(0).ok),'prerequisite blocks and revokes owner');
-          await page.reload();
-          await node.focus();await page.keyboard.press('ArrowDown');
-          check(await page.evaluate(()=>nodes[2][4]===340),'keyboard node movement');
-          await click('note');await page.locator('#annotation').fill('Remember focus');await click('updateNote');
-          await click('lib');await click('pick:m3');await select('p','0');
-          check(await page.evaluate(()=>order(0).map(m=>m.id).join(',')==='m1,m3,m2,m4'),'prioritize eligible first');
-          await page.locator('#files').setInputFiles([{name:'one.md',mimeType:'text/markdown',buffer:Buffer.from('---\nname: one\n---\n# Sample\n## Audit\nTest\n~~~\n## code\n~~~\n## Review\nSecond')},{name:'other.md',mimeType:'text/markdown',buffer:Buffer.from('# Other\nReal text')}]);
-          await page.waitForFunction(()=>mods.length===12);
-          check(await page.evaluate(()=>mods.length===12&&mods.filter(m=>m.active).length===7),'two Markdown files split, code fence retained, opt-in');
-          await click('kind:must');await click('use');await click('export');
+          const point=async(x,y)=>page.evaluate(([x,y])=>{let r=$('world').getBoundingClientRect();return [r.left+x*base*zoom,r.top+y*base*zoom]},[x,y]);
+          const at=async k=>{const el=l(k);await el.scrollIntoViewIfNeeded();const r=await el.boundingBox();return [r.x+r.width/2,r.y+r.height/2]};
+          const drag=async(k,pic,end)=>{let [x,y]=await at(k);await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(...end,{steps:12});if(pic)await snap(pic);await page.mouse.up();await page.waitForTimeout(100)};
+          const connect=async(a,b)=>drag('out:'+a,'',await at('in:'+b));
+          await snap('library');
+          await drag('part:2','drag',await point(580,616));
+          const kid=await page.evaluate(()=>graph.blocks.at(-1).id);
+          check(await page.evaluate(()=>graph.blocks.length===11&&graph.blocks.at(-1).title==='Keyboard path'),'add a Skill by dragging');
+          await connect('node-wireframe',kid);
+          check(await page.evaluate(()=>graph.links.length===15),'connect output to new input');
+          await page.waitForTimeout(3500);
+          await drag('out:'+kid,'wire',await at('in:g1'));
+          check(await page.evaluate(()=>graph.links.length===16),'connect to first gate');
+          await snap('linked',false);
+          await connect('node-wireframe',kid);await connect(kid,'node-wireframe');await connect(kid,'node-release');
+          check(await page.evaluate(()=>graph.links.length===16),'duplicate, cycle and gate bypass refused');
+          await page.waitForTimeout(3500);
+          await click('pin:node-wireframe');await snap('notes');await click('context');await snap('aiview');
+          await click('close');await drag('part:16','',await point(110,616));
+          check(await page.evaluate(()=>graph.blocks.at(-1).title==='Linear'),'add a tool');
+          const tool=await page.evaluate(()=>graph.blocks.at(-1).id);await click('out:'+tool);await click('in:node-wireframe');
+          check(await page.evaluate(()=>graph.links.length===17),'tap to connect');
+          await drag('part:2','',await point(340,610));
+          const other=await page.evaluate(()=>graph.blocks.at(-1).id);
+          await click('node:'+kid);await click('newnote');await page.locator('#annotation').fill('Verify keyboard focus after swapping.');await select('type','decision');await click('updateNote');
+          await click('props');await page.locator('#rename').fill('Focus check');await click('rename');
+          await click('close');await drag('node:'+kid,'',await point(558,686));
+          check(await page.evaluate(([a,b])=>block(a).title==='Focus check'&&block(a).y>660&&notesFor(a).length===1&&!notesFor(b).length,[kid,other]),'ID survives move and rename. Duplicate stays clean');
+          await click('node:'+kid);await click('remove');
+          check(await page.evaluate(([a,b])=>!block(a)&&!notesFor(a).length&&!notesFor(b).length&&!inList(a).length&&!outList(a).length,[kid,other]),'no orphaned note or link on deletion');
+          await click('undo');await click('export');
           const [d]=await Promise.all([page.waitForEvent('download'),click('save')]);
-          const j=JSON.parse(fs.readFileSync(await d.path()));
-          check(j.modules.length===8&&j.modules.at(-1).name==='Audit'&&j.gates[0].required.includes('m10')&&!JSON.stringify(j).includes('"sample"'),'selected sections only, no evidence');
-          const source=fs.readFileSync(await d.path());
+          const j=JSON.parse(fs.readFileSync(await d.path()));fs.copyFileSync(await d.path(),'sample/example.workflow.json');
+          check(j.annotations[1].targetId===kid&&j.edges.length===17,'export after undo');
+          await page.reload();await page.locator('#jsonfile').setInputFiles({name:'draft.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(j))});await click('restore');
+          check(await page.evaluate(id=>notesFor(id).length===1&&outList(id)[0].to==='g1'&&block(id).title==='Focus check'&&!owner.some(Boolean),kid),'restored decisions and links without approval');
+          await click('node:'+kid);await click('context');
+          const [handoff]=await Promise.all([page.waitForEvent('download'),click('sendNote')]);const ctx=JSON.parse(fs.readFileSync(await handoff.path()));
+          check(ctx.node.id===kid&&ctx.annotations[0].targetId===kid&&ctx.annotations[0].inputs[0]==='node-wireframe','node-only AI handoff');
+          fs.copyFileSync(await handoff.path(),'sample/example.context.json');
           await page.reload();
-          await page.locator('#jsonfile').setInputFiles({name:'draft.json',mimeType:'application/json',buffer:source});
-          await click('restore');
-          check(await page.evaluate(()=>items(0).length===5&&get('m10').body.includes('## code')&&get('m3').p===0&&mods.every(m=>m.sample==='Pending')&&!owner.some(Boolean)),'fresh reload restores module content, priority and scope without prior approvals');
-          check(await page.evaluate(()=>nodes[2][4]===340&&note==='Remember focus'),'layout and note restored from JSON');
-          await page.reload();await page.setViewportSize({width:390,height:844});await page.getByRole('button',{name:'Design gate',exact:true}).click();await snap('mobile');await click('sim');await click('approve');await click('nextgate');
-          check(await l('approve').isDisabled(),'mobile second gate blocked');
+          await page.locator('#files').setInputFiles([{name:'one.md',mimeType:'text/markdown',buffer:Buffer.from('# First\n## Audit\nUse only the keyboard\n## Review\nCheck the mockup')}]);
+          await page.waitForFunction(()=>mods.length===11);
+          await drag('part:9','',await point(584,625));check(await page.evaluate(()=>graph.blocks.at(-1).body==='Use only the keyboard'),'drag imported Markdown section');
+          await page.reload();await click('gate:0');await click('sim');await click('approve');await click('nextgate');
+          check(await l('approve').isDisabled(),'failed comparison still blocks the delivery gate');
+          await page.reload();await click('menu');await click('blank');await click('blankOk');await click('part:2');
+          check(await page.evaluate(()=>graph.blocks.length===1&&!graph.links.length),'compose on a fresh canvas');
+          await page.setViewportSize({width:390,height:844});await page.reload();await click('shelf');await click('part:1');
+          check(await page.evaluate(()=>graph.blocks.length===11),'add by tapping on mobile');
           check(!errors.length,'no browser exceptions');
           await browser.close();
           JS
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: UI-Design-Canvas
+          name: UI-Design-Composer
           path: sample/
           retention-days: 30
