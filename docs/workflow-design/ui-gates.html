@@ -1,0 +1,249 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>UI Design · Unravel</title><style>
+*{box-sizing:border-box}body{margin:0;color:#f2f1f8;background:#111217;font:14px/1.48 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;--ink:#a6a8b9;--line:#343640;--panel:#1a1b22;--purple:#b8a5ff;--green:#63dbb0;--amber:#ffc17b;--red:#ff948f}button,input,select{font:inherit;color:inherit}button,a,summary{cursor:pointer}button{background:none;border:0;padding:0}button:disabled{opacity:.42;cursor:not-allowed}button:not(:disabled):hover,a:hover{filter:brightness(1.18)}button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid #b8a5ff;outline-offset:2px}a{color:var(--purple);text-decoration:none}svg{flex:none;vertical-align:middle}.row,.spread,header,footer,.button,.pill,.tabs,.opt,.title{display:flex;align-items:center;gap:10px}.spread,header,footer{justify-content:space-between}header{padding:0 26px;height:72px;border-bottom:1px solid var(--line);background:#191a21;position:relative;z-index:3}.title{font-size:16px;font-weight:600;letter-spacing:-.3px}.title i{font:400 18px Arial;color:#606170;margin:0 4px}.logo{color:#b5a2ff}.tabs{padding:4px;gap:4px;background:#101116;border:1px solid var(--line);border-radius:11px}header .tabs{position:absolute;left:50%;transform:translateX(-50%)}.tabs button,.button,.opt{font-weight:500;font-size:13px;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:7px;height:34px;padding:0 15px}.tabs button{color:var(--ink);flex:1}.tabs button.on{color:white;background:#31323e;box-shadow:0 1px 3px #0005}.button,.opt{background:#24252e;border:1px solid #3c3d48;height:38px}.button.hot{background:#7657de;color:#fff;border-color:#987af4}.button.wide{width:100%;height:42px}.small,.meta,small{font-size:12px;color:var(--ink);font-weight:400}.mut{color:var(--ink)}.lbl{font-size:11px;text-transform:uppercase;color:#a7a9b8;font-weight:600;letter-spacing:1.4px}.pill{display:inline-flex;gap:6px;padding:4px 9px;border-radius:6px;font-size:12px;white-space:nowrap;letter-spacing:0;font-weight:500;line-height:1.45;background:#969aaa19;color:#b5bbce}.amber{color:var(--amber);background:#ffad5017}.green{color:var(--green);background:#49dbaa14}.red{color:var(--red);background:#fd746c19}.purple{color:var(--purple);background:#a88afc1c}.dot{width:7px;height:7px;background:currentColor;display:inline-block;border-radius:50%}#app{height:calc(100dvh - 112px);display:flex}footer{height:40px;padding:0 26px;border-top:1px solid var(--line);font-size:12px;color:var(--ink);background:#18191f}footer b{font-weight:500;color:#c8c9d5}
+#canvas{position:relative;overflow:hidden;isolation:isolate;flex:1;background-color:#111217;background-image:radial-gradient(#30313a 1px,transparent 1.2px);background-size:22px 22px;touch-action:none;cursor:grab}#canvas:active{cursor:grabbing}#world{position:absolute;width:1540px;height:620px;transform-origin:0 0;user-select:none}.wires{position:absolute;inset:0;pointer-events:none}.topnote{position:absolute;top:25px;left:30px;z-index:1;pointer-events:none}.topnote b{font-size:20px;letter-spacing:-.5px}.topnote span{margin-left:10px}.topnote .mut{font-size:13px;margin-top:4px}.phase{position:absolute;transform:translateX(-50%);top:32px;color:#9598ab;font-size:12px;letter-spacing:2.2px;font-weight:600}.phase:before,.phase:after{content:'';width:24px;height:1px;background:#424451;display:inline-block;vertical-align:middle;margin:0 12px}.node{position:absolute;transform:translate(-50%,-50%);width:106px;height:100px;display:grid;place-content:center;border-radius:24px;background:linear-gradient(155deg,#2a2b35,#1e1f27 78%);border:1.5px solid #515261;box-shadow:0 6px 16px #0003,0 1px 0 #ffffff12 inset}.node:hover{border-color:#af9cff}.node.done{border-color:#448677}.node.fail{border-color:#c76d66}.port{position:absolute;width:11px;height:11px;border:2px solid #858799;background:#1c1d24;top:50%;border-radius:50%;transform:translate(-50%,-50%);left:0}.port.out{left:100%}.done .port{border-color:#65c6aa}.nlabel{position:absolute;top:113px;left:50%;transform:translateX(-50%);width:195px;font-size:16px;font-weight:600;color:#f1f0f7;line-height:1.35}.nlabel small{display:block;font-size:13px;margin-top:4px}.check{position:absolute;right:-6px;top:-6px;border-radius:50%;width:24px;height:24px;display:grid;place-items:center;background:#24262e;color:#a9abbd;border:2px solid #111217}.done .check{background:#61d5b0;color:#11271e}.fail .check{background:var(--red);color:#311d1f}
+.gate{position:absolute;top:15px;height:590px;width:58px;transform:translateX(-50%);color:var(--amber);--gc:#ffb75e;--bg:#33271f}.gate.wait{color:#b4a3f5;--gc:#ab94f3;--bg:#262137}.gate.pass{color:var(--green);--gc:#63dbb0;--bg:#15342e}.gate.bad{color:var(--red);--gc:#ff928c;--bg:#392323}.gate:before{position:absolute;inset:30px 0;content:'';background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--gc) 12%,transparent),transparent);mask-image:linear-gradient(transparent,#000 12%,#000 88%,transparent)}.rail{position:absolute;top:44px;bottom:47px;left:calc(50% - 1px);width:2px;background:var(--gc);box-shadow:0 0 15px color-mix(in srgb,var(--gc) 43%,transparent)}.wait .rail{background:repeating-linear-gradient(var(--gc) 0 8px,transparent 8px 15px);opacity:.8}.padlock,.tag,.state{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;background:var(--bg);border:1px solid color-mix(in srgb,var(--gc) 67%,transparent);white-space:nowrap}.padlock{width:68px;height:68px;border-radius:50%;top:261px;border:2px solid var(--gc);box-shadow:0 0 0 7px #14141a,0 0 0 8px color-mix(in srgb,var(--gc) 35%,transparent),0 0 36px #0005}.tag{top:4px;height:41px;gap:10px;font-size:15px;font-weight:600;padding:0 13px 0 10px;border-radius:11px}.tag em{font:600 12px ui-monospace,monospace;background:#ffffff10;border-radius:6px;padding:4px 6px}.state{bottom:14px;border-radius:20px;height:34px;padding:0 14px;gap:8px;font-size:13px;font-weight:600}.gate.sel .padlock,.gate:hover .padlock{box-shadow:0 0 0 6px var(--bg),0 0 0 7px var(--gc),0 0 46px color-mix(in srgb,var(--gc) 35%,transparent)}.gate.sel .tag{border-color:var(--gc)}
+#tools{position:absolute;bottom:23px;left:25px;background:#1c1d25;display:flex;align-items:center;gap:2px;border-radius:11px;padding:4px;border:1px solid #3b3d48}#tools button,.icon{height:32px;min-width:33px;display:inline-grid;place-items:center;color:#c8cad8;border-radius:6px;font-size:12px}#tools button:hover,.icon:hover{background:#343540}#tools button.pct{width:51px}#tools i{height:18px;width:1px;background:#424351;margin:0 4px}.legend{position:absolute;right:28px;bottom:30px;gap:20px;color:#bcbecd;font-size:13px}.legend span{display:flex;align-items:center;gap:7px}
+aside{width:425px;flex:none;background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden;z-index:2;box-shadow:-9px 0 25px #0002}.cap,.inner,.base{padding:22px 23px}.cap{border-bottom:1px solid var(--line);padding:18px 23px 15px}.inner{overflow:auto;flex:1;scrollbar-width:thin;scrollbar-color:#444652 transparent}.cap .tabs{margin-top:17px}.base{border-top:1px solid var(--line);padding:16px 23px;background:#1c1d25}.base p{margin:0 0 12px}h2,h3,p{margin:0}h2{font-size:21px;font-weight:600;letter-spacing:-.55px}h3{font-size:14px;font-weight:600}p{font-size:13px;line-height:1.55;color:var(--ink);margin-top:5px}.stack{display:grid;gap:10px}.space{margin-top:21px}.mt{margin-top:10px}.block{padding:13px;border-radius:10px;border:1px solid #373944;background:#21222b}.mini{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;flex:none}.unit{padding:11px 12px;width:100%;text-align:left;display:flex;align-items:center;gap:11px;border-radius:10px;border:1px solid #393b48;background:#24252e}.unit b,.entry b{display:block;font-size:14px;font-weight:550;line-height:1.5}.unit small,.entry small{display:block;margin-top:3px}.end{margin-left:auto}.split{height:1px;background:var(--line);margin:20px 0}.link{color:#bcabff;font-size:13px;display:flex;align-items:center;gap:5px}.tiny{font-size:12px;color:var(--ink);margin-top:7px}.switch{height:22px;width:37px;border-radius:30px;background:#484a56;padding:3px;flex:none}.switch:before{display:block;content:'';width:16px;height:16px;border-radius:50%;background:#eee}.switch.on{background:#8669e9}.switch.on:before{margin-left:15px}.select{display:block;width:100%;padding:10px 11px;border:1px solid #434450;border-radius:8px;background:#262732;font-size:13px;min-width:0}.alert{padding:12px 14px;border-radius:9px;font-size:13px;line-height:1.55}.alert p{color:inherit}.alert b{font-weight:600}.statebtn{font-size:12px;height:32px;max-width:112px;padding:3px 6px;width:auto;margin-left:auto}.tabs.compact{gap:1px;padding:3px}.compact button{height:27px;font-size:12px;padding:0 12px}
+
+#lib{display:grid;grid-template-columns:252px minmax(420px,1fr) 407px;width:100%;overflow:auto}.side,.list{padding:25px 20px;overflow:auto}.side{background:#17181e;border-right:1px solid var(--line)}.side .button{margin:19px 0 26px}.src,.entry{border:1px solid transparent;border-radius:9px;width:100%;display:flex;gap:11px;align-items:center;padding:12px;text-align:left;color:#c4c6d2;font-size:13px;margin-top:5px}.src.on,.entry.on{background:#2b273f;border-color:#7462b2;color:#f5f0ff}.src:hover,.entry:hover{background:#292a35}.list{padding:27px 32px;background:#15161c}.entry{padding:13px 15px;margin-top:9px;background:#20212a;border-color:#353742;color:#efeff6}.entry .mini{width:37px;height:37px}.entry strong{font-size:12px;color:#acaebd}.cut{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}.col{display:grid;gap:7px;font-size:13px;color:#cacbd7}.col select{color:#f1f1fa}.label{font-size:13px;color:#d7d7e0;font-weight:500}.entry .row{min-width:0}.pill,.mini{flex-shrink:0}#lib aside{width:100%}.desc{font-size:14px;color:#ced0dc;overflow-wrap:anywhere;white-space:pre-wrap;max-height:150px;overflow:auto}.rule{border-left:2px solid #9b84fa;padding:0 12px}.note{font-size:12px;color:var(--ink);line-height:1.6;overflow-wrap:anywhere}dialog{color:inherit;width:min(94vw,520px);background:#1d1e26;border:1px solid #454655;border-radius:15px;padding:24px;max-height:85dvh}dialog::backdrop{background:#06060ac0}dialog pre{white-space:pre-wrap;word-break:break-word;max-height:48vh;overflow:auto;font-size:13px;color:#c8c8d7}#toast{position:fixed;bottom:53px;left:50%;transform:translateX(-50%);max-width:90vw;z-index:9;border-radius:11px;background:#39354b;padding:14px 20px;box-shadow:0 6px 25px #0005;border:1px solid #7762bf}#lib .cap h2{overflow-wrap:anywhere}.aux{color:#9c9daf}.smaller{font-size:13px}#lib .inner{padding-top:16px}#lib .space{margin-top:16px}button.entry{cursor:pointer}.spacer{flex:1}.right{text-align:right}.showSmall{display:none}
+@media(max-width:1230px){#lib{grid-template-columns:196px minmax(370px,1fr) 375px}.list,.side{padding:20px 14px}.optHide,.legend,.sourceHide{display:none}aside{width:394px}.button{padding:0 10px}}
+@media(max-width:975px){.wideHide{display:none}header{padding:0 14px}.title{font-size:14px}#lib{grid-template-columns:1fr 364px;grid-template-rows:auto 1fr}.side{grid-column:1/-1;display:flex;gap:5px;padding:9px;overflow:auto}.side .src,.side .button{margin:0;width:auto;flex:none}.side .lbl,.side p{display:none}.side .src{padding:6px 10px}#tools{bottom:12px;left:12px}.topnote{top:13px;left:16px}.topnote b{font-size:16px}.topnote .mut{font-size:12px}}
+@media(max-width:740px){header{height:60px;padding:0 8px}header .tabs{position:static;transform:none}.tabs button{padding:0 9px}.title .mobHide,header .mobHide,.mobHide,footer .mobHide{display:none}#app{height:calc(100dvh - 95px)}footer{height:35px;padding:0 10px}.showSmall{display:flex}aside{position:fixed;inset:60px 0 35px;width:100%}#lib{display:flex;flex-direction:column}.side{flex:none}.list{flex:1}.topnote{width:90%}.topnote .pill{margin-left:4px}.row{gap:7px}#tools{gap:0}.cap,.inner,.base{padding:16px}.title{gap:4px}.entry{padding:10px;gap:7px}.entry .mini{display:none}#canvas{cursor:grab}.select{font-size:14px}.src .cut{max-width:150px}}
+.unit.selected{background:#302a47;border-color:#9e87f8}.select.statebtn{color:#eee}.statebtn.green{color:#6be1b5}.statebtn.red{color:#ff928c}.select option{color:#eee;background:#22232b}</style></head><body><header id="head"></header><main id="app"></main><footer id="foot"></footer><input hidden id="files" type="file" multiple accept=".md,.markdown"><dialog id="box"><div class="spread"><h2 id="dlgTitle"></h2><button id="dismiss" class="button">Close</button></div><div id="dlg"></div></dialog><div id="toast" role="status" hidden></div><script>
+// Selected Simple Icons paths from tt-a1i/archify @ 4bf3d33, generated-brand-marks.mjs. Marks belong to their owners.
+const marks={"figma":"M15.852 8.981h-4.588V0h4.588c2.476 0 4.49 2.014 4.49 4.49s-2.014 4.491-4.49 4.491zM12.735 7.51h3.117c1.665 0 3.019-1.355 3.019-3.019s-1.355-3.019-3.019-3.019h-3.117V7.51zm0 1.471H8.148c-2.476 0-4.49-2.014-4.49-4.49S5.672 0 8.148 0h4.588v8.981zm-4.587-7.51c-1.665 0-3.019 1.355-3.019 3.019s1.354 3.02 3.019 3.02h3.117V1.471H8.148zm4.587 15.019H8.148c-2.476 0-4.49-2.014-4.49-4.49s2.014-4.49 4.49-4.49h4.588v8.98zM8.148 8.981c-1.665 0-3.019 1.355-3.019 3.019s1.355 3.019 3.019 3.019h3.117V8.981H8.148zM8.172 24c-2.489 0-4.515-2.014-4.515-4.49s2.014-4.49 4.49-4.49h4.588v4.441c0 2.503-2.047 4.539-4.563 4.539zm-.024-7.51a3.023 3.023 0 0 0-3.019 3.019c0 1.665 1.365 3.019 3.044 3.019 1.705 0 3.093-1.376 3.093-3.068v-2.97H8.148zm7.704 0h-.098c-2.476 0-4.49-2.014-4.49-4.49s2.014-4.49 4.49-4.49h.098c2.476 0 4.49 2.014 4.49 4.49s-2.014 4.49-4.49 4.49zm-.097-7.509c-1.665 0-3.019 1.355-3.019 3.019s1.355 3.019 3.019 3.019h.098c1.665 0 3.019-1.355 3.019-3.019s-1.355-3.019-3.019-3.019h-.098z","github":"M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12","github-actions":"M10.984 13.836a.5.5 0 0 1-.353-.146l-.745-.743a.5.5 0 1 1 .706-.708l.392.391 1.181-1.18a.5.5 0 0 1 .708.707l-1.535 1.533a.504.504 0 0 1-.354.146zm9.353-.147l1.534-1.532a.5.5 0 0 0-.707-.707l-1.181 1.18-.392-.391a.5.5 0 1 0-.706.708l.746.743a.497.497 0 0 0 .706-.001zM4.527 7.452l2.557-1.585A1 1 0 0 0 7.09 4.17L4.533 2.56A1 1 0 0 0 3 3.406v3.196a1.001 1.001 0 0 0 1.527.85zm2.03-2.436L4 6.602V3.406l2.557 1.61zM24 12.5c0 1.93-1.57 3.5-3.5 3.5a3.503 3.503 0 0 1-3.46-3h-2.08a3.503 3.503 0 0 1-3.46 3 3.502 3.502 0 0 1-3.46-3h-.558c-.972 0-1.85-.399-2.482-1.042V17c0 1.654 1.346 3 3 3h.04c.244-1.693 1.7-3 3.46-3 1.93 0 3.5 1.57 3.5 3.5S13.43 24 11.5 24a3.502 3.502 0 0 1-3.46-3H8c-2.206 0-4-1.794-4-4V9.899A5.008 5.008 0 0 1 0 5c0-2.757 2.243-5 5-5s5 2.243 5 5a5.005 5.005 0 0 1-4.952 4.998A2.482 2.482 0 0 0 7.482 12h.558c.244-1.693 1.7-3 3.46-3a3.502 3.502 0 0 1 3.46 3h2.08a3.503 3.503 0 0 1 3.46-3c1.93 0 3.5 1.57 3.5 3.5zm-15 8c0 1.378 1.122 2.5 2.5 2.5s2.5-1.122 2.5-2.5-1.122-2.5-2.5-2.5S9 19.122 9 20.5zM5 9c2.206 0 4-1.794 4-4S7.206 1 5 1 1 2.794 1 5s1.794 4 4 4zm9 3.5c0-1.378-1.122-2.5-2.5-2.5S9 11.122 9 12.5s1.122 2.5 2.5 2.5 2.5-1.122 2.5-2.5zm9 0c0-1.378-1.122-2.5-2.5-2.5S18 11.122 18 12.5s1.122 2.5 2.5 2.5 2.5-1.122 2.5-2.5zm-13 8a.5.5 0 1 0 1 0 .5.5 0 0 0-1 0zm2 0a.5.5 0 1 0 1 0 .5.5 0 0 0-1 0zm12 0c0 1.93-1.57 3.5-3.5 3.5a3.503 3.503 0 0 1-3.46-3.002c-.007.001-.013.005-.021.005l-.506.017h-.017a.5.5 0 0 1-.016-.999l.506-.017c.018-.002.035.006.052.007A3.503 3.503 0 0 1 20.5 17c1.93 0 3.5 1.57 3.5 3.5zm-1 0c0-1.378-1.122-2.5-2.5-2.5S18 19.122 18 20.5s1.122 2.5 2.5 2.5 2.5-1.122 2.5-2.5z","linear":"M2.886 4.18A11.982 11.982 0 0 1 11.99 0C18.624 0 24 5.376 24 12.009c0 3.64-1.62 6.903-4.18 9.105L2.887 4.18ZM1.817 5.626l16.556 16.556c-.524.33-1.075.62-1.65.866L.951 7.277c.247-.575.537-1.126.866-1.65ZM.322 9.163l14.515 14.515c-.71.172-1.443.282-2.195.322L0 11.358a12 12 0 0 1 .322-2.195Zm-.17 4.862 9.823 9.824a12.02 12.02 0 0 1-9.824-9.824Z","notion":"M4.459 4.208c.746.606 1.026.56 2.428.466l13.215-.793c.28 0 .047-.28-.046-.326L17.86 1.968c-.42-.326-.981-.7-2.055-.607L3.01 2.295c-.466.046-.56.28-.374.466zm.793 3.08v13.904c0 .747.373 1.027 1.214.98l14.523-.84c.841-.046.935-.56.935-1.167V6.354c0-.606-.233-.933-.748-.887l-15.177.887c-.56.047-.747.327-.747.933zm14.337.745c.093.42 0 .84-.42.888l-.7.14v10.264c-.608.327-1.168.514-1.635.514-.748 0-.935-.234-1.495-.933l-4.577-7.186v6.952L12.21 19s0 .84-1.168.84l-3.222.186c-.093-.186 0-.653.327-.746l.84-.233V9.854L7.822 9.76c-.094-.42.14-1.026.793-1.073l3.456-.233 4.764 7.279v-6.44l-1.215-.139c-.093-.514.28-.887.747-.933zM1.936 1.035l13.31-.98c1.634-.14 2.055-.047 3.082.7l4.249 2.986c.7.513.934.653.934 1.213v16.378c0 1.026-.373 1.634-1.68 1.726l-15.458.934c-.98.047-1.448-.093-1.962-.747l-3.129-4.06c-.56-.747-.793-1.306-.793-1.96V2.667c0-.839.374-1.54 1.447-1.632z","openai":"M11.248 18.25q-.825 0-1.568-.314a4.3 4.3 0 0 1-1.32-.874 4 4 0 0 1-1.304.214 4 4 0 0 1-2.046-.544 4.27 4.27 0 0 1-1.518-1.485 4 4 0 0 1-.56-2.095q0-.48.131-1.04A4.4 4.4 0 0 1 2.04 10.71a4.07 4.07 0 0 1 .017-3.4 4.2 4.2 0 0 1 1.056-1.418 3.8 3.8 0 0 1 1.6-.842 3.9 3.9 0 0 1 .76-1.683q.593-.759 1.451-1.188a4.04 4.04 0 0 1 1.832-.429q.825 0 1.567.313.742.314 1.32.875a4 4 0 0 1 1.304-.215q1.106 0 2.046.545a4.14 4.14 0 0 1 1.501 1.485q.578.941.578 2.095 0 .48-.132 1.04.66.61 1.023 1.419.363.792.363 1.666 0 .892-.38 1.717a4.3 4.3 0 0 1-1.072 1.435 3.8 3.8 0 0 1-1.584.825 3.8 3.8 0 0 1-.775 1.683 4.06 4.06 0 0 1-1.436 1.188 4.04 4.04 0 0 1-1.832.429m-4.076-2.062q.825 0 1.435-.347l3.103-1.782a.36.36 0 0 0 .164-.313v-1.42L7.881 14.62a.67.67 0 0 1-.726 0l-3.118-1.798a.5.5 0 0 1-.017.115v.198q0 .841.396 1.551.413.693 1.139 1.089a3.2 3.2 0 0 0 1.617.412m.165-2.69a.4.4 0 0 0 .181.05q.083 0 .165-.05l1.238-.71-3.977-2.31a.7.7 0 0 1-.363-.643v-3.58q-.825.362-1.32 1.122a2.9 2.9 0 0 0-.495 1.65q0 .809.413 1.55.412.743 1.072 1.123zm3.91 3.663q.875 0 1.585-.396a2.96 2.96 0 0 0 1.534-2.64v-3.564a.32.32 0 0 0-.165-.297l-1.254-.726v4.604a.7.7 0 0 1-.363.643l-3.119 1.799a3 3 0 0 0 1.783.577m.627-6.039V8.878L10.01 7.822 8.129 8.878v2.244l1.881 1.056zM7.057 5.859a.7.7 0 0 1 .363-.644l3.119-1.798a3 3 0 0 0-1.782-.578q-.874 0-1.584.396A2.96 2.96 0 0 0 6.05 4.324a3.07 3.07 0 0 0-.396 1.551v3.547q0 .199.165.314l1.237.726zm8.383 7.887q.825-.364 1.303-1.123.495-.758.495-1.65a3.15 3.15 0 0 0-.412-1.55q-.413-.743-1.073-1.123l-3.086-1.782q-.099-.065-.181-.049a.3.3 0 0 0-.165.05l-1.238.692 3.993 2.327a.6.6 0 0 1 .264.264.64.64 0 0 1 .1.363zm-3.317-8.382a.63.63 0 0 1 .726 0l3.135 1.831v-.297q0-.792-.396-1.501a2.86 2.86 0 0 0-1.105-1.155q-.71-.43-1.65-.43-.825 0-1.436.347L8.294 5.941a.36.36 0 0 0-.165.314v1.418z"};
+
+const paths={
+layers:'m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',
+grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+flow:'M3 8h6v7H3zM9 11h2q2 0 2-3t2-3h2M9 12h2q2 0 2 3t2 3h2M17 2h5v6h-5zM17 15h5v6h-5z',
+download:'M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5',import:'M12 16V3m-5 5 5-5 5 5M4 16v5h16v-5',
+yes:'m5 12 5 5 9-10',no:'M6 6l12 12M18 6 6 18',plus:'M4 12h16M12 4v16',minus:'M4 12h16',next:'m9 5 7 7-7 7',reset:'M3 4v6h6M3 10a9 9 0 1 1 1 7',
+fit:'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6',
+lock:'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4M12 15v2',
+open:'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0M12 15v2',
+doc:'M14 2H5v20h14V7zM14 2v6h5M8 12h8M8 16h5',person:'M8 8a4 4 0 1 0 8 0a4 4 0 1 0-8 0M4 21a8 6 0 0 1 16 0',
+spark:'M9 3Q9 12 1 12q8 0 8 10 0-10 9-10-9 0-9-9m9-2v7m-3.5-3.5h7',
+screen:'M3 3h18v16H3zM3 8h18M10 8v11M7 22h10',
+chat:'M5 3h14q2 0 2 2v11q0 2-2 2h-9l-6 4v-4q-2 0-2-2V5q0-2 3-2M8 8h7M8 13h4',
+diff:'M3 5h6m6 0h6v14h-6M9 19H3V5M12 2v20M3 15l4-4 2 2m6 0 2-2 4 4',
+play:'M6 3v18l14-9z',settings:'M3 7h4m4 0h10M3 17h10m4 0h4M7 4h4v6H7zM13 14h4v6h-4z',
+key:'M3 5h18v14H3zM6 9h.1M10 9h.1M14 9h.1M18 9h.1M8 15h8',
+eye:'M2 12Q12-3 22 12 12 27 2 12M9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0',
+alert:'M12 9v4m0 4v.1M12 2 1 21h22z',clock:'M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M12 7v5l3 2',
+pen:'M4 15 16 3l5 5L9 20l-6 1zM13 6l5 5',back:'M20 12H4l7-7m-7 7 7 7'
+};
+const ic=(k,n=17,c='currentColor')=>'<svg aria-hidden="true" width="'+n+'" height="'+n+'" viewBox="0 0 24 24" fill="'+(marks[k]?c:'none')+'" stroke="'+(marks[k]?'none':c)+'" stroke-linecap="round" stroke-linejoin="round" stroke-width="'+(n>24?1.6:1.8)+'"><path d="'+(marks[k]||paths[k])+'"/></svg>';
+const $=id=>document.getElementById(id),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;"),pill=(s,c='')=>'<span class="pill '+c+'">'+s+'</span>',mini=(k,c='purple')=>'<span class="mini '+c+'">'+ic(k,18)+'</span>',btn=(id,s,c='',aria='')=>'<button data-do="'+id+'" class="'+c+'" '+(aria?'aria-label="'+aria+'"':'')+'>'+s+'</button>',tabs=(arr,key,c='')=>'<div class="tabs '+c+'">'+arr.map(([k,t])=>'<button data-do="'+k+'" class="'+(key===k?'on':'')+'" aria-pressed="'+(key===k)+'">'+t+'</button>').join('')+'</div>';
+const src=['UI Design','UI/UX Pro Max','Frontend Design'];
+const refs=['','https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/main/.claude/skills/ui-ux-pro-max/SKILL.md','https://github.com/anthropics/skills/blob/main/skills/frontend-design/SKILL.md'];
+let seq=0;
+const make=(source,name,body,icon,gate,kind,p,after='',sample='Pending',active=true)=>({id:'m'+(++seq),source,name,body,icon,gate,kind,p,after,sample,active});
+const seed=[
+make(0,'Design spec','Record the agreed interaction in DESIGN.md. For Swap Models, specify which fields move and which stay in place.','doc',0,'must',0,'','Pass'),
+make(0,'Interactive prototype','Use unequal tool sets. Swap the two models and verify that tools stay with the original side in this example.','screen',0,'group',1,'m1','Pass'),
+make(1,'Keyboard path','Use the keyboard to reach Swap Models, activate it and confirm that focus remains visible.','key',0,'group',1,'m1','Pass'),
+make(2,'Visual hierarchy','Give the matchup a clear focal point. Check that model versions and tool differences remain legible.','eye',0,'soft',2,'','Pending'),
+make(0,'UI test suite','Run the approved interaction cases against this build. Require successful results for every required case.','github-actions',1,'must',0,'','Pass'),
+make(0,'Screenshot comparison','Compare the implementation with the approved design at the same viewport and state. Here a long model name covers the tool count.','diff',1,'group',1,'m5','Fail'),
+make(0,'Independent AI review','Have a separate reviewer compare the candidate to the accepted design. Record differences with the exact UI state.','spark',1,'group',1,'m5','Pass'),
+make(2,'Motion feedback','Use a short transition to show which fields moved after the swap. Respect reduced motion.','play',1,'soft',2,'','Pending',false),
+make(1,'Error recovery','Keep both configurations intact when the preflight request fails. Give the user a visible retry action.','reset',1,'must',1,'m5','Pending',false)
+];
+const defaults=()=>({mods:structuredClone(seed),gates:[{name:'Design approval',mode:'all',owner:true},{name:'Delivery approval',mode:'all',owner:true}]});
+let {mods,gates}=defaults(),owner=[false,false],rev=[1,1],sel=-1,tab='rules',page='canvas',picked='m3',filter=-1,edit=true,zoom=1,tx=0,ty=0,drag=null,origin=-1;
+const kinds={must:'Required',group:'In group',soft:'Advisory'},hues={must:'amber',group:'purple',soft:''},get=id=>mods.find(m=>m.id===id),items=i=>mods.filter(m=>m.active&&m.gate===i),subset=(i,k)=>items(i).filter(m=>m.kind===k),byID=m=>m.id;
+function order(i){let todo=items(i),out=[];while(todo.length){let m=todo.filter(v=>!v.after||out.some(r=>r.id===v.after)).sort((a,b)=>a.p-b.p)[0];if(!m)throw Error('Dependency cycle or missing module');out.push(m);todo=todo.filter(v=>v!==m)}return out}
+function status(m){return m.after&&status(get(m.after))!=='Pass'?'Waiting':m.sample}
+const success=m=>status(m)==='Pass';
+function result(i){
+ const g=gates[i],must=subset(i,'must'),group=subset(i,'group'),all=g.mode==='all',groupOk=!group.length||(all?group.every(success):group.some(success)),valid=g.owner||must.length+group.length>0,enabled=i===0||result(0).ok;
+ const ready=valid&&enabled&&must.every(success)&&groupOk,ok=ready&&(!g.owner||owner[i]);
+ const fail=must.some(m=>status(m)==='Fail')||(!groupOk&&group.some(m=>status(m)==='Fail'));
+ const state=!enabled?'Waiting':ok?'Passed':!valid?'No checks':ready?'Needs owner':fail?'Failed':'Pending';
+ return {enabled,ready,ok,fail,valid,state,cls:!enabled?'wait':ok?'pass':fail?'bad':'',tone:!enabled?'purple':ok?'green':fail?'red':'amber'}
+}
+function dirty(i){owner[i]=false;rev[i]++;if(i===0){owner[1]=false;rev[1]++}}
+function invalidate(i){dirty(i);mods.forEach(m=>{if(m.gate>=i)m.sample='Pending'})}
+function dependents(id){return mods.filter(m=>m.active&&m.after===id)}
+function clearAfter(m){for(const d of dependents(m.id)){d.sample='Pending';clearAfter(d)}}
+
+const nodes=[
+['notion','Design brief','Notion',80,189,'#fafbff','Define the user task and one unacceptable outcome.'],
+['chat','Grill Me','Clarify intent',80,437,'#b59aff','Ask which fields should move when swapping two models.'],
+['screen','Wireframe','Layout & flow',260,310,'#9dbbff','Compare the two sides using aligned fields and real content.'],
+['figma','Prototype','Interaction',446,189,'#bb9dff','Test the swap with keyboard and pointer input.'],
+['doc','DESIGN.md','Rules & cases',446,437,'#8fdaca','Describe the chosen version and the acceptance examples.'],
+['openai','Codex','Implementation',777,310,'#e2e4fa','Only build from the approved design revision.'],
+['github-actions','UI tests','GitHub Actions',999,112,'#78b6ff','Run the agreed interaction cases on the same build.'],
+['diff','Visual diff','Baseline check',999,310,'#6addc1','Check matching viewports and content.'],
+['spark','AI review','Independent',999,508,'#bf9cff','Compare behavior against the approved brief, independently.'],
+['github','Release','GitHub',1392,310,'#f6f6fd','In this demo the release step only unlocks. No external write is performed.']
+];
+const gx=[613,1210],edges=[[0,2],[1,2],[2,3],[2,4],[3,-1],[4,-1],[-1,5],[5,6],[5,7],[5,8],[6,-2],[7,-2],[8,-2],[-2,9]];
+const coords=(id,s)=>id<0?[gx[-id-1]+s*40,310]:[nodes[id][3]+s*57,nodes[id][4]];
+function path([a,b]){let [x,y]=coords(a,1),[u,v]=coords(b,-1),d=(u-x)*.5,passed=b===9?result(1).ok:a===-1||a>=5?result(0).ok:true,color=passed?'#62bfa7':'#686a7d';return '<path fill="none" stroke-width="2.1" stroke="'+color+'" d="M'+x+' '+y+' C'+(x+d)+' '+y+' '+(u-d)+' '+v+' '+u+' '+v+'"/><path d="M'+(u-8)+' '+(v-4.5)+'l8 4.5-8 4.5z" fill="'+color+'"/>'}
+function canvas(){
+ const ready=result(0).ok,passed=result(1).ok;
+ let s='<section id="canvas"><div class="topnote"><div><b>UI Design</b>'+pill('Workflow preview','purple')+'</div><div class="mut">Select a gate to edit its rules or simulate a check.</div></div><div id="world"><svg class="wires" width="1540" height="620">'+edges.map(path).join('')+'</svg>';
+ for(const [x,t] of [[268,'Design'],[912,'Build & verify'],[1391,'Ship']])s+='<span class="phase" style="left:'+x+'px">'+t+'</span>';
+ nodes.forEach(([k,t,sub,x,y,c],i)=>{
+ const m=get(({3:'m2',4:'m1',6:'m5',7:'m6',8:'m7'})[i]);
+ const r=(i===9?!passed:i>=5&&!ready)?'Waiting':m?.active&&m.gate===(i>=5?1:0)?status(m):i===9?'Ready':i===5||i<3?'Pass':'Optional';
+ const cls=r==='Pass'?'done':r==='Fail'?'fail':'';
+ s+='<button data-do="node:'+i+'" class="node '+cls+'" style="left:'+x+'px;top:'+y+'px" aria-label="'+t+' · '+r+'">'+(i>1?'<i class="port"></i>':'')+ic(k,43,c)+(i!==9?'<i class="port out"></i>':'')+'<span class="check">'+ic(r==='Pass'?'yes':r==='Fail'?'no':r==='Waiting'?'lock':r==='Ready'?'open':'clock',14)+'</span><span class="nlabel">'+t+'<small>'+sub+'</small></span></button>'
+ });
+ gates.forEach((g,i)=>{let r=result(i);s+='<button data-do="gate:'+i+'" class="gate '+r.cls+(sel===i?' sel':'')+'" style="left:'+gx[i]+'px"><i class="rail"></i><span class="tag"><em>0'+(i+1)+'</em>'+g.name+'</span><span class="padlock">'+ic(r.ok?'open':'lock',31)+'</span><span class="state"><i class="dot"></i>'+r.state+'</span></button>'});
+ return s+'</div><div id="tools">'+btn('minus',ic('minus'),'','Zoom out')+btn('fit','100%','pct','Fit canvas')+btn('plus',ic('plus'),'','Zoom in')+'<i></i>'+btn('fit',ic('fit'),'','Fit all')+'<i></i>'+btn('gate:0','G1','','Design approval')+btn('gate:1','G2','','Delivery approval')+'</div>'+(sel<0?'<div class="row legend"><span>'+ic('yes',17,'#66dcaf')+'Complete</span><span>'+ic('lock',15,'#ffc17b')+'Approval gate</span><span>'+ic('clock',15,'#bda8ff')+'Waiting</span></div>':'')+'</section>'+(sel>=0?panel(sel):'')
+}
+let base=1,mid=770;
+function fit(){
+ if(!$('canvas'))return;
+ const w=$('canvas').clientWidth,h=$('canvas').clientHeight;
+ base=Math.max(.25,Math.min(w/(sel<0?1550:1200),(h-124)/620,1.22));
+ if(w<620)base=Math.max(.58,base);
+ mid=sel<0?770:sel===0?663:1055;
+ zoom=1;tx=ty=0;draw()
+}
+function draw(){let s=zoom*base,w=$('canvas').clientWidth,h=$('canvas').clientHeight;$('world').style.transform='translate('+(w/2-mid*s+tx)+'px,'+(h/2+5-310*s+ty)+'px) scale('+s+')';document.querySelector('.pct').textContent=Math.round(s*100)+'%'}
+function changeZoom(v){zoom=Math.min(3,Math.max(.35,zoom*v));draw()}
+function picklist(id,opts,v,cls='select',label='Select'){return '<select class="'+cls+'" data-select="'+id+'" aria-label="'+esc(label)+'">'+opts.map(([k,t])=>'<option value="'+k+'" '+(String(v)===String(k)?'selected':'')+'>'+esc(t)+'</option>').join('')+'</select>'}
+const toggle=(id,on,t)=>'<button role="switch" aria-checked="'+on+'" aria-label="'+t+'" class="switch '+(on?'on':'')+'" data-do="'+id+'"></button>';
+function moduleRow(m,sim=false){
+ const r=status(m),d=m.after?'After '+get(m.after).name:'No prerequisite';
+ return '<div class="unit">'+mini(m.icon,sim?(r==='Pass'?'green':r==='Fail'?'red':'') :hues[m.kind])+'<div class="cut"><b class="cut">'+esc(m.name)+'</b><small class="cut">'+(sim&&r!=='Waiting'?kinds[m.kind]:('P'+m.p+' · '+esc(d)))+'</small></div>'+(sim?(r==='Waiting'?'<span class="end">'+pill('Waiting')+'</span>':picklist('test:'+m.id,['Pending','Pass','Fail'].map(t=>[t,t]),r,'select statebtn '+(r==='Pass'?'green':r==='Fail'?'red':''),m.name+' result')):btn('edit:'+m.id,ic('pen',16),'icon end','Edit '+esc(m.name)))+'</div>'
+}
+function panel(i){
+ const r=result(i),g=gates[i],group=subset(i,'group'),must=subset(i,'must'),soft=subset(i,'soft'),sim=tab==='sim';
+ const msg=!r.enabled?'Pass Design approval before testing this gate.':!r.valid?'Select a blocking condition or require owner approval.':r.ok?(i?'Release unlocked in this preview.':'Build and verification unlocked.'):r.ready?'Waiting for the project owner to approve this revision.':r.fail?'Resolve failed checks before sign-off.':'Complete the required checks before sign-off.';
+ let b='<aside><div class="cap"><div class="spread"><div class="row"><span class="lbl">Gate 0'+(i+1)+'</span>'+pill(r.state,r.tone)+'</div>'+btn('close',ic('no',19),'icon','Close inspector')+'</div><h2>'+g.name+'</h2><p>Before '+(i?'release':'implementation')+' · '+(i?'Build':'Design')+' r'+rev[i]+'</p>'+tabs([['rules',ic('settings',15)+'Conditions'],['sim',ic('play',15)+'Simulate']],tab)+'</div><div class="inner">';
+ if(!sim){
+ b+='<div class="spread"><h3>Always required</h3>'+btn('add:'+i,ic('plus',15)+'Add module','link')+'</div><div class="stack mt"><div class="unit">'+mini('person','amber')+'<div><b>Owner approval</b><small>Required even in Any mode</small></div><span class="end">'+toggle('ownerRule',g.owner,'Require owner approval')+'</span></div>'+must.map(m=>moduleRow(m)).join('')+'</div>';
+ b+='<div class="spread space"><h3>Condition group</h3>'+tabs([['all','All'],['any','Any']],g.mode,'compact')+'</div><p>'+(group.length?(g.mode==='all'?'Every check below must pass.':'One passing check below is enough.'):'No checks in this group.')+'</p><div class="stack mt">'+group.map(m=>moduleRow(m)).join('')+'</div>';
+ if(soft.length)b+='<div class="spread space"><h3>Advisory</h3>'+pill('Non-blocking')+'</div><div class="stack mt">'+soft.map(m=>moduleRow(m)).join('')+'</div>';
+ b+='<p class="space">Edits apply to this draft and clear old approvals.</p>'
+ }else if(!r.enabled){b+='<div class="alert purple">'+ic('lock')+' &nbsp;'+msg+'</div>'}
+ else{
+ b+='<div class="alert '+r.tone+'"><b class="row">'+ic(r.ok?'yes':r.fail?'alert':'lock')+msg+'</b></div><div class="spread space"><h3>Mock evidence</h3>'+pill(g.mode==='all'?'All in group':'Any in group')+'</div><div class="stack mt">'+order(i).map(m=>moduleRow(m,true)).join('')+'</div>';
+ if(g.owner)b+='<div class="unit space">'+mini('person','amber')+'<div><b>Owner approval</b><small>Bound to revision '+rev[i]+'</small></div><span class="end">'+pill(owner[i]?'Approved':r.ready?'Pending':'Locked',owner[i]?'green':'')+'</span></div>';
+ b+='<p class="space">These results are simulated. Changing a prerequisite resets its dependent checks and clears approval.</p>'+btn('rev',ic('reset',14)+'Simulate a new revision','link mt')
+ }
+ const action=!sim?'sim':!r.enabled?'prev':r.ok?(i?'release':'nextgate'):'approve';
+ const label=!sim?'Simulate gate':!r.enabled?'View design gate':r.ok?(i?'Preview release':'Check delivery gate'):'Simulate owner approval';
+ return b+'</div><div class="base"><p>'+(!sim?(r.valid?('On failure, return to '+(i?'implementation.':'design.')):msg):'Preview only · No external permissions')+'</p><button class="button hot wide" data-do="'+action+'" '+(sim&&r.enabled&&!r.ready?'disabled':'')+'>'+ic(!sim?'play':r.ok?'open':'lock',16)+label+'</button></div></aside>'
+}
+
+function moduleEditor(){
+ const m=get(picked),blocked=dependents(m.id).length>0,ext=m.source>2;
+ const pred=mods.filter(n=>n.active&&n.gate===m.gate&&n.kind!=='soft'&&n.id!==m.id&&!descends(n,m.id));
+ const show='<div class="cap"><div class="spread"><span class="lbl">Module settings</span>'+btn('back',ic('no'),'icon','Close module')+'</div><h2 class="mt">'+esc(m.name)+'</h2><p>'+esc(src[m.source])+(ext?' · Section '+m.lines:m.source?' · Adapted example':' · Example')+'</p></div>';
+ const field=(t,b)=>'<label class="col">'+t+b+'</label>';
+ return '<aside>'+show+'<div class="inner"><div class="desc rule">'+esc(m.body)+'</div>'+(refs[m.source]?'<a target="_blank" rel="noopener noreferrer" class="link mt" href="'+refs[m.source]+'">View source ↗</a>':'')+
+ '<div class="space">'+field('Apply before',picklist('gate',[['0','01   Design approval'],['1','02   Delivery approval']],m.gate,'select','Assignment'))+'</div>'+
+ '<div class="space"><h3>Constraint</h3><div class="stack mt">'+[['must','Required','Must pass, even in Any mode.'],['group','In group','Follows the gate’s All / Any rule.'],['soft','Advisory','May warn, never blocks this gate.']].map(([k,t,h])=>btn('kind:'+k,mini(k==='must'?'lock':k==='group'?'layers':'chat',hues[k])+'<div><b>'+t+'</b><small>'+h+'</small></div><span class="end" style="color:#bca8ff">'+(m.kind===k?ic('yes'):'')+'</span>','unit'+(m.kind===k?' selected':''))).join('')+'</div></div>'+
+ '<div class="cols space">'+field('Priority',picklist('p',[[0,'P0 · High'],[1,'P1 · Normal'],[2,'P2 · Low']],m.p,'select','Priority'))+field('Must follow',picklist('after',[['','None'],...pred.map(n=>[n.id,n.name])],m.after,'select','Must follow'))+'</div><p class="note mt">Priority orders ready tasks only. A prerequisite must pass first. Advisory modules cannot block another task.</p>'+
+ (blocked?'<p class="note mt">Used by '+dependents(m.id).map(d=>esc(d.name)).join(', ')+'. Unlink them before removing or moving this module.</p>':'')+(ext?'<div class="alert amber space">Imported text is untrusted. Review its scope, dependencies and license before reuse. It never runs here.</div>':'')+
+ '</div><div class="base"><div class="spread"><button data-do="use" class="button" '+(blocked?'disabled':'')+'>'+(m.active?'Remove from flow':'Add to flow')+'</button>'+btn('return:'+m.gate,'View gate '+ic('next',14),'button hot')+'</div></div></aside>'
+}
+function descends(n,id){return !!n.after&&(n.after===id||descends(get(n.after),id))}
+function library(){
+ const side='<div class="side"><div class="lbl">Source Skills</div>'+btn('import',ic('import',16)+'Import .md files','button wide')+
+ ['All modules',...src].map((s,k)=>btn('src:'+(k-1),ic(['layers','grid','key','spark'][k]||'doc',17)+'<span class="cut">'+esc(s)+'</span><span class="small end">'+mods.filter(m=>!k||m.source===k-1).length+'</span>','src'+(filter===k-1?' on':''))).join('')+
+ '<div class="split mobHide"></div><p>Split by Markdown headings. Imported sections start as inactive suggestions.</p><p class="mt">Original files stay on your device. Preview changes reset on reload.</p></div>';
+ const part=(l,t)=>l.length?'<div class="spread space"><span class="lbl">'+t+'</span><small>'+l.length+' modules</small></div>'+l.map(m=>btn('pick:'+m.id,mini(m.icon,hues[m.kind])+'<div class="cut"><b class="cut">'+esc(m.name)+'</b><small class="cut">'+esc(src[m.source])+(m.after?' · After '+esc(get(m.after).name):'')+'</small></div><span class="end">'+pill(m.active?kinds[m.kind]:'Unused',m.active?hues[m.kind]:'')+'</span><strong>P'+m.p+'</strong>','entry'+(edit&&picked===m.id?' on':''))).join(''):'';
+ const f=m=>filter===-1||m.source===filter;
+ return '<div id="lib">'+side+'<section class="list"><div class="spread"><h2>Compose UI Design</h2>'+pill(mods.filter(m=>m.active).length+' active','purple')+'</div><p>Choose a module to edit its role, order and dependencies.</p>'+part(order(0).filter(f),'01   ·   Design approval')+part(order(1).filter(f),'02   ·   Delivery approval')+part(mods.filter(m=>!m.active&&f(m)),'Available')+'</section>'+(edit?moduleEditor():'<div class="side mobHide">Select a module to edit.</div>')+'</div>'
+}
+function render(fitNow=true){
+ const old=$('world')?.style.transform,prev=document.activeElement,saveDo=prev?.dataset?.do,saveSelect=prev?.dataset?.select;
+ const was=document.querySelector('.inner')?.scrollTop||0,scroll=document.querySelector('.list')?.scrollTop||0;
+ $('head').innerHTML='<div class="title"><span class="logo">'+ic('layers',28)+'</span><span class="wideHide">Unravel Skills</span><i class="wideHide">/</i><span class="mobHide">UI Design</span></div>'+tabs([['canvas',ic('flow')+'Canvas'],['lib',ic('grid',16)+'Modules']],page)+
+ '<div class="row">'+btn('reset',ic('reset')+'<span class="wideHide">Reset</span>','button','Reset demo')+btn('export',ic('download')+'<span class="mobHide">Export JSON</span>','button hot','Export JSON')+'</div>';
+ $('app').innerHTML=page==='canvas'?canvas():library();
+ $('foot').innerHTML='<div class="row"><span class="dot" style="color:#b79ffa"></span><b>Offline simulation</b><span class="mobHide"> · &nbsp; '+mods.filter(m=>m.active).length+' active modules &nbsp; · &nbsp; '+gates.filter((_,i)=>result(i).ok).length+' / 2 gates passed</span></div><span class="mobHide">No external actions &nbsp; · &nbsp; Changes last until reload</span>'+btn('gate:0','Design gate','link showSmall')+btn('gate:1','Delivery gate','link showSmall');
+ if(page==='canvas'){if(fitNow||!old)fit();else draw()}
+ if(!fitNow){let e=document.querySelector('.inner');if(e)e.scrollTop=was}
+ if(document.querySelector('.list'))document.querySelector('.list').scrollTop=scroll;
+ let target=saveDo&&document.querySelector('[data-do="'+saveDo+'"]')||saveSelect&&document.querySelector('[data-select="'+saveSelect+'"]');
+ if(target)target.focus({preventScroll:true})
+}
+let tid;
+function tell(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(tid);tid=setTimeout(()=>$('toast').hidden=true,3400)}
+function dialog(t,s){$('dlgTitle').textContent=t;$('dlg').innerHTML=s;$('box').showModal()}
+function recipe(){return {format:'unravel.gate-sketch.v1',name:'ui-design',simulationOnly:true,nodes:nodes.map(([icon,title,label],id)=>({id,icon,title,label})),edges:edges.map(pair=>pair.map(n=>n<0?'gate'+(-n):n)),gates:gates.map((g,i)=>({id:'gate'+(i+1),name:g.name,requireOwner:g.owner,required:subset(i,'must').map(byID),group:{match:g.mode,ids:subset(i,'group').map(byID)},advisory:subset(i,'soft').map(byID),onFail:i?'implementation':'design',order:order(i).map(byID)})),modules:mods.filter(m=>m.active).map(({sample,active,source,...m})=>({...m,source:src[source],origin:refs[source]||'local'}))}}
+function download(){let a=document.createElement('a');const url=URL.createObjectURL(new Blob([JSON.stringify(recipe(),null,2)],{type:'application/json'}));a.href=url;a.download='ui-design.workflow.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function changeSetting(k,v){
+ let m=get(picked);
+ if(m[k]===v)return;
+ if((k==='gate'||k==='kind'&&v==='soft')&&dependents(m.id).length){tell('Remove dependent links first.');render(false);return}
+ const old=m.gate;if(k==='gate')m.after='';
+ m[k]=v;if(m.active){invalidate(Math.min(old,m.gate));tell('Rules changed. Run checks again.')}
+ render(false)
+}
+function showGate(i,t='rules'){page='canvas';sel=i;tab=t;render();document.querySelector('[data-do="close"]')?.focus({preventScroll:true})}
+function split(text,file){
+ const lines=text.replace(/^\uFEFF/,'').split(/\r?\n/);
+ const start=lines[0]?.trim()==='---'?Math.max(0,lines.findIndex((line,i)=>i>0&&line.trim()==='---')+1):0;
+ let found=[],title='Overview',body=[],fence='',at=start;
+ const finish=end=>{let s=body.join('\n').trim();if(s)found.push({title,body:s,lines:(at+1)+'–'+end});body=[]};
+ lines.forEach((line,i)=>{if(i<start)return;
+ let mark=line.match(/^\s{0,3}(`{3,}|~{3,})/);
+ if(mark){if(!fence)fence=mark[1];else if(mark[1].startsWith(fence)&&line.trim()===mark[1])fence='';body.push(line);return}
+ let h=!fence&&line.match(/^ {0,3}#{1,6}\s+(.+?)\s*#*$/);
+ if(h){finish(i);title=h[1].trim();at=i}else body.push(line)
+ });finish(lines.length);
+ const name=lines.slice(0,start).find(l=>l.startsWith('name:'))?.slice(5).trim()||file;
+ return {name,found}
+}
+$('files').onchange=async e=>{
+ let files=[...e.target.files];e.target.value='';let count=0,bad=0,first=null;
+ for(const f of files){if(f.size>300000||!(/\.(?:md|markdown)$/i.test(f.name))){bad++;continue}
+ let {name,found}=split(await f.text(),f.name);if(!found.length||mods.length+found.length>300){bad++;continue}
+ const idx=src.length;src.push(name+' · '+(idx-2));for(const a of found){let m=make(idx,a.title,a.body,'doc',origin===1?1:0,'soft',1,'','Pending',false);m.lines=a.lines;m.file=f.name;mods.push(m);count++;first=first||m}}
+ if(first){filter=first.source;edit=true;picked=first.id;render();document.querySelector('.list').scrollTop=0}
+ tell(count+' sections imported.'+(bad?' Skipped '+bad+' files. Limits: 300 KB per file, 300 modules total.':' Review before adding.'))
+};
+
+$('dismiss').onclick=()=>$('box').close();
+document.onchange=e=>{
+ let a=e.target.dataset.select;if(!a)return;let [k,id]=a.split(':'),v=e.target.value;
+ if(k==='test'){let m=get(id);if(!result(sel).enabled||status(m)==='Waiting')return;m.sample=v;clearAfter(m);owner[sel]=false;if(sel===0){owner[1]=false;items(1).forEach(n=>n.sample='Pending')}render(false)}
+ else changeSetting(k,k==='after'?v:Number(v))
+};
+document.onclick=e=>{
+ let b=e.target.closest('button[data-do]');if(!b||b.disabled)return;
+ let [k,x]=b.dataset.do.split(':'),i=Number(x),m=get(picked);
+ if(k==='gate'||k==='return')return showGate(i);
+ if(k==='prev')return showGate(0,'sim');
+ if(k==='nextgate')return showGate(1,'sim');
+ if(k==='lib'||k==='edit'||k==='add'){origin=sel;page='lib';filter=-1;edit=innerWidth>740||k==='edit';if(k==='edit')picked=x;if(k==='add'){picked=mods.find(v=>v.gate===i&&!v.active)?.id||picked;tell('Pick a module or import a Markdown file.')}return render()}
+ if(k==='pick'){picked=x;edit=true;render();return}
+ if(k==='src'){filter=i;let a=mods.find(v=>i===-1||v.source===i);if(a)picked=a.id;render();document.querySelector('.list').scrollTop=0;return}
+ if(k==='back'){edit=false;render();return}
+ if(k==='import')return $('files').click();
+ if(k==='kind')return changeSetting('kind',x);
+ if(k==='use'){if(dependents(m.id).length)return;m.active=!m.active;if(!m.active)m.after='';if(m.after&&!get(m.after)?.active)m.after='';invalidate(m.gate);render(false);tell('Draft updated. Check the new revision.');return}
+ if(k==='canvas'||k==='close'){page='canvas';sel=-1;render();return}
+ if(k==='rules'||k==='sim'){tab=k;render();return}
+ if(k==='ownerRule'){gates[sel].owner=!gates[sel].owner;dirty(sel);render(false);return}
+ if(k==='all'||k==='any'){if(gates[sel].mode!==k){gates[sel].mode=k;dirty(sel);render(false);tell('Condition updated. Prior approval cleared.')}return}
+ if(k==='approve'){if(result(sel).ready&&gates[sel].owner){owner[sel]=true;render(false);tell(gates[sel].name+' passed in simulation.')}return}
+ if(k==='rev'){invalidate(sel);render();return}
+ if(k==='node'){let n=nodes[i];return dialog(n[1],'<p class="desc mt">'+n[5]+'</p><p>Step '+(i+1)+' · '+n[2]+'</p>')}
+ if(k==='release'&&result(1).ok)return dialog('Both gates passed','<p class="desc mt">The sample build is eligible for release in this simulation. No repository, ticket or environment was changed.</p>');
+ if(k==='minus'||k==='plus')return changeZoom(k==='plus'?1.2:1/1.2);
+ if(k==='fit')return fit();
+ if(k==='reset')return dialog('Reset preview?','<p>Discard imported modules and draft edits, then restore the example.</p>'+btn('clear','Restore example','button hot space'));
+ if(k==='clear')return location.reload();
+ if(k==='export'){
+ if(gates.some((g,i)=>!result(i).valid))return tell('Add at least one blocking rule to each gate.');
+ return dialog('Export workflow','<p>Draft configuration only. Evidence and approvals are excluded. Selected source text will be included.</p><pre>'+esc(JSON.stringify(recipe(),null,2))+'</pre>'+btn('save','Download JSON','button hot wide'))}
+ if(k==='save'){download();$('box').close()}
+};
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#canvas')||e.target.closest('button,#tools')||e.button!==0)return;drag=[e.clientX,e.clientY,tx,ty];$('canvas').setPointerCapture(e.pointerId)});
+document.addEventListener('pointermove',e=>{if(drag){tx=drag[2]+e.clientX-drag[0];ty=drag[3]+e.clientY-drag[1];draw()}});
+document.onpointerup=document.onpointercancel=()=>drag=null;
+document.addEventListener('wheel',e=>{if(e.target.closest('#canvas')){e.preventDefault();changeZoom(Math.exp(-e.deltaY*.001))}},{passive:false});
+window.onresize=fit;window.onkeydown=e=>{if(e.key==='Escape'&&!$('box').open){if(page==='canvas'){sel=-1;render()}else{edit=false;render()}}};
+render()
+</script></body></html>
