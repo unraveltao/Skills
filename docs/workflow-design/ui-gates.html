@@ -88,6 +88,18 @@ function invalidate(i){dirty(i);mods.forEach(m=>{if(m.gate>=i)m.sample='Pending'
 function dependents(id){return mods.filter(m=>m.active&&m.after===id)}
 function clearAfter(m){for(const d of dependents(m.id)){d.sample='Pending';clearAfter(d)}}
 
+const nodes=[
+['notion','Design brief','Notion',80,189,'#fafbff','Define the user task and one unacceptable outcome.'],
+['chat','Grill Me','Clarify intent',80,437,'#b59aff','Ask which fields should move when swapping two models.'],
+['screen','Wireframe','Layout & flow',260,310,'#9dbbff','Compare the two sides using aligned fields and real content.'],
+['figma','Prototype','Interaction',446,189,'#bb9dff','Test the swap with keyboard and pointer input.'],
+['doc','DESIGN.md','Rules & cases',446,437,'#8fdaca','Describe the chosen version and the acceptance examples.'],
+['openai','Codex','Implementation',777,310,'#e2e4fa','Only build from the approved design revision.'],
+['github-actions','UI tests','GitHub Actions',999,112,'#78b6ff','Run the agreed interaction cases on the same build.'],
+['diff','Visual diff','Baseline check',999,310,'#6addc1','Check matching viewports and content.'],
+['spark','AI review','Independent',999,508,'#bf9cff','Compare behavior against the approved brief, independently.'],
+['github','Release','GitHub',1392,310,'#f6f6fd','In this demo the release step only unlocks. No external write is performed.']
+];
 const initialXY=[[112,204],[112,456],[349,330],[580,204],[580,456],[930,330],[1167,148],[1167,330],[1167,512],[1532,330]];
 nodes.forEach((n,i)=>{n[3]=initialXY[i][0];n[4]=initialXY[i][1]});
 let note='Swap models,\nkeep tools in place.',tool='cursor',moveLog=[],future=[],mouseBlock=false;
