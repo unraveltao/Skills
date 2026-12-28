@@ -70,7 +70,11 @@ jobs:
           await select('test:m4','Fail');await select('test:m1','Pass');await select('test:m2','Pass');await select('test:m3','Pass');await click('approve');
           check(await page.evaluate(()=>result(0).ok),'P0 advisory not blocking');
           await select('test:m1','Fail');check(await page.evaluate(()=>status(get('m2'))==='Waiting'&&!result(0).ok),'prerequisite blocks and revokes owner');
-          await page.reload();await click('lib');await click('pick:m3');await select('p','0');
+          await page.reload();
+          await node.focus();await page.keyboard.press('ArrowDown');
+          check(await page.evaluate(()=>nodes[2][4]===340),'keyboard node movement');
+          await click('note');await page.locator('#annotation').fill('Remember focus');await click('updateNote');
+          await click('lib');await click('pick:m3');await select('p','0');
           check(await page.evaluate(()=>order(0).map(m=>m.id).join(',')==='m1,m3,m2,m4'),'prioritize eligible first');
           await page.locator('#files').setInputFiles([{name:'one.md',mimeType:'text/markdown',buffer:Buffer.from('---\nname: one\n---\n# Sample\n## Audit\nTest\n~~~\n## code\n~~~\n## Review\nSecond')},{name:'other.md',mimeType:'text/markdown',buffer:Buffer.from('# Other\nReal text')}]);
           await page.waitForFunction(()=>mods.length===12);
@@ -84,7 +88,8 @@ jobs:
           await page.locator('#jsonfile').setInputFiles({name:'draft.json',mimeType:'application/json',buffer:source});
           await click('restore');
           check(await page.evaluate(()=>items(0).length===5&&get('m10').body.includes('## code')&&get('m3').p===0&&mods.every(m=>m.sample==='Pending')&&!owner.some(Boolean)),'fresh reload restores module content, priority and scope without prior approvals');
-          await page.reload();await page.setViewportSize({width:390,height:844});await page.getByRole('button',{name:'Design gate',exact:true}).click();await snap('mobile',false);await click('sim');await click('approve');await click('nextgate');
+          check(await page.evaluate(()=>nodes[2][4]===340&&note==='Remember focus'),'layout and note restored from JSON');
+          await page.reload();await page.setViewportSize({width:390,height:844});await page.getByRole('button',{name:'Design gate',exact:true}).click();await snap('mobile');await click('sim');await click('approve');await click('nextgate');
           check(await l('approve').isDisabled(),'mobile second gate blocked');
           check(!errors.length,'no browser exceptions');
           await browser.close();
