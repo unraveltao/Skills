@@ -30,7 +30,7 @@ function loopStep(s,p){
   if(p.rollback==='ask'){s.pause='rollback';action='Ask owner';reason='Regression of '+(-delta)+' pts. Restore R'+base+' or end the trial?'}
   else{action='Rollback';s.active=base;reason='Down '+(-delta)+' pts. Discard R'+i+' and restore R'+base+' ('+s.best+').'}
  }else if(delta<=0)reason='No gain over R'+base+'. Keep the checkpoint.';
- if(s.rev!==i)s.streak++;
+ if(hard.length)s.streak=0;else if(s.rev!==i)s.streak++;
  if(s.best>=p.target){s.stop='Target met';reason='Target met. Send R'+s.rev+' for review. Both approvals stay pending.'}
  else if(i>=p.limit){s.stop='Limit reached';s.pause='';reason+=' Round budget spent. Target unmet.'}
  else if(s.streak>=p.stall&&!s.pause){
@@ -38,7 +38,7 @@ function loopStep(s,p){
   else if(p.stale==='stop'){s.stop='No progress';reason+=' Stopped below target.'}
   else{s.pause='stalled';reason+=' Owner decision needed.'}
  }
- const event=s.stop==='Target met'?'Review':s.pause?'Ask owner':s.streak===0&&s.rev!==i&&!s.stop?'Pivot':action;
+ const event=s.stop==='Target met'?'Review':s.pause?'Ask owner':!hard.length&&s.streak===0&&s.rev!==i&&!s.stop?'Pivot':action;
  s.rounds.push({i,score,detail,failed,hard,warn,base,delta,action,event,reason,best:s.best,rev:s.rev,active:s.active,streak:s.streak,pivots:s.pivots});
 }
 let sim=loopStart(),loopOpen=false,loopView='policy',loopTimer=null,loopPick=0,loopStamp='',loopSelect=false;
@@ -105,8 +105,8 @@ function loopPanel(){
  const staticRule=(name,v)=>'<div class="loopRow"><span>'+name+'</span><small>'+ic('lock',13)+v+'</small></div>';
  const rule='<div class="loopGroup"><div class="spread"><h3>Validators</h3><small>UI Design</small></div>'+staticRule('UI tests','Required')+staticRule('Keyboard path','Required')+staticRule('Visual hierarchy','Advisory')+select('contrast','Contrast',[['advisory','Advisory'],['required','Required']])+'</div>';
  let policy=rule+'<div class="loopGroup"><h3>Checkpoint & rollback</h3>'+number('gain','Min. gain (pts)',1,10)+number('drop','Roll back at a loss of (pts)',1,20)+select('rollback','On regression',[['auto','Restore best'],['ask','Ask me first']])+'</div>'+
- '<div class="loopGroup"><h3>Stop conditions</h3>'+number('target','Target score',77,100)+number('limit','Round limit',1,8)+number('stall','No gain for (rounds)',1,5)+select('stale','On a plateau',[['pivot','Pivot once'],['ask','Ask me'],['stop','End trial']])+'</div>'+
- '<div class="loopGroup">'+select('scenario','Sample data',[['repair','UI redesign'],['stall','Plateau'],['review','Low contrast']])+'<p>R0 starts at 76. A rule change starts a fresh trial. The two owner approvals are separate.</p></div>';
+ '<div class="loopGroup"><h3>Stop conditions</h3>'+number('target','Target score',77,100)+number('limit','Round limit',1,8)+number('stall','No gain (valid rounds)',1,5)+select('stale','On a plateau',[['pivot','Pivot once'],['ask','Ask me'],['stop','End trial']])+'</div>'+
+ '<div class="loopGroup">'+select('scenario','Sample data',[['repair','UI redesign'],['stall','Plateau'],['review','Low contrast']])+'<p>R0 starts at 76. Failed checks interrupt the plateau count. A rule change starts a fresh trial. The two owner approvals are separate.</p></div>';
  const picked=s.rounds[loopPick-1]||s.rounds.at(-1);
  let history='<div class="loopSummary"><div class="spread"><b>'+esc(s.stop||(s.pause?'Awaiting owner':n?'In progress':'Ready to simulate'))+'</b>'+btn('loopReport',ic('download',15)+' Log','link')+'</div><p>Best R'+s.rev+' · '+s.best+' pts &nbsp; / &nbsp; Target '+p.target+' · '+n+' of '+p.limit+' rounds</p></div>';
  if(!n)history+='<p class="space">Choose Step for one round, or Run for the full example.</p>';
