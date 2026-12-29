@@ -159,16 +159,21 @@ jobs:
            ensure(contrast>=4.5,'selected gate text contrast after changes '+t);
            await by('mode').evaluate(el=>el.blur());
           }
-          for(const [i,t] of ['A','B'].entries()){
-           await alt.locator(i?'#b':'#a').click();
-           await alt.frameLocator('iframe').nth(i).getByTestId('blocked').waitFor({state:'visible'});
-           await alt.mouse.move(1,1);await alt.waitForTimeout(360);
-           const clip={x:0,y:54,width:1440,height:900};
-           await alt.screenshot({clip,path:dest+t+'-after-vote.png'});
-           const jpeg=(await alt.screenshot({clip,type:'jpeg',quality:85})).toString('base64');
-           for(let j=0;j<jpeg.length;j+=3000)console.log('SNAP_'+t+'-revised '+jpeg.slice(j,j+3000));
-          }
           await alt.close();
+          const hashes=new Set();
+          for(const [i,t] of ['A','B'].entries()){
+           const solo=await setup(1440,900);
+           const fixedPath='.corrected-'+t+'.html';
+           fs.writeFileSync(fixedPath,revised[i]);
+           await solo.goto(pathToFileURL(fixedPath).href);
+           const by=id=>solo.getByTestId(id);
+           await by('library-keyboard').click();await by('keyboard-out').click();await by('gate-design').click();await by('mode').selectOption('required');
+           await by('blocked').waitFor({state:'visible'});await by('mode').evaluate(el=>el.blur());
+           await snap(solo,t+'-revised');
+           hashes.add(sha(fs.readFileSync(dest+t+'-revised.png')));
+           await solo.close();
+          }
+          ensure(hashes.size===2,'distinct corrected screenshots');
           await browser.close();
           results.unmet=all;
           fs.writeFileSync(dest+'observations.json',JSON.stringify(results,null,2));
