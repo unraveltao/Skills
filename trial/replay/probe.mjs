@@ -10,7 +10,7 @@ try{
  await p.goto(pathToFileURL('Postcard-K.html').href);
  const frames=[0,1].map(i=>p.frameLocator('iframe').nth(i));
  async function shot(id){
-  const img=await p.screenshot({type:'jpeg',quality:88,path:'out/'+id+'.jpg',clip:{x:128,y:103,width:844,height:910}});
+  const img=await p.screenshot({type:'jpeg',quality:88,path:'out/'+id+'.jpg',clip:{x:128,y:120,width:844,height:908}});
   for(const part of img.toString('base64').match(/.{1,2400}/g))console.log(id+' '+part)
  }
  await p.waitForTimeout(600);
@@ -32,7 +32,8 @@ try{
  await p.click('#first');assert.equal(await p.locator('iframe:visible').count(),1);
  await p.click('#second');assert.equal(await p.locator('iframe:visible').count(),1);
  await p.click('#reset');await p.waitForTimeout(480);
- for(const f of frames)assert(await f.locator('#note').isVisible());
+ console.log('AFTER RESET',await p.locator('main').getAttribute('data-active'),await p.locator('iframe:visible').count(),await p.locator('#msg').textContent());
+ for(const f of frames){console.log('AFTER', (await f.locator('body').innerText()).slice(-120));await f.locator('#note').waitFor({state:'visible'});assert(await f.locator('#note').isVisible())}
  await p.setViewportSize({width:390,height:844});
  assert(await p.evaluate(()=>document.documentElement.scrollWidth<=390));
  assert.equal(errors.length,0)

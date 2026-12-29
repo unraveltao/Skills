@@ -47,7 +47,7 @@ function start(demo){
   if(e.data.done)completed.add(e.source);
   if(completed.size===2){$('#msg').textContent='试着在初稿回执的正文里滚动，再看修订稿的最后两行。';$('#demo').disabled=false}
  };
- frames.forEach((f,n)=>{f.srcdoc=source[n]+(demo?'<scr'+'ipt>('+driver.toString()+')('+id+')<\/scr'+'ipt>':'')});
+ frames.forEach((old,n)=>{const f=document.createElement('iframe');f.title=old.title;f.setAttribute('sandbox','allow-scripts');frames[n]=f;f.srcdoc=source[n]+(demo?'<scr'+'ipt>('+driver.toString()+')('+id+')<\/scr'+'ipt>':'');old.replaceWith(f)});
  if(demo)setTimeout(()=>{if(id===run&&completed.size<2){$('#demo').disabled=false;$('#msg').textContent='演示未完成，请重置后再试。'}},9000)
 }
 $('#reset').onclick=()=>start(false);$('#demo').onclick=()=>start(true);start(false)
