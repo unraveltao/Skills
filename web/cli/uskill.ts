@@ -5,6 +5,7 @@ import {applyChanges, canonical, createPackage, createWorkflow, decode, importWo
   parseJSON, planStage, readPackage, Rejected, requireThat, revise, serialize, tally, verifyPackage} from '../src/compose/index.ts'
 import {bytes,matchesCode,sha256,update,workflowFile,writeNew} from './io.ts'
 import {maxResourceBytes,moduleDocuments,stageContext,verifyResource} from '../src/compose/stage.ts'
+import {historyOf} from '../src/compose/history.ts'
 import {preview} from './server.ts'
 import {evidence} from './evidence.ts'
 
@@ -22,6 +23,7 @@ Usage
   uskill modules WORKFLOW --out NEW-DIRECTORY
   uskill stage WORKFLOW --stage 0|1|2|3 [--modules DIRECTORY] --out NEW.json
   uskill verify-resource WORKFLOW --resource ID --file FILE
+  uskill history BASE-WORKFLOW --journal FILE [--head SHA256]
   uskill export WORKFLOW --mode full|light|json --out NEW-FILE
   uskill verify ZIP [--workflow WORKFLOW] [--mode full|light]
   uskill evidence WORKFLOW --manifest RECORDS.json
@@ -35,6 +37,7 @@ Verify a light package with its source workflow. No command grants approval.
 Review reads inert Markdown or rechecks a saved review. It never follows links.
 Plan lists configuration. Stage prepares context without running a model or tool.
 Use a modules directory to read only the selected files and verify their digests.
+History replays reported outcomes. It does not authenticate proof or grant approval.
 Open starts a local static server. Ctrl+C stops it. Use --port 0 for a free port.
 All commands except help produce JSON. No model call or third-party install.
 Exit 0 PASS, 1 FAIL, 2 ERROR, 3 UNKNOWN, 4 BLOCKED.`
@@ -43,6 +46,7 @@ const exitCodes:Record<string,number>={PASS:0,FAIL:1,ERROR:2,UNKNOWN:3,BLOCKED:4
 const specs:Record<string,string[]>={new:['template','out'],read:['out'],validate:[],migrate:['out'],
   review:['source','source-version','license','proposal','corrections','out'],
   modules:['out'],stage:['stage','modules','out'],'verify-resource':['resource','file'],
+  history:['journal','head'],
   apply:['base','patch'],restore:['base','from'],plan:['stage'],export:['mode','out'],
   verify:['mode','workflow'],evidence:['manifest'],open:['port','home','no-browser']}
 
@@ -144,6 +148,7 @@ async function run(args:string[]):Promise<Record<string,unknown>> {
     return {...summary,workflow:w}
   }
   if(cmd==='plan')return planStage(w,integer('stage',3))
+  if(cmd==='history')return historyOf(w,parseJSON(decode(bytes(need('journal')))),flags.get('head'))
   if(cmd==='modules') {
     const folder=need('out'),documents=moduleDocuments(w)
     mkdirSync(folder)

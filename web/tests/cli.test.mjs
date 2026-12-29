@@ -6,7 +6,7 @@ import fs from 'node:fs'
 import {createHash} from 'node:crypto'
 import {fileURLToPath} from 'node:url'
 import {spawn,spawnSync} from 'node:child_process'
-import {createWorkflow,serialize,activeChecks} from '../src/compose/index.ts'
+import {canonical,createWorkflow,serialize,activeChecks} from '../src/compose/index.ts'
 
 const entry=fileURLToPath(new URL('../cli/uskill.ts',import.meta.url))
 const cwd=fs.mkdtempSync(path.join(tmpdir(),'uskill 验收 '))
@@ -196,4 +196,25 @@ test('real files for just one stage work, absent or mismatched selected inputs s
   const verify=['verify-resource','resource.json','--resource','art','--file']
   assert.equal(run(1,...verify,'stages.json').code,'RESOURCE_MISMATCH')
   assert.equal(run(0,...verify,'file.txt').sha256,hash('fixture'))
+})
+
+test('journal replay in fresh CLI processes checks root, retained head and owner boundary',()=>{
+  const base=serialize(createWorkflow())
+  write('root.json',base)
+  const seed={schema:'unravel-history/1',issue:'test-recovery',baseSHA256:hash(base)}
+  const event={round:1,previous:hash(canonical(seed)),node:'ask',type:'missing',error:null,elapsedMs:1000,
+    tokens:0,snapshotSHA256:hash(base),proofSHA256:null}
+  const head=hash(canonical(event))
+  write('history.json',{...seed,events:[event]})
+  const args=['history','root.json','--journal','history.json','--head']
+  assert.equal(run(3,...args,head).steps[0].route,'unknown')
+  const second={...event,round:2,previous:head,node:'test',type:'blocked',elapsedMs:2000,proofSHA256:hash('observation')}
+  write('next.json',{...seed,events:[event,second]})
+  const retained=hash(canonical(second))
+  assert.equal(run(1,...args,retained).code,'CONFLICT')
+  const outcome=run(4,'history','root.json','--journal','next.json','--head',retained)
+  assert.equal(outcome.round,2)
+  assert.equal(outcome.authorized,false)
+  assert.deepEqual(outcome.approvals,[])
+  assert.equal(outcome.steps[1].restoreSHA256,hash(base))
 })

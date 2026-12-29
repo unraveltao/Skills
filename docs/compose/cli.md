@@ -63,3 +63,17 @@ To review local records, run `evidence B.json --manifest records.json`. The mani
 Use `pass`, `fail` or `blocked` for the status of a record. A blocked record needs a file describing the unmet prerequisite. Missing evidence remains unknown. A renamed copy of another record cannot count as a separate check. The verifier checks local consistency only. It cannot authenticate a reviewer or determine whether the recorded observation is true.
 
 Results are JSON except for help. PASS (0) covers the operation only. FAIL (1) includes conflicts, invalid inputs and mismatches. ERROR (2) indicates an execution or usage problem. UNKNOWN (3) means evidence is missing. BLOCKED (4) indicates a missing prerequisite. The output always carries `authorized: false`. No command calls a model, grants human approval or publishes anything.
+
+## Replay and recovery
+
+Use `history ROOT.json --journal history.json --head EXPECTED_SHA256` to replay the reported outcomes for one issue from the saved root. The head is optional. Store it independently after each observation and supply it on restart to detect a shorter or substituted history. A run uses one set of counters even when the node changes boards. Keep the root, snapshots, independent observations and failed attempts. Never replace a failed attempt or start a fresh history to reset a budget.
+
+The journal contains `schema` set to `unravel-history/1`, a lowercase `issue` ID, `baseSHA256` for the canonical root workflow and an ordered `events` array. The first `previous` value is the digest of the canonical journal object without events. Each later one is the digest of the previous canonical event. Canonical JSON recursively sorts keys, indents with two spaces and ends with one LF, encoded in UTF-8. Each event records all of these fields.
+
+- `round` counts from 1. `node` identifies a step in the original graph. `elapsedMs` and `tokens` are cumulative, never decreasing. A root with zero allocated tokens accepts only zero usage.
+- `type` is `better`, `regress`, `lost`, `stale`, `same`, `missing`, `blocked`, `cost` or `ok`. For `same`, use a stable error ID in `error`. Otherwise set it to null. Errors accumulate per strategy until a pivot.
+- `snapshotSHA256` locates the tested snapshot. `proofSHA256` is a distinct observation digest, null only for missing evidence. Digests are lowercase hexadecimal. See `web/tests/history.test.mjs` for a complete example.
+
+The result routes progress to another round, a pivot, isolation and rollback, evidence collection, a stop or a request for owner review. An unresolved record can return UNKNOWN, FAIL or BLOCKED. PASS covers a consistent report of success only. The CLI does not fetch, validate or authenticate a proof by its digest. A trusted operator must check the actual evidence, limits and snapshot bytes. An unsigned journal can be rewritten. Store the head and owner decisions outside the journal.
+
+On rollback, retain the failed working file, match the suggested digest to a known good snapshot and verify that snapshot against its own evidence. Use `restore` on a working copy at its current revision, then rerun the affected checks. If a lock or compatibility constraint prevents recovery, keep the original intact, make a fresh copy from the last verified snapshot and report the conflict. Never transfer approvals or evidence to the new revision.

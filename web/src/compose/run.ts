@@ -6,25 +6,26 @@ import {isGate} from './profiles.ts'
 
 export const cases={ok:'All checks pass',better:'Partial progress',regress:'Regression',lost:'Protected detail lost',
   same:'Repeated error',stale:'No progress',missing:'Missing evidence',blocked:'Blocked dependency',cost:'Budget exhausted'}
-type Outcome=keyof typeof cases
+export type Outcome=keyof typeof cases
 type Route='pass'|'continue'|'pivot'|'rollback'|'unknown'|'stop'
 const actions={pass:'Request review',continue:'Iterate',pivot:'Switch strategy',rollback:'Roll back',unknown:'Get evidence',stop:'Pause'}
 type Decision={round:number,type:Outcome,route:Route,action:string,why:string}
 
 export function startRun(budget:Workflow['budget']) {
   checkBudget(budget)
-  return {budget:{...budget},round:0,stale:0,repeat:0,pivots:0,best:'the approved baseline',
+  return {budget:{...budget},round:0,stale:0,repeat:0,pivots:0,errors:new Map<string,number>(),best:'the approved baseline',
     current:'the approved baseline',ended:false,steps:[] as Decision[]}
 }
 
-/** An isolated simulation. Neither graph edits nor approval writes are possible here. */
-export function decide(run:ReturnType<typeof startRun>, outcome:Outcome) {
+/** Shared routing for the simulator and read-only history replay. It cannot write a workflow. */
+export function decide(run:ReturnType<typeof startRun>, outcome:Outcome, errorKey='same') {
   requireThat(!run.ended,'Simulation has ended')
   requireThat(Object.hasOwn(cases,outcome),'Unknown simulation case')
   const {budget}=run
   const version='V'+(++run.round)
   run.stale=outcome==='same'||outcome==='stale'?run.stale+1:0
-  run.repeat=outcome==='same'?run.repeat+1:0
+  run.repeat=outcome==='same'?(run.errors.get(errorKey)??0)+1:0
+  if(run.repeat)run.errors.set(errorKey,run.repeat)
   if(outcome==='better') run.best=run.current=version+' (trial checkpoint)'
   function take(route:Route, why:string):Decision {
     run.ended=route==='pass'||route==='stop'
@@ -41,6 +42,7 @@ export function decide(run:ReturnType<typeof startRun>, outcome:Outcome) {
   if(run.repeat>=budget.repeat || run.stale>=budget.stale) {
     if(run.pivots>=budget.pivots) return take('stop','Strategy limit reached. Restore '+run.best+' and consult the owner.')
     run.repeat=run.stale=0
+    run.errors.clear()
     return take('pivot','Switch '+(++run.pivots)+'. Keep the criteria fixed. Ask before requesting additional access.')
   }
   return take('continue',outcome==='better'?'Save this progress. Delivery is still pending.':'Keep '+run.best+' and try a targeted fix.')
