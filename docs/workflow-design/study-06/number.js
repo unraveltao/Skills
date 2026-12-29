@@ -39,7 +39,14 @@ function attachSteppers(){
   input.addEventListener('input',sync);
   input.addEventListener('change',()=>queueMicrotask(()=>{if(input.isConnected&&input.validity.valid)input.defaultValue=input.value;sync()}));
   input.addEventListener('keydown',e=>{
+   if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+    e.preventDefault();buttons[e.key==='ArrowUp'?1:0].click();return
+   }
    if(e.key==='Enter'){e.preventDefault();input.blur()}
+  });
+  input.addEventListener('blur',()=>{
+   const model=input.dataset.param?graph.loop?.policy?.[input.dataset.param]:block(selected)?.config?.[input.dataset.par];
+   if(model!==undefined&&input.valueAsNumber!==model)input.dispatchEvent(new Event('change',{bubbles:true}))
   });
   stepper.append(buttons[0],input,buttons[1]);group.append(title,stepper);row.replaceWith(group);sync()
  }
