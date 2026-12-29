@@ -1,0 +1,65 @@
+{
+  "format": "composer.component/1",
+  "id": "lab.create",
+  "version": "0.1.0",
+  "title": "Unravel Lab",
+  "action": "Create environment",
+  "icon": "flask",
+  "description": "Prepare a clean workspace from the selected build. Pass its environment ID to the UI tests.",
+  "input": {
+    "key": "project",
+    "type": "build-ref"
+  },
+  "output": {
+    "key": "environment",
+    "type": "environment-id"
+  },
+  "parameters": [
+    {
+      "key": "profile",
+      "label": "Runtime",
+      "type": "select",
+      "options": [
+        "Linux container",
+        "Ephemeral VM"
+      ],
+      "default": "Linux container"
+    },
+    {
+      "key": "cpu",
+      "label": "CPU cores",
+      "type": "integer",
+      "min": 1,
+      "max": 8,
+      "default": 2
+    },
+    {
+      "key": "memory",
+      "label": "Memory",
+      "type": "select",
+      "options": [
+        "1 GiB",
+        "2 GiB",
+        "4 GiB",
+        "8 GiB"
+      ],
+      "default": "2 GiB"
+    },
+    {
+      "key": "network",
+      "label": "Network",
+      "type": "select",
+      "options": [
+        "Offline",
+        "Loopback only"
+      ],
+      "default": "Offline"
+    },
+    {
+      "key": "restore",
+      "label": "Restore after tests",
+      "type": "boolean",
+      "default": true
+    }
+  ]
+}
