@@ -32,7 +32,7 @@ try{
    await shot('CANVAS')
    await click('connect:n3');await click('select:n5');await click('export')
    assert.match(await page.innerText('dialog'),/绕过/)
-   await click('close');await click('undo')
+   await click('close');await click('undo');await click('select:n8');assert.equal(await page.inputValue('#title'),'视觉层级')
    await page.fill('#body','保留手写批注和纸飞机。示例：<b> & </script> $&')
    await get('[data-act="json"]','copy.json')
    await page.setInputFiles('#file','copy.json');await click('replace')
