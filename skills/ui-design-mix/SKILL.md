@@ -13,6 +13,8 @@ Use the user's language and the existing product's visual conventions. Read [the
 
 When workflow.styleModule.enabled is true for an editable diagram, read [Pencil](references/pencil.md) and reuse [the standalone component](assets/pencil.js). Follow that profile for the visual language and annotation binding. Content, permissions, and acceptance rules stay separate. When disabled, omit the styling module entirely.
 
+For diagram studies read [Sheet profiles](references/sheets.md) when workflow.sheet is present. Sheet selects the visual layout. PencilNote controls handwriting independently. A selected sheet overrides only the surface, typography and connector geometry of Pencil. Default to Pencil unless the owner selects another sheet. Do not treat visibility, CSS or style preferences as workflow decisions.
+
 ## Design review
 
 1. Name the task, a counterexample and the unresolved decision that changes behavior. Ask only consequential questions. If a reversible assumption is enough for a prototype, label it. For a swap, list exactly what moves and what stays, including identities, versions and attached resources. Never generalize one project's choice into a default for another.
