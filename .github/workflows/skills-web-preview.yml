@@ -1,0 +1,29 @@
+name: Skills website preview
+on:
+  push:
+    branches: ['preview/skills-web-01']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          sparse-checkout: trial/web-01
+      - name: Check browser and offline CLI
+        working-directory: trial/web-01
+        run: |
+          sudo apt-get install -y --no-install-recommends fonts-noto-cjk || (sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends fonts-noto-cjk)
+          npm install --ignore-scripts --no-fund --no-audit --fetch-retries=1 playwright-core@1.55.0
+          mkdir out
+          cp Unravel-Skills-Preview.html out/
+          sha256sum Unravel-Skills-Preview.html
+          node verify.mjs
+      - uses: actions/upload-artifact@v6
+        with:
+          path: trial/web-01/out/
+          name: Unravel-Skills-Preview
+          retention-days: 30
