@@ -524,5 +524,16 @@
     "component": "assets/pencil.js",
     "enabled": true,
     "advisory": true
+  },
+  "sheet": {
+    "selected": "pencil",
+    "available": [
+      "pencil",
+      "margin",
+      "plot"
+    ],
+    "guide": "references/sheets.md",
+    "css": "assets/sheets.css",
+    "advisory": true
   }
 }
