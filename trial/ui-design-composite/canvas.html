@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>UI Design · Unravel Skills</title><style>@font-face{font-family:Inter;src:url(data:font/woff2;base64,INTER_DATA);font-weight:100 900}@font-face{font-family:Caveat;src:url(data:font/woff2;base64,CAVEAT_DATA);font-weight:500}*{box-sizing:border-box}body{margin:0}button,input,select,textarea{font:inherit;color:inherit}button{background:transparent;border:0;cursor:pointer;padding:0;white-space:nowrap}button:disabled{cursor:default;opacity:.35}i{font-style:normal}svg{flex:none;vertical-align:middle}.row,.spread,header,footer,.button,.tabs,.title{display:flex;align-items:center;gap:10px}.spread,header,footer{justify-content:space-between}[hidden]{display:none!important}body{--ink:#676b74;--line:#e4e5e8;--panel:#fff;--purple:#365bb6;--green:#197249;--amber:#a25413;--red:#b3382f;--blue:#345fc5;--sky:#ebf1ff;--surface:#fff;--text:#23262b;--float:0 2px 5px #15243808,0 3px 14px #15243808,0 0 0 1px #19213714;color:var(--text);background:#fafaf9;font:14px/1.48 Inter,Arial,sans-serif;letter-spacing:-.014em;-webkit-font-smoothing:antialiased}
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>UI Design · Unravel Skills</title><style>@font-face{font-family:Inter;src:url(data:font/woff2;base64,INTER_DATA);font-weight:100 900}@font-face{font-family:Caveat;src:url(data:font/woff2;base64,CAVEAT_DATA);font-weight:500}*{box-sizing:border-box}body{margin:0}button,input,select,textarea{font:inherit;color:inherit}button{background:transparent;border:0;cursor:pointer;padding:0;white-space:nowrap}button:disabled{cursor:default;opacity:.35}i{font-style:normal}svg{flex:none;vertical-align:middle}.row,.spread,header,footer,.button,.tabs,.title{display:flex;align-items:center;gap:10px}.spread,header,footer{justify-content:space-between}[hidden]{display:none!important}body{--ink:#676b74;--line:#e4e5e8;--panel:#fff;--purple:#365bb6;--green:#197249;--amber:#a25413;--red:#b3382f;--blue:#345fc5;--sky:#ebf1ff;--surface:#fff;--text:#23262b;--float:0 2px 5px #15243808,0 3px 14px #15243808,0 0 0 1px #19213714;color:var(--text);background:#fafaf9;font:14px/1.48 Inter,Arial,sans-serif;letter-spacing:-.014em;-webkit-font-smoothing:antialiased}
 body *{letter-spacing:inherit}svg{display:inline-block}button,a,input,select,textarea{font-family:inherit}button:not(:disabled):hover,a:hover{filter:none}button:focus-visible,select:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid #416fe5;outline-offset:3px}
 #app{height:100dvh;display:flex}header,footer{position:fixed;z-index:8;left:0;right:0;pointer-events:none;display:flex;justify-content:space-between;align-items:center;gap:8px;height:auto;background:none;border:0;padding:0}header{top:18px;padding:0 20px}footer{bottom:18px;padding:0 20px}header>*,footer>*{pointer-events:auto}.barbox,.tools,.floating{display:inline-flex;align-items:center;gap:4px;background:#fff;border-radius:12px;box-shadow:var(--float);padding:5px}.barbox{padding:5px 8px;gap:8px}.barbox strong{font-size:14px;font-weight:600}.wordmark{width:29px;height:29px;display:grid;place-items:center;margin-left:3px}.tools{position:absolute;left:50%;transform:translateX(-50%)}.tools i,.floating i,.barbox i{width:1px;height:21px;background:#e4e5e9;margin:0 4px}.tool,.icon{height:36px;min-width:36px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;color:#444850;position:relative;gap:6px}.tool.active,.tool.active:hover{color:#2557c8;background:#e6eeff}.tool:hover,.icon:hover,.src:hover,.entry:hover{background:#f1f2f4}.tool:hover:after{content:attr(aria-label);position:absolute;top:calc(100% + 12px);left:50%;transform:translateX(-50%);padding:5px 9px;background:#262933;color:#fff;border-radius:6px;font-size:12px;white-space:nowrap;pointer-events:none;z-index:8}footer .tool:hover:after{top:auto;bottom:calc(100% + 12px)}.pct{min-width:54px;font-size:13px;font-variant-numeric:tabular-nums}.rightbar{display:flex;gap:10px}.button,.opt{background:#fff;border:1px solid #dbdde2;color:#30333a;font-weight:500;box-shadow:0 1px 2px #23252d08;border-radius:8px;font-size:13px;gap:7px;height:37px;padding:0 13px}.rightbar .button{box-shadow:var(--float);border:0;height:44px;padding:0 16px;border-radius:11px}.button:hover{background:#f7f7f8}.button.hot{color:white;border-color:#202329;background:#25282d}.button.hot:hover{background:#101216}.rightbar .button.hot{background:#24262a}.tool.txt{padding:0 8px;font-size:13px}.hamb{position:relative}.pop{position:absolute;top:55px;left:0;min-width:215px;padding:6px;background:white;box-shadow:var(--float);border-radius:12px;z-index:9}.pop button{width:100%;display:flex;padding:10px 11px;align-items:center;gap:10px;font-size:13px;border-radius:7px}.pop button:hover{background:#f0f2f6}.pop[hidden]{display:none}.footertext{color:#666c74;display:flex;align-items:center;font-size:12px;gap:9px;padding:6px 12px;background:#fcfcfbf0;border-radius:6px}.footertext i{display:inline-block;width:3px;height:3px;background:#a1a4aa;border-radius:50%}
 #canvas{background-color:#fafaf8;background-image:radial-gradient(circle,#d9dad9 .87px,transparent 1px);background-size:18px 18px;isolation:isolate;touch-action:none;user-select:none;overflow:hidden;position:relative;flex:1;cursor:default}#canvas.pan,#canvas.pan button{cursor:grab}#canvas:active,#canvas.pan:active{cursor:grabbing}#world{position:absolute;width:1660px;height:660px;transform-origin:0 0}.wires{position:absolute;inset:0;pointer-events:none}
@@ -16,7 +16,16 @@ body{font-family:Inter,"Microsoft YaHei",Arial,sans-serif}#app{overflow:hidden}b
 @media(max-width:1100px){.libopen header .tools{left:49%}.footertext{font-size:11px}.rightbar .button{padding:0 10px}.libopen .footertext .long{display:none}}
 @media(max-width:910px){.libopen header .tools{left:54%}.tools{gap:0}.tools .tool{min-width:30px}.rightbar .button{padding:0 11px}.rightbar .button span{display:none}.footertext .long{display:none}.shelf{position:fixed;top:0;left:0;bottom:0;box-shadow:var(--float)}.libopen header:before{display:none}.libopen footer{left:0}.libopen .barbox{background:#fff}.libopen .shelf{padding-bottom:82px!important}.libopen header .barbox{width:210px}.barbox strong{max-width:110px}.footertext{padding:6px}.libopen .footertext{display:none}}
 @media(max-width:680px){header{top:10px;padding:0 10px}.tools,.libopen header .tools{top:57px;left:50%}.libopen header .tools{display:none}.topcrumb{top:117px}.libopen .topcrumb{display:none}.footertext{display:none}.shelf{width:240px!important}footer{bottom:12px;padding:0 12px}.rightbar{gap:7px}.node{touch-action:none}.libopen .barbox{width:208px!important}.libopen header .rightbar .button:first-child{display:none}#drawer{top:119px;bottom:70px;right:9px;width:calc(100vw - 18px)}.floating{gap:2px;padding:3px}.floating .tool{min-width:32px}.button{min-height:38px}.piece{height:42px}.pop{top:47px}}
-</style></head><body><div id="app"><header></header><aside class="shelf"></aside><main id="canvas"><div id="crumb" class="topcrumb" hidden></div><div id="world"></div></main><aside id="drawer" aria-label="配置" hidden></aside><footer></footer></div><input hidden type="file" id="uploader" accept=".json"><div id="toast" role="status" hidden></div><script>
+
+.node .nlabel{font-size:15.5px;letter-spacing:-.03em;min-width:0}
+.node .nlabel small{font-size:12.7px;max-width:none}
+.node .mark{width:27px}.node{gap:10px;padding-left:14px;padding-right:11px}
+.node[data-id=deps] .nlabel,.node[data-id=pivot] .nlabel,.node[data-id=owner] .nlabel,.node[data-id=ready] .nlabel,.node[data-id=tokens] .nlabel{font-size:14.6px}
+.piece .cut{max-width:none}.pop{width:226px}.block{height:auto;min-height:37px;white-space:normal;line-height:1.3;padding:9px}
+.trow button,.btnrow button{white-space:normal}.grid2 label{font-size:12px}
+@media (min-width:911px) and (max-width:1060px){.rightbar .button{padding-inline:10px}.rightbar .button:first-child span{display:none}}
+@media(max-width:510px){.barbox{gap:3px}.toolbox{gap:0}.rightbar{gap:6px}.barbox .wordmark{margin-left:0}.barbox strong{font-size:13px}.gate .tag{font-size:15px}}
+</style></head><body><div id="app"><header></header><aside class="shelf"></aside><main id="canvas"><div id="crumb" class="topcrumb" hidden></div><div id="world"></div></main><aside id="drawer" aria-label="Settings" hidden></aside><footer></footer></div><input hidden type="file" id="uploader" accept=".json"><div id="toast" role="status" hidden></div><script>
 
  const enc=s=>new TextEncoder().encode(s)
  function zip(entries){
@@ -87,74 +96,506 @@ function curve([x,y],[u,v]){
  return 'M'+x+' '+y+' C'+(x+d)+' '+y+' '+(u-d)+' '+v+' '+(u-2)+' '+v
 }
 ;
-
-const boards=[
-['组合总览','UI Design','从需求到交付'],
-['创意盲测','Design Lab','独立探索与选择'],
-['迭代验证','Build & Test','实现、复核与证据'],
-['失败决策','Iteration','继续、回退、换策略或停止']
-]
-const nodes={}, links=[]
-function add(board,rows,flows){
- for(const [id,name,sub,icon,x,y,detail,out,target] of rows)nodes[id]={id,board,name,sub,icon,x,y,detail,out,target}
- for(const f of flows.split(' ')){let [a,...chain]=f.split('>');for(let b of chain){links.push([a,b]);a=b}}
+const boards=[['Overview','UI Design','From brief to handoff'],['Blind review','Design Lab','Explore and select a direction'],['Build & test','Build & Test','Implementation and independent verification'],['Iteration rules','Iteration','Retry, roll back, change strategy or stop']]
+const nodes={
+ "ask": {
+  "id": "ask",
+  "board": 0,
+  "name": "Interview",
+  "sub": "Grill Me",
+  "icon": "chat",
+  "x": 122,
+  "y": 203,
+  "detail": "Identify the audience, use case, main task, counterexamples, exclusions, technical limits and acceptance criteria. Verify facts first. Ask about open decisions in rounds and never infer approval.",
+  "out": "A brief with counterexamples and open questions."
+ },
+ "prefs": {
+  "id": "prefs",
+  "board": 0,
+  "name": "Style profile",
+  "sub": "References",
+  "icon": "image",
+  "x": 122,
+  "y": 457,
+  "detail": "Collect reference images, selected areas and annotations. Record positive and negative examples and why the owner chose them. Separate personal preferences, project rules and one-off choices. Treat a single choice as a hypothesis until repeated comparisons and owner confirmation support it.",
+  "out": "Reference index, protected elements and room to explore."
+ },
+ "deps": {
+  "id": "deps",
+  "board": 0,
+  "name": "Dependencies",
+  "sub": "Skill Resolver",
+  "icon": "box",
+  "x": 350,
+  "y": 330,
+  "detail": "Check the required Skills, tools, versions and permissions. For each missing dependency, show its source and purpose. Offer project installation, shared installation, a substitute or skipping an optional component. Pause for missing essentials. Ask before adding components, running scripts, spending money or requesting access.",
+  "out": "A version list and a record of substitutions. This preview installs nothing."
+ },
+ "g1": {
+  "id": "g1",
+  "board": 0,
+  "name": "Requirements approval",
+  "sub": "Requirements",
+  "icon": "lock",
+  "x": 515,
+  "y": 330,
+  "detail": "Check the goals, main path, counterexamples, visual constraints and reproducible acceptance criteria against the references and dependencies. Freeze the criteria after independent review.",
+  "out": "Wait for the owner to approve this version of the requirements before generating designs."
+ },
+ "ideas": {
+  "id": "ideas",
+  "board": 0,
+  "name": "Blind review",
+  "sub": "Design Lab",
+  "icon": "spark",
+  "x": 682,
+  "y": 330,
+  "detail": "Set usability requirements first. Explore independently within budget, compare anonymous options, then combine selected elements. Define the visual system after the owner identifies what to preserve.",
+  "out": "Selected direction, protected details and reasons for the choice.",
+  "target": 1
+ },
+ "proto": {
+  "id": "proto",
+  "board": 0,
+  "name": "Prototype",
+  "sub": "HTML / Figma",
+  "icon": "figma",
+  "x": 915,
+  "y": 163,
+  "detail": "Make the primary flow interactive. Reuse existing components first. Cover loading, empty, error, recovery and success states. A static mockup may be enough for an informational page.",
+  "out": "A working prototype and screenshots of key states."
+ },
+ "spec": {
+  "id": "spec",
+  "board": 0,
+  "name": "DESIGN.md",
+  "sub": "Specification",
+  "icon": "doc",
+  "x": 915,
+  "y": 330,
+  "detail": "Document visual tokens, components, states, behavior, responsive rules, sources, decisions, protected details and reasons for changes. Validate new components before adding them to the library.",
+  "out": "Design specification, assets and component inventory."
+ },
+ "keyboard": {
+  "id": "keyboard",
+  "board": 0,
+  "name": "Keyboard",
+  "sub": "Narrow screens",
+  "icon": "key",
+  "x": 915,
+  "y": 497,
+  "detail": "Test Tab, Enter, focus order and accessible names. At 390 px, check for overflow and verify the main actions. Visual hierarchy is advisory by default.",
+  "out": "Keyboard and narrow-screen test records. Missing evidence means UNKNOWN."
+ },
+ "g2": {
+  "id": "g2",
+  "board": 0,
+  "name": "Design approval",
+  "sub": "Design review",
+  "icon": "lock",
+  "x": 1082,
+  "y": 330,
+  "detail": "Review the prototype, design specification and test results against the selected concept. Complete an independent review and pass every required check.",
+  "out": "The owner approves the exact design and scope. Freeze that version and its protected elements before implementation."
+ },
+ "build": {
+  "id": "build",
+  "board": 0,
+  "name": "Build & test",
+  "sub": "Iteration loop",
+  "icon": "loop",
+  "x": 1249,
+  "y": 330,
+  "detail": "Start from the approved baseline. Keep implementation separate from verification. Use regressions, progress and remaining budget to decide what happens next. Never weaken the criteria to pass a test.",
+  "out": "A candidate version, supporting evidence and an independent assessment.",
+  "target": 2
+ },
+ "g3": {
+  "id": "g3",
+  "board": 0,
+  "name": "Delivery approval",
+  "sub": "Delivery review",
+  "icon": "lock",
+  "x": 1415,
+  "y": 330,
+  "detail": "Check the candidate, criteria, original evidence and risks. All required checks must pass and independent review must be complete. Changes invalidate affected approvals. Review any weaker requirement separately.",
+  "out": "The owner must approve this exact version for handoff. Publishing requires separate permission."
+ },
+ "handoff": {
+  "id": "handoff",
+  "board": 0,
+  "name": "Handoff",
+  "sub": "Owner review",
+  "icon": "github",
+  "x": 1581,
+  "y": 330,
+  "detail": "Package the source, design files, specifications, dependencies, comparison report, test records and recovery instructions. List remaining risks.",
+  "out": "A handoff package. No automatic publishing or merging."
+ },
+ "guard": {
+  "id": "guard",
+  "board": 1,
+  "name": "Ground rules",
+  "sub": "UI/UX Pro Max",
+  "icon": "layout",
+  "x": 122,
+  "y": 330,
+  "detail": "Load the approved requirements. Enforce readability, accessibility and explicitly protected elements. Keep color, type and layout open to experimentation.",
+  "out": "The same brief, viewport, budget and minimum requirements for every option."
+ },
+ "a": {
+  "id": "a",
+  "board": 1,
+  "name": "Original",
+  "sub": "Frontend Design",
+  "icon": "spark",
+  "x": 360,
+  "y": 144,
+  "detail": "Use the same task, assets and constraints. Develop one distinctive idea independently, without viewing other drafts.",
+  "out": "Draft A with its Skill and version recorded."
+ },
+ "b": {
+  "id": "b",
+  "board": 1,
+  "name": "Combined",
+  "sub": "Skill mix",
+  "icon": "layers",
+  "x": 360,
+  "y": 330,
+  "detail": "Complete the same task independently using the selected components. Record their order and parameters. Do not look at other options.",
+  "out": "Draft B, if the budget allows."
+ },
+ "c": {
+  "id": "c",
+  "board": 1,
+  "name": "Existing UI",
+  "sub": "Baseline",
+  "icon": "image",
+  "x": 360,
+  "y": 516,
+  "detail": "Preserve the current visual identity and interactions for a fair comparison. If no prior design exists, use a different independent approach.",
+  "out": "Baseline C or an independent alternative."
+ },
+ "blind": {
+  "id": "blind",
+  "board": 1,
+  "name": "Compare",
+  "sub": "Blind review",
+  "icon": "eye",
+  "x": 602,
+  "y": 330,
+  "detail": "Use three options for important pages by default. Review a single option directly. For multiple options, hide sources behind random labels and compare layout, visuals and interaction in stages. Cross-review only after independent drafts are complete.",
+  "out": "Choices, anonymous labels and reasons for eliminating options."
+ },
+ "mix": {
+  "id": "mix",
+  "board": 1,
+  "name": "Combine",
+  "sub": "Pick & mix",
+  "icon": "diff",
+  "x": 845,
+  "y": 330,
+  "detail": "Check whether the selected elements work together. Compare the combined version with its sources. Let the owner choose the winner.",
+  "out": "A combined draft, before-and-after views and the rationale."
+ },
+ "keep": {
+  "id": "keep",
+  "board": 1,
+  "name": "Lock choices",
+  "sub": "Owner decision",
+  "icon": "lockitem",
+  "x": 1083,
+  "y": 330,
+  "detail": "Identify pages, components, visuals and interactions to preserve. First try to resolve conflicts without altering those choices. If that fails, show the differences and ask the owner.",
+  "out": "A list of protected elements with screenshots, notes and versions."
+ },
+ "tokens": {
+  "id": "tokens",
+  "board": 1,
+  "name": "Visual system",
+  "sub": "UI/UX Pro Max",
+  "icon": "grid",
+  "x": 1321,
+  "y": 330,
+  "detail": "Now align typography, colors, spacing and components. Preserve the approved creative choices and propose any necessary changes for review.",
+  "out": "Design tokens and component guidelines."
+ },
+ "draft": {
+  "id": "draft",
+  "board": 1,
+  "name": "Back to design",
+  "sub": "Prototype / Spec",
+  "icon": "figma",
+  "x": 1560,
+  "y": 330,
+  "detail": "Return the selected concept to the prototype, specification and usability checks on the overview. Design approval is still pending.",
+  "out": "Return to the overview and prepare for gate 2.",
+  "target": 0
+ },
+ "base": {
+  "id": "base",
+  "board": 2,
+  "name": "Baseline",
+  "sub": "Snapshot",
+  "icon": "doc",
+  "x": 125,
+  "y": 330,
+  "detail": "Record the approved design, project revision, protected elements, acceptance criteria and tool versions. Changes to the criteria require separate approval and fresh tests.",
+  "out": "A baseline the implementation task cannot rewrite."
+ },
+ "impl": {
+  "id": "impl",
+  "board": 2,
+  "name": "Build",
+  "sub": "Codex",
+  "icon": "openai",
+  "x": 353,
+  "y": 330,
+  "detail": "Work only within the approved scope. Record changes from the previous attempt, reasons for failures and recovery points.",
+  "out": "An isolated candidate."
+ },
+ "structure": {
+  "id": "structure",
+  "board": 2,
+  "name": "Structure",
+  "sub": "Files & config",
+  "icon": "box",
+  "x": 590,
+  "y": 90,
+  "detail": "Check the file layout, configuration, dependencies, names and completeness of the export.",
+  "out": "A structural check report."
+ },
+ "test": {
+  "id": "test",
+  "board": 2,
+  "name": "UI tests",
+  "sub": "GitHub Actions",
+  "icon": "github-actions",
+  "x": 590,
+  "y": 210,
+  "detail": "Test key interactions, keyboard navigation and narrow screens in an independent environment. Include successful and failing cases.",
+  "out": "Original test output and environment details."
+ },
+ "diff": {
+  "id": "diff",
+  "board": 2,
+  "name": "Compare",
+  "sub": "Visual diff",
+  "icon": "diff",
+  "x": 590,
+  "y": 330,
+  "detail": "Compare screenshots with the approved reference using the same data, fonts and viewport. Block changes to protected elements. Let the owner judge advisory visual differences.",
+  "out": "Matched screenshots and a list of differences."
+ },
+ "reg": {
+  "id": "reg",
+  "board": 2,
+  "name": "Regression",
+  "sub": "Prior checks",
+  "icon": "check",
+  "x": 590,
+  "y": 450,
+  "detail": "Repeat previously passing required checks. Look for changes to existing behavior and component capabilities.",
+  "out": "Changes in results between versions."
+ },
+ "recovery": {
+  "id": "recovery",
+  "board": 2,
+  "name": "Recovery",
+  "sub": "Failure & retry",
+  "icon": "loop",
+  "x": 590,
+  "y": 570,
+  "detail": "Simulate failures, timeouts, retries and stale responses. Check that an earlier result cannot overwrite the current input.",
+  "out": "Counterexamples and recovery evidence."
+ },
+ "proof": {
+  "id": "proof",
+  "board": 2,
+  "name": "Evidence",
+  "sub": "Collect results",
+  "icon": "file",
+  "x": 837,
+  "y": 330,
+  "detail": "Collect original results in an independent environment and bind them to the candidate, criteria, environment and record versions. Missing evidence is UNKNOWN. A developer report cannot replace an independent run.",
+  "out": "PASS, FAIL, UNKNOWN or BLOCKED."
+ },
+ "review": {
+  "id": "review",
+  "board": 2,
+  "name": "Peer review",
+  "sub": "Independent",
+  "icon": "bot",
+  "x": 1081,
+  "y": 330,
+  "detail": "Have an independent reviewer assess the candidate once all required checks pass. Route unmet prerequisites to the controller. A high score cannot cancel a failed requirement.",
+  "out": "Independent findings, residual risks and links to evidence."
+ },
+ "control": {
+  "id": "control",
+  "board": 2,
+  "name": "Controller",
+  "sub": "Iteration",
+  "icon": "loop",
+  "x": 1325,
+  "y": 330,
+  "detail": "Read test results and review findings. Check for regressions before assessing progress. Take exactly one route per round.",
+  "out": "Open the decision flow for all six outcomes and budget limits.",
+  "target": 3
+ },
+ "ready": {
+  "id": "ready",
+  "board": 2,
+  "name": "Delivery gate",
+  "sub": "Owner review",
+  "icon": "hand",
+  "x": 1565,
+  "y": 330,
+  "detail": "Return to the delivery gate only after required checks pass and independent review is complete. Wait for the owner to decide.",
+  "out": "Return to gate 3 on the overview.",
+  "target": 0
+ },
+ "read": {
+  "id": "read",
+  "board": 3,
+  "name": "Results",
+  "sub": "Evidence",
+  "icon": "doc",
+  "x": 122,
+  "y": 330,
+  "detail": "Read the candidate version and evidence. Track rounds, stalls, repeated errors and resource use.",
+  "out": "The current verification status."
+ },
+ "decide": {
+  "id": "decide",
+  "board": 3,
+  "name": "Controller",
+  "sub": "Decision",
+  "icon": "loop",
+  "x": 365,
+  "y": 330,
+  "detail": "Check protected elements and regressions first, then evidence and progress. Take one branch only. Passing requires independent review of the current version.",
+  "out": "Set the iteration budget and simulate outcomes."
+ },
+ "pass": {
+  "id": "pass",
+  "board": 3,
+  "name": "Pass",
+  "sub": "PASS",
+  "icon": "check",
+  "x": 765,
+  "y": 68,
+  "detail": "Every required check passed and independent review is complete. Preserve advisory findings.",
+  "out": "Request delivery approval. Never approve automatically."
+ },
+ "continue": {
+  "id": "continue",
+  "board": 3,
+  "name": "Iterate",
+  "sub": "Progress",
+  "icon": "code",
+  "x": 765,
+  "y": 173,
+  "detail": "Fewer issues remain, no regression was found and some required checks still fail. Save progress and continue fixing the candidate.",
+  "out": "Return to implementation and rerun the checks."
+ },
+ "rollback": {
+  "id": "rollback",
+  "board": 3,
+  "name": "Roll back",
+  "sub": "Regression",
+  "icon": "undo",
+  "x": 765,
+  "y": 278,
+  "detail": "When a protected element changes or a previously passing requirement fails, isolate the failed candidate and restore the best verified compatible version. Fall back to the approved baseline if needed.",
+  "out": "Retry from a reliable version. Preserve the diff and failure cause."
+ },
+ "pivot": {
+  "id": "pivot",
+  "board": 3,
+  "name": "Switch strategy",
+  "sub": "Pivot",
+  "icon": "flow",
+  "x": 765,
+  "y": 383,
+  "detail": "When progress stalls or an error repeats, switch the algorithm, implementation, Skill mix or model. Ask before increasing cost, requesting access or changing an approved design.",
+  "out": "Keep acceptance criteria fixed and pause for any required permission."
+ },
+ "unknown": {
+  "id": "unknown",
+  "board": 3,
+  "name": "Get evidence",
+  "sub": "UNKNOWN",
+  "icon": "file",
+  "x": 765,
+  "y": 488,
+  "detail": "If records are missing or the environment failed, collect fresh evidence. Missing evidence cannot establish success or a product failure.",
+  "out": "Return to independent verification."
+ },
+ "stop": {
+  "id": "stop",
+  "board": 3,
+  "name": "Pause",
+  "sub": "BLOCKED",
+  "icon": "hand",
+  "x": 765,
+  "y": 593,
+  "detail": "When the budget runs out, restore the best compatible version and report the remaining work. Pause for blocked dependencies, conflicting requirements, revised criteria or additional access.",
+  "out": "Preserve failure records and wait for a decision."
+ },
+ "deliver": {
+  "id": "deliver",
+  "board": 3,
+  "name": "Approval",
+  "sub": "Owner review",
+  "icon": "lockitem",
+  "x": 1350,
+  "y": 68,
+  "detail": "Even when all tests pass, the owner must approve the specific candidate.",
+  "out": "Return to the overview.",
+  "target": 0
+ },
+ "retry": {
+  "id": "retry",
+  "board": 3,
+  "name": "Rebuild",
+  "sub": "Codex",
+  "icon": "openai",
+  "x": 1350,
+  "y": 278,
+  "detail": "Use a compatible starting point. Count all attempts against the same budget. Do not reset counters to bypass limits.",
+  "out": "Return to the iteration loop and build a new candidate.",
+  "target": 2
+ },
+ "rerun": {
+  "id": "rerun",
+  "board": 3,
+  "name": "Verify again",
+  "sub": "Independent",
+  "icon": "github-actions",
+  "x": 1350,
+  "y": 488,
+  "detail": "Repeat verification independently with the same criteria. Attach the results to the correct version.",
+  "out": "Return to the verification flow.",
+  "target": 2
+ },
+ "owner": {
+  "id": "owner",
+  "board": 3,
+  "name": "Owner review",
+  "sub": "Decision needed",
+  "icon": "person",
+  "x": 1350,
+  "y": 593,
+  "detail": "Summarize attempted solutions, evidence, blockers and choices. For changed criteria, present the differences and impact for separate approval.",
+  "out": "Wait for explicit authorization."
+ }
 }
-add(0,[
-['ask','需求访谈','Grill Me','chat',122,203,'确认用户、场景、主路径、反例、禁止项、技术边界与验收标准。能查证的事实先查证。未知决定逐轮问清，禁止推定批准。','需求清单、反例与待确认项'],
-['prefs','审美档案','Preferences','image',122,457,'引用参考图与局部框选、批注，记录正反例和选择理由。区分个人、项目与本次临时偏好。一次选择只形成假设，重复盲测并经本人确认后才固化。','参考图索引、锁定项及可探索范围'],
-['deps','依赖检查','Skill Resolver','box',350,330,'盘点 Skill、工具、授权和版本。缺少依赖时展示来源、用途、权限及版本，可选项目下载、公共库、替代或跳过可选项。未解决必需项暂停。新增脚本、付费、权限和动态新增组件需另行询问。','版本清单与降级记录。此画布不安装组件。'],
-['g1','需求确认','Requirements','lock',515,330,'明确目标、主路径、反例、视觉边界与可复现的验收条件。对照参考和依赖清单，独立复核后冻结本轮标准。','本人明确确认需求版本后，才可生成设计方案。'],
-['ideas','创意盲测','Design Lab','spark',682,330,'先给可用性底线，再按任务预算独立探索、匿名比较、选择性融合。你选中并锁定创意后才生成统一规范。','选定方案、保留项与设计依据',1],
-['proto','交互原型','HTML / Figma','figma',915,163,'核心路径必须可操作。优先复用已有组件，覆盖加载、空白、错误、恢复和成功状态。无需为纯说明页制作复杂交互。','可点击原型与关键状态截图'],
-['spec','DESIGN.md','Specification','doc',915,330,'写清视觉变量、组件、状态、交互、响应式、参考来源、决策理由、锁定范围与变更原因。新组件验证后才放回组件库。','设计规范、资源和组件清单'],
-['keyboard','键盘与窄屏','Focus path','key',915,497,'实测 Tab、Enter、焦点顺序与可访问名称。检查 390px 窄屏操作、溢出和关键行为。视觉层级默认提醒。','键盘操作与窄屏记录。缺记录为 UNKNOWN。'],
-['g2','设计确认','Design approval','lock',1082,330,'对照选定的创意审阅原型、规范及检查记录。独立评审完成且必需项全部通过，再由本人确认精确设计版本与实施范围。','冻结批准稿和锁定元素，允许在批准范围内实施。'],
-['build','迭代验证','Build & Test','loop',1249,330,'以批准版本为基线。实施与验证分开，失败由控制器按退化、进展及预算处理。不得为通过测试自行修改标准。','候选版本、验证证据与独立复核结论',2],
-['g3','交付确认','Delivery approval','lock',1415,330,'核对候选版本、验收规则、原始证据和风险。必需项通过且独立复核已完成。修改后旧批准失效，降级验收需单独审查。','本人确认当前候选版本才可交付。发布另需授权。'],
-['handoff','交付包','Owner review','github',1581,330,'打包源码、设计稿、规范、依赖、差异报告、验证记录和恢复说明。列明剩余风险。','可移交成果。不自动发布或合并。']
-],'ask>deps prefs>deps deps>g1>ideas ideas>proto>g2 ideas>spec>g2 ideas>keyboard>g2 g2>build>g3>handoff')
-add(1,[
-['guard','基础约束','UI/UX Pro Max','layout',122,330,'载入已确认需求，仅强制可读性、可访问性和明确锁定项。颜色、字号、布局先作为建议，避免三份创意长成同一张脸。','所有方案共用的任务、视口、预算和底线'],
-['a','自由探索','Frontend Design','spark',360,144,'保持任务、素材和约束一致，独立提出一处有辨识度的创意。看不到其他草稿。','独立初稿 A，记录 Skill 和版本'],
-['b','组合探索','Skill Mix','layers',360,330,'使用选定的混合组件，独立完成同一任务。保留组合顺序和参数，不读取其他方案。','独立初稿 B，按预算启用'],
-['c','继承原稿','Baseline','image',360,516,'保留现有设计的核心视觉与交互，作为同任务对照。无历史设计时换成另一条独立路线。','基准 C 或独立初稿 C'],
-['blind','分阶段盲测','Blind review','eye',602,330,'默认重要页面三案、小组件一案。单案直接审阅。多案随机编号，依次比较布局、视觉与交互。独立产出后再交叉评审，选定前隐藏来源。','选择记录、匿名映射与淘汰原因'],
-['mix','选择与融合','Pick & mix','diff',845,330,'按用户选择提取局部，分析组合兼容性，融合后与原方案再比。不能擅自替用户决定赢家。','融合稿、前后对照和选择理由'],
-['keep','锁定创意','Owner choice','lockitem',1083,330,'明确页面、组件、视觉元素和交互行为中要保留的部分。冲突时先找兼容方案，无法兼容时展示差异，等待本人决定。','创意清单及对应截图、批注和版本'],
-['tokens','统一规范','UI/UX Pro Max','grid',1321,330,'此时才统一字体、颜色、间距和组件规范。保留已锁定创意；若冲突，提出变更，不能直接替换。','视觉变量与组件使用规则'],
-['draft','返回设计','Prototype / Spec','figma',1560,330,'将选定方案传回总览的原型、规范和可用性检查。此处没有通过设计审批。','回到总览，准备第二道审批',0]
-],'guard>a>blind guard>b>blind guard>c>blind blind>mix>keep>tokens>draft')
-add(2,[
-['base','冻结基线','Snapshot','doc',125,330,'保存已批准设计、项目版本、锁定项、验收规则和工具版本。标准变更需单独授权并重验。','不可由实施任务改写的基线'],
-['impl','实现候选','Codex','openai',353,330,'只改批准范围内的内容。保留每个候选与上一轮差异、失败原因和恢复点。','隔离的候选版本'],
-['structure','结构检查','Structure','box',590,90,'检查文件、配置、依赖、命名和导出完整性。','结构报告'],
-['test','功能测试','GitHub Actions','github-actions',590,210,'以独立环境验证关键交互、键盘和窄屏，覆盖正反例。','原始测试和环境记录'],
-['diff','截图对比','Visual diff','diff',590,330,'同一数据、字体和视口比较批准截图。锁定元素被改动立即阻断。纯审美提醒交用户判断。','可对照的前后截图和差异清单'],
-['reg','回归检查','Regression','check',590,450,'重放以前通过的必需项，检查组件行为和原有能力是否退化。','版本间的通过项变化'],
-['recovery','失败恢复','Failure / Retry','loop',590,570,'模拟失败、超时、重试和过期响应。确认旧结果不会污染当前输入。','反例与恢复记录'],
-['proof','证据汇总','Evidence','file',837,330,'独立环境采集原始输出。绑定候选、标准、环境及记录版本；缺证据判 UNKNOWN。开发者自报不能替代重跑。','PASS、FAIL、UNKNOWN 或 BLOCKED'],
-['review','独立复核','AI review','bot',1081,330,'必需项齐全通过后由独立角色复核。前置未通过时不放行，转交控制器处置。强约束失败不得由评分抵消。','独立复核意见、残余风险与证据引用'],
-['control','迭代控制器','Iteration','loop',1325,330,'读取验证与复核结果，先排除退化，再判断是否有进展。一次只选一条路。','展开查看六种结果和预算',3],
-['ready','返回交付门','Ready for review','hand',1565,330,'仅在必需项通过且复核完成后进入交付审批。等待负责人决定，不自动交付。','返回总览的第三道审批',0]
-],'base>impl impl>structure>proof impl>test>proof impl>diff>proof impl>reg>proof impl>recovery>proof proof>review>control>ready')
-add(3,[
-['read','本轮结果','Evidence','doc',122,330,'读取版本与证据，记录轮次、无改善次数、相同错误次数与已耗预算。','当前候选的验证状态'],
-['decide','迭代控制器','Decision','loop',365,330,'先查锁定项和回归，再查证据及进展。结果只走一种分支。通过必须有本版本的独立复核。','配置迭代预算并模拟不同结果'],
-['pass','通过','PASS','check',765,68,'所有必需项通过，独立复核完成；保留提醒。','提交交付审批，不能自动批准'],
-['continue','继续迭代','Progress','code',765,173,'问题减少且没有退化，仍有必需项失败。保留进展，继续修复。','回到候选实现，重跑验证'],
-['rollback','回退','Regression','undo',765,278,'锁定元素损坏或已通过的必需项退化时，隔离失败候选，恢复经过验证且兼容的最佳版本，若无则恢复批准基线。','从可靠版本重试。保留失败差异。'],
-['pivot','换策略','Pivot','flow',765,383,'连续无改善或同错重复达到阈值，换算法、实现路线、Skill 或模型。改变权限、成本或已批准设计需等待授权。','保持验收标准不变，未授权的切换暂停'],
-['unknown','补证据','UNKNOWN','file',765,488,'缺少有效记录或环境异常时，先重新采集，不能把缺证据当作通过或产品失败。','回到独立验证环境补证'],
-['stop','暂停','BLOCKED','hand',765,593,'预算用尽时恢复最佳兼容版并报告。依赖阻塞、需求冲突、需变更验收或新增权限时等待人工决定。','保留失败记录，不自行放宽要求'],
-['deliver','交付审批','Human gate','lockitem',1350,68,'所有验证均通过后，仍须用户确认该版本。','返回总览',0],
-['retry','重新实施','Codex','openai',1350,278,'从兼容版本开始，预算共同累计，禁止重置计数绕过限制。','返回迭代区域重新生成候选',2],
-['rerun','重新验证','Independent','github-actions',1350,488,'按相同标准在独立环境重跑，并绑定版本。','返回验证区域',2],
-['owner','人工决定','Owner','person',1350,593,'列出已尝试的方案、证据、阻碍与可选项。涉及标准修改时展示差异和影响，另行审批。','等待明确授权']
-],'read>decide decide>pass>deliver decide>continue>retry decide>rollback>retry decide>pivot>retry decide>unknown>rerun decide>stop>owner')
+const links=[["ask","deps"],["prefs","deps"],["deps","g1"],["g1","ideas"],["ideas","proto"],["proto","g2"],["ideas","spec"],["spec","g2"],["ideas","keyboard"],["keyboard","g2"],["g2","build"],["build","g3"],["g3","handoff"],["guard","a"],["a","blind"],["guard","b"],["b","blind"],["guard","c"],["c","blind"],["blind","mix"],["mix","keep"],["keep","tokens"],["tokens","draft"],["base","impl"],["impl","structure"],["structure","proof"],["impl","test"],["test","proof"],["impl","diff"],["diff","proof"],["impl","reg"],["reg","proof"],["impl","recovery"],["recovery","proof"],["proof","review"],["review","control"],["control","ready"],["read","decide"],["decide","pass"],["pass","deliver"],["decide","continue"],["continue","retry"],["decide","rollback"],["rollback","retry"],["decide","pivot"],["pivot","retry"],["decide","unknown"],["unknown","rerun"],["decide","stop"],["stop","owner"]]
 const isGate=id=>/^g[1-3]$/.test(id)
 const notes={deps:'Check what changes\nand what stays.',mix:'Keep the good parts!',impl:'Keep the idea.'}
 const budget={rounds:8,stale:2,repeat:2,pivots:2,time:0,tokens:0}
-const fields={rounds:'最大迭代轮数',stale:'无改善次数',repeat:'重复错误次数',pivots:'最大策略切换',time:'时间上限 · 分钟',tokens:'Token 上限'}
+const fields={rounds:'Max rounds',stale:'Stalled rounds',repeat:'Repeated errors',pivots:'Strategy changes',time:'Time limit (min)',tokens:'Token limit'}
 
 ;
 
@@ -171,17 +612,17 @@ const linkbtn=(a,k,t)=>btn(a,mark(k,18)+esc(t)+ico('right',15),'listrow')
 const ids={0:['ask','prefs','deps','ideas','proto','spec','keyboard','build','handoff'],1:['guard','a','b','c','blind','mix','keep','tokens','draft'],2:['base','impl','structure','test','diff','reg','recovery','proof','review','control','ready'],3:['read','decide','pass','continue','rollback','pivot','unknown','stop','deliver','retry','rerun','owner']}
 function toast(s){$('#toast').textContent=s;$('#toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('#toast').hidden=true,2650)}
 function header(){
- $('header').innerHTML=`<div class="barbox hamb"><span class="wordmark">${btn('board:0',logo,'','总览')}</span><i></i><strong>${boards[board][1]}</strong>${tip('menu','down','文件与视图')}<div class="pop" hidden>${boards.map((b,i)=>btn('board:'+i,ico(['flow','spark','grid','loop'][i])+b[0],'')).join('')}<hr>${btn('json',ico('download')+'保存编排 JSON','')}${btn('import',ico('upload')+'导入已保存编排','')}${btn('info',ico('book')+'评审说明','')}</div></div>
- <div class="tools">${tip('cursor','cursor','选择 · V')}${tip('hand','hand','平移 · H')}${tip('note','pen','批注 · N')}<i></i>${tip('undo','undo','撤销')}${tip('redo','redo','重做')}</div>
- <div class="rightbar">${btn('export',ico('download',16)+'<span>导出 Skill</span>','button','导出 Skill 草案')}${btn('sim',ico('play',16)+'<span>模拟</span>','button hot','模拟')}</div>`
- $('footer').innerHTML=`<div class="floating" id="tools">${tip('shelf','side','组件库','lift')}<i></i>${tip('minus','minus','缩小')}${btn('fit','100%','tool pct','适应窗口')}${tip('plus','plus','放大')}<i></i>${tip('fit','fit','适应窗口')}</div>${btn('info',ico('flow',15)+'编排预览<i></i><span class="long">'+Object.values(nodes).filter(n=>!isGate(n.id)).length+' 个流程节点</span><span>0 / 3 已批准</span>','footertext')}`
- $('#crumb').innerHTML=board?btn('board:0','UI Design','')+ico('right',13)+(board===3?btn('board:2','迭代验证','')+ico('right',13):'')+boards[board][0]:''
+ $('header').innerHTML=`<div class="barbox hamb"><span class="wordmark">${btn('board:0',logo,'','Overview')}</span><i></i><strong>${boards[board][1]}</strong>${tip('menu','down','Files and views')}<div class="pop" hidden>${boards.map((b,i)=>btn('board:'+i,ico(['flow','spark','grid','loop'][i])+b[0],'')).join('')}<hr>${btn('json',ico('download')+'Save workflow JSON','')}${btn('import',ico('upload')+'Import workflow','')}${btn('info',ico('book')+'Review guide','')}</div></div>
+ <div class="tools">${tip('cursor','cursor','Select · V')}${tip('hand','hand','Pan · H')}${tip('note','pen','Annotate · N')}<i></i>${tip('undo','undo','Undo')}${tip('redo','redo','Redo')}</div>
+ <div class="rightbar">${btn('export',ico('download',16)+'<span>Export Skill</span>','button','Export Skill draft')}${btn('sim',ico('play',16)+'<span>Simulate</span>','button hot','Simulate')}</div>`
+ $('footer').innerHTML=`<div class="floating" id="tools">${tip('shelf','side','Library','lift')}<i></i>${tip('minus','minus','Zoom out')}${btn('fit','100%','tool pct','Fit to view')}${tip('plus','plus','Zoom in')}<i></i>${tip('fit','fit','Fit to view')}</div>${btn('info',ico('flow',15)+'Preview<i></i><span class="long">'+Object.values(nodes).filter(n=>!isGate(n.id)).length+' nodes</span><span>0 of 3 gates approved</span>','footertext')}`
+ $('#crumb').innerHTML=board?btn('board:0','UI Design','')+ico('right',13)+(board===3?btn('board:2','Build & test','')+ico('right',13):'')+boards[board][0]:''
  $('#crumb').hidden=!board
 }
 function shelf(){
  document.body.classList.toggle('libopen',open)
  $('.shelf').hidden=!open
- $('.shelf').innerHTML=`<div class="tabs row">${btn('tab:0','组件库',tab?'':'on')}${btn('tab:1','图层',tab?'on':'')}</div><div class="searchrow">${ico('search',16)}<input aria-label="搜索组件" type="search" placeholder="搜索组件"></div><div id="bucket"></div><div class="sbottom">${btn('import',ico('upload',16)+'导入编排')}${btn('json',ico('download',15)+'保存编排','link')}</div>`
+ $('.shelf').innerHTML=`<div class="tabs row">${btn('tab:0','Library',tab?'':'on')}${btn('tab:1','Layers',tab?'on':'')}</div><div class="searchrow">${ico('search',16)}<input aria-label="Search components" type="search" placeholder="Search components"></div><div id="bucket"></div><div class="sbottom">${btn('import',ico('upload',16)+'Import workflow')}${btn('json',ico('download',15)+'Save workflow','link')}</div>`
  bucket()
 }
 function bucket(){
@@ -191,14 +632,14 @@ function bucket(){
  const group=(t,ls)=>{ls=ls.filter(Boolean);if(ls.length)r+=section(t,ls)}
  if(tab){group(boards[board][0],viewNodes().map(n=>row('open:'+n.id,n.name,n.icon,n.name+n.sub,sel===n.id)))}
  else{
- group('流程',boards.map((b,i)=>row('board:'+i,b[0],['flow','spark','grid','loop'][i],b.join(' '),board===i)))
+ group('Workflows',boards.map((b,i)=>row('board:'+i,b[0],['flow','spark','grid','loop'][i],b.join(' '),board===i)))
  let list=(l,arr)=>group(l,arr.map(([id,t,ic])=>{let n=nodes[id];return row('open:'+id,t||n.name,ic||n.icon,(t||'')+n.name+n.sub,sel===id)}))
  list('Skills',[['ask','Grill Me'],['prefs'],['deps','Skill Resolver'],['guard','UI/UX Pro Max'],['a','Frontend Design'],['blind'],['spec']])
- list('工具与依赖',[['proto','HTML / Figma'],['impl','Codex'],['test','GitHub Actions'],['handoff','GitHub']])
- list('验证器',[['structure'],['test'],['diff'],['reg'],['recovery'],['review'],['proof']])
- list('人工审批',[['g1'],['g2'],['g3']])
+ list('Tools & dependencies',[['proto','HTML / Figma'],['impl','Codex'],['test','GitHub Actions'],['handoff','GitHub']])
+ list('Validators',[['structure'],['test'],['diff'],['reg'],['recovery'],['review'],['proof']])
+ list('Approval gates',[['g1'],['g2'],['g3']])
  }
- $('#bucket').innerHTML=r||'<p>没有匹配项</p>'
+ $('#bucket').innerHTML=r||'<p>No matches</p>'
 }
 function render(){
  header();shelf();$('#drawer').hidden=true;sel='';highlight='';tool='cursor';fit()
@@ -227,17 +668,17 @@ function wire(){
 function notePos(n){return `left:${n.x-12}px;top:${n.y-56}px`}
 function paint(){
  let world=$('#world')
- world.innerHTML=`${board===2?'<div class="cluster" style="left:240px;top:12px;width:1195px;height:636px"><span>迭代区域 · 共用预算</span></div>':''}<svg class="wires" width="1692" height="670" style="overflow:visible" fill="none"><defs><marker id="arr" orient="auto" refX="6" refY="4" markerHeight="9" markerWidth="8"><path d="M1 1 6 4 1 7" stroke="#808996" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/></marker></defs><g id="links"></g></svg>`+viewNodes().map(n=>{
+ world.innerHTML=`${board===2?'<div class="cluster" style="left:240px;top:12px;width:1195px;height:636px"><span>Iteration loop · Shared budget</span></div>':''}<svg class="wires" width="1692" height="670" style="overflow:visible" fill="none"><defs><marker id="arr" orient="auto" refX="6" refY="4" markerHeight="9" markerWidth="8"><path d="M1 1 6 4 1 7" stroke="#808996" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/></marker></defs><g id="links"></g></svg>`+viewNodes().map(n=>{
  let {id,name,x,y,icon,sub,target}=n,h=sel===id?' sel':'',nested=target!=null
- if(isGate(id))return `<button class="gate ${id==='g1'?'':'wait'}${h}" data-a="open:${id}" style="left:${x}px"><span class="rail"></span><span class="tag"><em>0${id[1]}</em>${name}</span><span class="padlock">${ico('lock',23)}</span><span class="state"><i></i>${id==='g1'?'待确认':'等待'}</span></button>`
+ if(isGate(id))return `<button class="gate ${id==='g1'?'':'wait'}${h}" data-a="open:${id}" style="left:${x}px"><span class="rail"></span><span class="tag"><em>0${id[1]}</em>${name}</span><span class="padlock">${ico('lock',23)}</span><span class="state"><i></i>${id==='g1'?'Pending':'Waiting'}</span></button>`
  let nt=notes[id],pinned=nt&&y>186
- return `<button class="node${h} ${highlight===id?'actioned':''}" data-id="${id}" data-a="open:${id}" style="left:${x}px;top:${y}px" title="${name} · ${sub}${nested?' · 双击展开':''}"><span class="port"></span><span class="mark">${mark(icon,28)}</span><span class="nlabel">${name}<small>${sub}</small></span><span class="port out"></span>${nested?'<i class="nest" data-a="board:'+target+'">'+ico('layers',14)+'</i>':''}${nt&&!pinned?'<i class="noteTag">'+ico('pen',13)+'</i>':''}</button>`+(pinned?`<button class="pencil ${/[一-龥]/.test(nt)?'typed':''}" data-note="${id}" data-a="annotate:${id}" style="${notePos(n)}"><span class="written">${esc(nt)}</span><svg viewBox="0 0 58 60" width="55" height="54" stroke="currentColor" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M25 2C15 24 14 42 45 54M31 53l15 2-8-13"/></svg></button>`:'')
+ return `<button class="node${h} ${highlight===id?'actioned':''}" data-id="${id}" data-a="open:${id}" style="left:${x}px;top:${y}px" title="${name} · ${sub}${nested?' · Double-click to open':''}"><span class="port"></span><span class="mark">${mark(icon,28)}</span><span class="nlabel">${name}<small>${sub}</small></span><span class="port out"></span>${nested?'<i class="nest" data-a="board:'+target+'">'+ico('layers',14)+'</i>':''}${nt&&!pinned?'<i class="noteTag">'+ico('pen',13)+'</i>':''}</button>`+(pinned?`<button class="pencil ${/[^\x00-\x7f]/.test(nt)?'typed':''}" data-note="${id}" data-a="annotate:${id}" style="${notePos(n)}"><span class="written">${esc(nt)}</span><svg viewBox="0 0 58 60" width="55" height="54" stroke="currentColor" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M25 2C15 24 14 42 45 54M31 53l15 2-8-13"/></svg></button>`:'')
  }).join('')
  wire();transform();controls()
 }
 function go(i){board=+i;if(innerWidth<=910)open=false;render()}
 function drawer(title,icon,body,sub='UI Design'){
- const d=$('#drawer');d.innerHTML=`<div class="row lead">${mark(icon,24)}<div><b>${esc(title)}</b><div class="sub">${esc(sub)}</div></div>${btn('close',ico('close'),'icon','关闭')}</div>${body}`;d.hidden=false;d.scrollTop=0
+ const d=$('#drawer');d.innerHTML=`<div class="row lead">${mark(icon,24)}<div><b>${esc(title)}</b><div class="sub">${esc(sub)}</div></div>${btn('close',ico('close'),'icon','Close')}</div>${body}`;d.hidden=false;d.scrollTop=0
 }
 function inspect(id,focus=false){
  let n=nodes[id]
@@ -246,27 +687,28 @@ function inspect(id,focus=false){
  sel=id;tool='cursor';highlight=''
  paint();bucket()
  const related=links.filter(e=>e[0]===id).map(e=>nodes[e[1]])
- drawer(n.name,n.icon,`<p>${n.detail}</p><h4>${isGate(id)?'放行条件':'本步产出'}</h4><p>${n.out}</p>
- ${isGate(id)?'<div class="tint amber">人工强约束 · 未批准<br>预览、模拟和导出均不会写入批准。</div>':''}
- ${n.target!=null?btn('board:'+n.target,(n.target>n.board?'展开':'返回')+' · '+boards[n.target][0]+ico('arrow',15),'button hot block'):''}
- ${id==='decide'||id==='control'||id==='build'?btn('sim','配置并模拟迭代','button block'):''}
- ${id==='proof'?'<div class="tint">PASS 通过 · FAIL 失败<br>UNKNOWN 缺证 · BLOCKED 阻塞</div>':''}
- <hr><label for="memo">节点批注 · ${id}</label><textarea id="memo" maxlength="240" placeholder="记录希望保留的细节">${esc(notes[id]||'')}</textarea><div class="btnrow">${btn('savememo:'+id,'保存批注','button hot')}${btn('clear:'+id,'清除')}</div>
- ${related.length?'<h4>下一步</h4>'+related.map(b=>linkbtn('open:'+b.id,b.icon,b.name)).join(''):''}`,n.sub)
+ drawer(n.name,n.icon,`<p>${n.detail}</p><h4>${isGate(id)?'Approval criteria':'Output'}</h4><p>${n.out}</p>
+ ${isGate(id)?'<div class="tint amber">Owner approval required · Pending<br>Previewing, simulating and exporting cannot grant approval.</div>':''}
+ ${n.target!=null?btn('board:'+n.target,(n.target>n.board?'Open':'Back to')+' · '+boards[n.target][0]+ico('arrow',15),'button hot block'):''}
+ ${id==='decide'||id==='control'||id==='build'?btn('sim','Configure and simulate','button block'):''}
+ ${id==='proof'?'<div class="tint">PASS · Verified<br>FAIL · Requirement failed<br>UNKNOWN · Missing evidence<br>BLOCKED · Unmet prerequisite</div>':''}
+ <hr><label for="memo">Node note · ${id}</label><textarea id="memo" maxlength="240" placeholder="What should stay the same?">${esc(notes[id]||'')}</textarea><div class="btnrow">${btn('savememo:'+id,'Save note','button hot')}${btn('clear:'+id,'Clear')}</div>
+ ${related.length?'<h4>Next steps</h4>'+related.map(b=>linkbtn('open:'+b.id,b.icon,b.name)).join(''):''}`,n.sub)
  if(focus)$('#memo').focus()
  let r=$('#canvas').getBoundingClientRect(),t=$('#drawer').getBoundingClientRect(),cx=r.width/2+(n.x-846)*scale+dx
  let available=t.left-r.left
  if(available>235){dx+=Math.max(112,Math.min(available-118,cx))-cx;transform()}
 }
+
 function info(){
- drawer('编排评审','book',`<p>这张图描述组合 Skill 的执行顺序。当前没有启动业务项目、外部工具或真实审批。</p><h4>查看流程</h4><p>点节点或锁查看条件。双击带叠层标记的节点，或点标记进入子流程。点左侧图层可定位节点。</p>${boards.map((b,i)=>linkbtn('board:'+i,['flow','spark','grid','loop'][i],b[0])).join('')}<h4>修改草案</h4><p>拖动调整布局，铅笔给节点写批注。手形平移画布。保存 JSON 后可重新导入。固定连线和审批条件仅供审查。</p><h4>执行边界</h4><p>导出包包含流程指令和依赖说明。模型、工具、独立验证器与权限隔离由执行环境提供，文件本身无法强制外部执行。</p>`)
+ drawer('Review guide','book',`<p>This canvas shows how the composite Skill works. It does not start a project, call external tools or grant approvals.</p><h4>Explore the workflow</h4><p>Click a node or lock to inspect it. Double-click a grouped node or click its layers icon to open the next level. Select a node in Layers to find it on the canvas.</p>${boards.map((b,i)=>linkbtn('board:'+i,['flow','spark','grid','loop'][i],b[0])).join('')}<h4>Edit the draft</h4><p>Drag nodes to rearrange them. Choose the pencil to attach notes or the hand to pan. Save a JSON file to reopen the draft. Connections and approval rules are read-only in this preview.</p><h4>Execution requirements</h4><p>The export contains instructions and a dependency list. The host environment must provide models, tools, independent checks and access controls. The files alone cannot enforce external approvals.</p>`)
 }
 
 ;
 
-const cases={ok:'全部通过',better:'局部改善',regress:'必需项退化',lost:'锁定创意丢失',same:'同错再现',stale:'没有改善',missing:'证据不足',blocked:'依赖受阻',cost:'预算耗尽'}
+const cases={ok:'All checks pass',better:'Partial progress',regress:'Regression',lost:'Protected detail lost',same:'Repeated error',stale:'No progress',missing:'Missing evidence',blocked:'Blocked dependency',cost:'Budget exhausted'}
 let trial
-function restart(){trial={round:0,stale:0,repeat:0,pivots:0,best:'批准基线',version:'批准基线',steps:[],end:false,prev:''};highlight=''}
+function restart(){trial={round:0,stale:0,repeat:0,pivots:0,best:'the approved baseline',version:'the approved baseline',steps:[],end:false,prev:''};highlight=''}
 restart()
 function choose(type){
  let t=trial
@@ -277,16 +719,16 @@ function choose(type){
  t.prev=type
  let best=t.best,rnd='V'+t.round,exhausted=type==='cost'||t.round>=budget.rounds
  let k,why
- if(type==='better'){t.version=rnd;t.best=rnd+'（试验检查点）'}
- if(type==='ok'){k='pass';why=rnd+' 模拟通过，仍须单独交付审批。';t.end=true}
- else if(exhausted){k='stop';why='资源或轮次已用尽，恢复 '+t.best+'，报告未完成项。';t.end=true}
- else if(type==='missing'){k='unknown';why='UNKNOWN · 暂缓修改代码，补齐同版本的独立证据。';}
- else if(type==='blocked'){k='stop';why='BLOCKED · 保留当前记录，等待依赖或人工决定。';t.end=true}
- else if(['regress','lost'].includes(type)){k='rollback';t.version=best;why='隔离 '+rnd+'，恢复 '+best+'。保留差异与失败原因。'}
+ if(type==='better'){t.version=rnd;t.best=rnd+' (trial checkpoint)'}
+ if(type==='ok'){k='pass';why=rnd+' passed the simulation. Owner approval is still required for handoff.';t.end=true}
+ else if(exhausted){k='stop';why='Limit reached. Restore '+t.best+' and report unfinished work.';t.end=true}
+ else if(type==='missing'){k='unknown';why='UNKNOWN · Pause code changes and collect independent evidence for this version.';}
+ else if(type==='blocked'){k='stop';why='BLOCKED · Save the record and wait for the dependency or an owner decision.';t.end=true}
+ else if(['regress','lost'].includes(type)){k='rollback';t.version=best;why='Isolate '+rnd+'. Restore '+best+'. Keep the diff and failure cause.'}
  else if(t.repeat>=budget.repeat||t.stale>=budget.stale){
- if(t.pivots>=budget.pivots){k='stop';why='策略预算已用尽，恢复 '+best+'，等待人工决定。';t.end=true}
- else{k='pivot';why='第 '+(++t.pivots)+' 次切换路线，原标准保持不变。新增权限需先询问。';t.repeat=0;t.stale=0}
- }else{k='continue';why=type==='better'?'没有新增退化，保存兼容进展。不能直接交付。':'保留 '+best+'，再尝试一次局部修复。'}
+ if(t.pivots>=budget.pivots){k='stop';why='No strategy changes remain. Restore '+best+' and wait for the owner.';t.end=true}
+ else{k='pivot';why='Switch '+(++t.pivots)+'. Keep the criteria fixed. Ask before requesting additional access.';t.repeat=0;t.stale=0}
+ }else{k='continue';why=type==='better'?'Save progress without a regression. The candidate is not ready for handoff.':'Keep '+best+' and try another targeted fix.'}
  highlight=k;t.steps.push({rnd,k,why,type})
 }
 function simulate(){
@@ -294,12 +736,12 @@ function simulate(){
  if(open){open=false;shelf()}
  sel='';let t=trial,r=t.steps.at(-1)
  highlight=r?.k||''
- drawer('迭代控制器','loop',`<p>选择本轮观察结果。每点一次模拟一轮，所有记录仅用于演示。</p><div class="spread"><b>第 ${t.round} / ${budget.rounds} 轮</b><span class="sub">策略 ${t.pivots} / ${budget.pivots}</span></div>
+ drawer('Iteration controller','loop',`<p>Choose a result to simulate one round. These runs do not change real approvals.</p><div class="spread"><b>Round ${t.round} of ${budget.rounds}</b><span class="sub">Switches ${t.pivots} / ${budget.pivots}</span></div>
  <div class="scenes">${Object.entries(cases).map(([k,v])=>`<button data-a="case:${k}" ${t.end?'disabled':''} class="${k===r?.type?'chosen':''}">${v}</button>`).join('')}</div>
- <div class="tint result" id="decision">${r?`<strong>${nodes[r.k].name}</strong>${r.why}`:'建议试一次「局部改善 → 必需项退化 → 同错再现两次」，观察何时换策略。'}</div>
- <div class="spread"><span class="sub">模拟记录 · 不写入审批</span>${btn('restart','重置','link')}</div>
+ <div class="tint result" id="decision">${r?`<strong>${nodes[r.k].name}</strong>${r.why}`:'Try Partial progress, then Regression, then Repeated error twice. Watch when the strategy changes.'}</div>
+ <div class="spread"><span class="sub">Simulation history</span>${btn('restart','Reset','link')}</div>
  ${t.steps.slice(-5).reverse().map(x=>`<div class="logline">${x.rnd}<b>${cases[x.type]}</b>→ ${nodes[x.k].name}</div>`).join('')}
- <hr><b>区域预算</b><div class="grid2">${Object.keys(fields).map(k=>`<div><label for="${k}">${fields[k]}</label><input type="text" inputmode="numeric" id="${k}" value="${budget[k]}"></div>`).join('')}</div><p class="sub">时间与 Token 填 0 代表等项目指定。模拟不计费，实际执行前确认资源上限。</p><div class="sub" id="error"></div>${btn('set','应用预算并重置模拟','button block')}`,'单层迭代 · 预留嵌套')
+ <hr><b>Iteration budget</b><div class="grid2">${Object.keys(fields).map(k=>`<div><label for="${k}">${fields[k]}</label><input type="text" inputmode="numeric" id="${k}" value="${budget[k]}"></div>`).join('')}</div><p class="sub">Set time or tokens to 0 to defer the limit to the project. Confirm limits before a live run. Simulation is free.</p><div class="sub" id="error"></div>${btn('set','Apply budget and reset','button block')}`,'Single loop · Shared budget')
  paint()
  if(innerWidth>800){let w=$('#canvas').clientWidth-378;z=Math.min(1,w/(scale*1692));dx=-183;dy=0;transform()}
 }
@@ -309,32 +751,42 @@ function plan(){
 function save(name,data,type='application/json'){
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),15000)
 }
+
 function pack(){
- let txt=`---
+ const txt=`---
 name: ui-design-composite
-description: "用于 UI 需求澄清、视觉探索、盲测、原型、设计审批、实现与交付复核。选择此 Skill 时先核对项目授权。"
+description: "Use this Skill for UI discovery, visual exploration, blind comparison, prototyping, design review, implementation and handoff. Check project permissions before starting."
 ---
 
-# UI Design · 组合工作流草案
+# UI Design · Composite workflow draft
 
-先读 references/flow.md、references/dependencies.md 和 workflow.json。按节点 ID 使用批注，优先遵守明确锁定项。位置只用于排版，连接和审批条件由流程定义。此文档不能替代受保护环境的真实放行机制。导出内容不携带任何批准。
+Read references/flow.md, references/dependencies.md and workflow.json. Match notes to their node IDs. Preserve explicitly protected elements. Positions affect layout only. Follow the connections and gate conditions. The host environment must enforce approvals. This export carries no approvals.
 
-1. 收集 ask、prefs，完成 deps。一次询问同轮可决定的问题，给出推荐项；无法查证时说明未知。产出需求清单与验收标准，停在 g1 等待本人针对当前版本确认。
-2. g1 通过后运行 ideas 子流程。独立创作、盲测、选择、锁定、统一规范。交付 proto、spec、keyboard。必需项通过，独立评审完成后停在 g2。
-3. g2 明确批准后保存设计基线。仅实施批准范围。运行 build 子流程，所有检查须覆盖同一候选。缺证或阻塞不能通过。control 只选一个分支，按 references/flow.md 的迭代规则处理。
-4. 所有必需项通过且独立复核完成，停在 g3。用户对当前版本明确确认后才交付。正式发布另行授权。
+1. Gather the brief and preferences at ask and prefs. Resolve deps. Ask about decisions that can be made in the same round, recommend answers and identify unknowns. Prepare acceptance criteria. Stop at g1 until the owner approves the current requirements.
+2. After g1, open ideas. Explore independently, compare anonymous options, combine selected elements, lock creative choices and align the design system. Complete proto, spec and keyboard. Pass every required check, obtain an independent review and stop at g2.
+3. After explicit g2 approval, save the design baseline and implement only the approved scope. Run build against one candidate version. Missing evidence and blocked dependencies cannot count as a pass. Follow the iteration rules in references/flow.md and choose one route at control.
+4. When all required checks pass and the independent review is complete, stop at g3. Hand off only the exact version approved by the owner. Publishing requires separate authorization.
 
-没有明确批准、所需工具或独立证据时，停止依赖步骤并报告。任何修改使受影响的批准和证据失效。强约束降级必须独立提出申请，保留前后差异、影响和原因，批准后重新验收。不得篡改标准或伪造结果。`
- let refs=boards.map(([name],i)=>'# '+name+'\n\n'+Object.values(nodes).filter(n=>n.board===i).map(n=>`## ${n.id} · ${n.name} · ${n.sub}\n${n.detail}\n\n${n.out}${notes[n.id]?'\n\n负责人批注（待审） '+notes[n.id]:''}\n\n下游 ${links.filter(([a])=>a===n.id).map(([,b])=>b).join(', ')||'返回父流程'}${n.target!=null?' · 参阅 '+boards[n.target][0]:''}`).join('\n\n')).join('\n\n')
- refs+='\n\n# 控制器\n\n'+Object.entries(budget).map(([k,v])=>fields[k]+' '+(v||(['time','tokens'].includes(k)?'运行前指定':0))).join('\n')+`
+If approval, tools or independent evidence are missing, stop dependent steps and report what is missing. Changes invalidate affected approvals and evidence. Propose weaker requirements separately, document the changes, impact and reasons, then retest after approval. Never alter criteria to pass a test or fabricate results.`
+ let refs=boards.map(([name],i)=>'# '+name+'\n\n'+Object.values(nodes).filter(n=>n.board===i).map(n=>`## ${n.id} · ${n.name} · ${n.sub}\n\n${n.detail}\n\n${isGate(n.id)?'Approval criteria':'Output'} — ${n.out}${notes[n.id]?'\n\nOwner note (pending review) — '+notes[n.id]:''}\n\nNext — ${links.filter(([a])=>a===n.id).map(([,b])=>b).join(', ')||'Return to the parent workflow'}${n.target!=null?' · See '+boards[n.target][0]:''}`).join('\n\n')).join('\n\n')
+ refs+='\n\n# Iteration rules\n\n'+Object.entries(budget).map(([k,v])=>'- '+fields[k]+' — '+(v||(['time','tokens'].includes(k)?'Set before execution':0))).join('\n')+`
 
-按任务大小选择方案数量。默认三案；单案免盲测。creative 阶段允许项目按原创建议、外部参考和原稿继承组合。并行检查必须全部收齐。视觉层级为提醒，显式锁定项为必需。
-预算累积，禁止自动重置。每次记录候选、错误、证据与差异。发现退化先隔离并恢复最佳已验证的兼容版本，若无则恢复基线。预算耗尽暂停。缺证补证，依赖受阻等待，无新增退化且进展有效则继续，达到连续无改善或重复错误阈值时在限额内换策略，否则暂停。检查点不能冒充已通过的版本。检查和放行交给实施任务无权修改的独立环境；没有环境则报告 UNKNOWN。`
- let dep=`# 依赖清单 · 未包入第三方 Skill 或凭据\n\nGrill Me 做需求访谈，UI/UX Pro Max 提供底线与最终规范，Frontend Design 探索创意。分别核验来源、版本、权限和可用性。\n\n可选工具包括 Figma 或本地 HTML、Codex 或授权实现者、GitHub Actions 或隔离验证环境。独立评审必须由独立角色承担。工具图标为角色映射，不代表已连接。\n\n缺失组件时列出来源、安装范围、替代和跳过的影响。经授权再下载，脚本、权限和付费需单独确认。参考图和锁定资产由项目按需提供。`
+Scale the number of options to the task. Start with three for important pages. Skip blind comparison for a single option. Explore original ideas, external references and an existing baseline as appropriate. Collect all required parallel results. Visual hierarchy is advisory. Protected elements are mandatory.
+
+Carry the budget across rounds. Never reset counters automatically. Record each candidate, failure, test result and diff. Isolate regressions and restore the best verified compatible version, or the baseline if none exists. Pause when the budget runs out. Collect missing evidence and wait for blocked dependencies. Continue when there is progress without a regression. Change strategy within budget when repeated errors or stalls reach their threshold. Otherwise pause. A checkpoint is not an approved release. Verification and release controls must run in an independent environment the implementer cannot modify. Report UNKNOWN if no such environment is available.`
+ const dep=`# Dependencies
+
+The package contains no third-party Skills or credentials.
+
+Use Grill Me to clarify the brief, UI/UX Pro Max for initial constraints and final standards, and Frontend Design for original exploration. Verify the source, version, permissions and availability of each dependency.
+
+Use Figma or local HTML for prototyping, Codex or an authorized implementer for building, and GitHub Actions or another isolated runner for testing. Assign an independent reviewer. Tool icons indicate roles only.
+
+If a component is missing, explain the source, installation scope, alternatives and consequences of skipping it. Ask before downloading. Obtain separate approval for scripts, access changes and paid usage. The project supplies reference images and protected assets as needed.`
  const out={'SKILL.md':txt,'references/flow.md':refs,'references/dependencies.md':dep,'workflow.json':JSON.stringify(plan(),null,2)}
  save('ui-design-composite.zip',zip(Object.fromEntries(Object.entries(out).map(([k,v])=>['ui-design-composite/'+k,v]))),'application/zip')
 }
-function exporting(){drawer('导出 Skill 草案','download',`<p>保存组合指令、依赖说明、节点批注与区域预算。三道审批均为空，模拟结果不导出。</p><div class="tint">ui-design-composite/<br>　SKILL.md<br>　references/flow.md<br>　references/dependencies.md<br>　workflow.json</div><p>不包含第三方 Skill、密钥、实际验证器或运行授权。JSON 也可以重新导入本画布。</p>${btn('pack','下载 Skill ZIP','button hot block')}${btn('json','仅保存编排 JSON','button block')}`)}
+function exporting(){drawer('Export Skill draft','download',`<p>Save the workflow instructions, dependencies, node notes and budget. All three gates remain pending. Simulation history stays out of the export.</p><div class="tint">ui-design-composite/<br>&emsp;SKILL.md<br>&emsp;references/flow.md<br>&emsp;references/dependencies.md<br>&emsp;workflow.json</div><p>The package excludes external Skills, credentials, live validators and authorization. Reopen the JSON file in this canvas to continue editing.</p>${btn('pack','Download Skill ZIP','button hot block')}${btn('json','Save workflow JSON','button block')}`)}
 
 ;
 
@@ -355,13 +807,13 @@ function act(key){
  if(['cursor','note','hand'].includes(a)){tool=a;closeDrawer();controls();return}
  if(a==='undo'&&past.length){future.push(state());restore(past.pop());return}
  if(a==='redo'&&future.length){past.push(state());restore(future.pop());return}
- if(a==='savememo'||a==='clear'){snapshot();let v=$('#memo').value.trim();if(a==='clear'||!v)delete notes[k];else notes[k]=v;closeDrawer();fit();toast('已更新 '+nodes[k].name+' 的批注');return}
+ if(a==='savememo'||a==='clear'){snapshot();let v=$('#memo').value.trim();if(a==='clear'||!v)delete notes[k];else notes[k]=v;closeDrawer();fit();toast('Updated note for '+nodes[k].name+'.');return}
  if(a==='sim')return simulate()
  if(a==='case'){choose(k);simulate();return}
  if(a==='restart'){restart();simulate();return}
  if(a==='set'){
-  let q={};for(let f in budget){let v=$('#'+f).value.trim(),min=['pivots','time','tokens'].includes(f)?0:1;if(!/^\d{1,9}$/.test(v)||+v<min){$('#error').textContent=fields[f]+' 需要大于等于 '+min+' 的整数';return}q[f]=+v}
-  snapshot();Object.assign(budget,q);restart();simulate();toast('预算已更新');return
+  let q={};for(let f in budget){let v=$('#'+f).value.trim(),min=['pivots','time','tokens'].includes(f)?0:1;if(!/^\d{1,9}$/.test(v)||+v<min){$('#error').textContent=fields[f]+' must be a whole number of at least '+min+'.';return}q[f]=+v}
+  snapshot();Object.assign(budget,q);restart();simulate();toast('Budget updated');return
  }
  if(a==='info')return info()
  if(a==='export')return exporting()
@@ -382,8 +834,8 @@ $('#uploader').onchange=async e=>{
  }
  s.notes={};for(let [id,v] of Object.entries(q.notes)){if(!Object.hasOwn(nodes,id)||typeof v!=='string'||v.length>240)throw Error();s.notes[id]=v}
  for(let f in budget){let v=q.budget[f];if(!Number.isInteger(v)||v<(['pivots','time','tokens'].includes(f)?0:1)||v>999999999)throw Error();s.budget[f]=v}
- snapshot();restore(JSON.stringify(s));go(0);toast('已导入布局、预算和批注。未载入审批。')
- }catch{toast('导入失败，请选择同版导出的原始编排 JSON')}
+ snapshot();restore(JSON.stringify(s));go(0);toast('Layout, budget and notes imported. No approvals were loaded.')
+ }catch{toast('Import failed. Choose a workflow JSON file exported from this English version.')}
 }
 document.addEventListener('input',e=>{if(e.target.matches('.shelf input'))bucket()})
 let recent={id:'',t:0}
