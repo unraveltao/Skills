@@ -117,6 +117,7 @@ def compose(root, policy, plan):
     require(all(isinstance(v, str) and 0 < len(v.strip()) <= 2000 for v in notes.values()), "empty note")
     require(isinstance(selected, list) and len(set(selected)) == len(selected)
             and set(policy["required"]) <= set(selected) <= set(candidates), "reuse denied or required check lost")
+    require(len(locks) == len(set(locks)), "duplicate lock")
     require(isinstance(plan["edges"], list) and all(isinstance(e, list) and len(e) == 2
             for e in plan["edges"]), "invalid edges")
     graph(flow, plan["edges"])
@@ -174,8 +175,9 @@ def archive(root, policy, plan, revision):
     return buf.getvalue()
 
 
-def evidence(flow, path):
+def evidence(flow, path, package_digest):
     data = parse(path.read_bytes())
+    require(data.get("packageSHA256") == package_digest, "wrong composition revision")
     gate, rev, checks = data["gate"], data["revision"], data["checks"]
     require(type(gate) is int and gate in (1, 2) and isinstance(rev, str) and rev.strip()
             and isinstance(checks, dict), "invalid evidence manifest")
@@ -206,6 +208,14 @@ def evidence(flow, path):
 
     for key in required:
         inspect(key, checks.get(key), rev)
+    # A passing dependent cannot repair a missing or failed prerequisite.
+    after = {m["id"]: m["after"] for m in flow["modules"] if m["id"] in required}
+    for key in TopologicalSorter({k: [v] if v else [] for k, v in after.items()}).static_order():
+        if key not in failed + missing:
+            if after[key] in failed:
+                failed.append(key)
+            elif after[key] in missing:
+                missing.append(key)
     if gate == 2:
         inspect("designApproval", data.get("designApproval"), data.get("designRevision"))
     return dict(status="FAIL" if failed else "UNKNOWN" if missing else "PASS",
@@ -237,10 +247,11 @@ def transact(db, args, policy):
         db.commit()
         return dict(revision=rev+1, policySHA256=token, approvals=[])
     require(rev > 0, "nothing to export")
-    if args.action == "evidence":
-        _, flow, _ = compose(args.root, policy, old)
-        return evidence(flow, args.manifest)
     data = archive(args.root, policy, old, rev)
+    if args.action == "evidence":
+        with zipfile.ZipFile(io.BytesIO(data)) as z:
+            flow = parse(z.read(policy["base"] + "/references/workflow.json"))
+        return evidence(flow, args.manifest, digest(data))
     if args.action == "export":
         with args.zip.open("xb") as target:
             target.write(data)

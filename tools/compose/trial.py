@@ -116,6 +116,22 @@ def run(root, tmp, out, codex):
     cli("verify", again, "--base", "3", want="FAIL", reason="mismatch")
     assert not sentinel.exists()
     observe("A08 archive SHA256", export["sha256"])
+    # The offline kit reproduces the reviewed archive without the checkout or live services.
+    kit = out/"cli"
+    kit.mkdir()
+    for item in ("compose.py","profile.json","plan.json","ACCEPTANCE.md","README.md"):
+        shutil.copy(HERE/item,kit/item)
+    write(kit/"manual.json",manual)
+    for item in json.loads((kit/"profile.json").read_bytes())["blobs"]:
+        dst = kit/"inputs"/item
+        dst.parent.mkdir(parents=True,exist_ok=True)
+        shutil.copy(sources/item,dst)
+    shutil.copy(sources/"LICENSE",kit/"LICENSE")
+    offline = [PY, "compose.py", "--root", "inputs", "--db", str(tmp/"offline.db")]
+    for n, plan_path in enumerate(("plan.json","manual.json","manual.json")):
+        subprocess.run([*offline,"apply",plan_path,"--base",str(n)],cwd=kit,check=True)
+    subprocess.run([*offline,"verify","../ui-design.zip","--base","3"],cwd=kit,check=True)
+    observe("A08 offline reconstruction", "byte-identical")
     wd = tmp/"clean"
     wd.mkdir()
     subprocess.run(["git","init","-q"],cwd=wd,check=True)
@@ -147,7 +163,7 @@ def run(root, tmp, out, codex):
                     sha256=hashlib.sha256((out/file).read_bytes()).hexdigest())
 
     def check(name, manifest, expected, blocked):
-        path = write(out/(name+".json"),manifest)
+        path = write(out/(name+".json"),dict(manifest,packageSHA256=export["sha256"]))
         local = cli("evidence", path, "--base", "3", want=expected)
         proc = subprocess.run([PY,"-I",base/"scripts/check.py",path],cwd=base,capture_output=True)
         result = json.loads(proc.stdout)
@@ -169,7 +185,13 @@ def run(root, tmp, out, codex):
     check("bad-digest",dict(design,checks=dict(records,m3=dict(records["m3"],sha256="0"*64))),"FAIL",["m3"])
     check("wrong-version",dict(design,checks=dict(records,m3=dict(records["m3"],revision="old"))),"FAIL",["m3"])
     check("outside",dict(design,checks=dict(records,m3=dict(records["m3"],file="../other"))),"FAIL",["m3"])
+    check("prerequisite",dict(design,checks=dict(records,m1=dict(status="fail"))),
+          "FAIL",["m1","m2","m3","mix5","mix7"])
+    stale_package = write(out/"different-package.json",dict(design,packageSHA256="0"*64))
+    cli("evidence",stale_package,"--base","3",want="FAIL",reason="wrong composition")
+    observe("A07 evidence for another archive","FAIL")
     actual = check("design", design, "PASS", [])
+    subprocess.run([*offline,"evidence","../design.json","--base","3"],cwd=kit,check=True)
     assert actual["advisory"] == ["m4"]
     check("delivery-pending",dict(gate=2,revision="no-build",checks={}),"UNKNOWN",
           ["m5","m6","m7","m9","designApproval"])

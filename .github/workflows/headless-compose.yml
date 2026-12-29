@@ -31,7 +31,21 @@ jobs:
           npm install --ignore-scripts --no-fund --no-audit --fetch-retries=1 playwright-core@1.55.0 @openai/codex@0.180.0
       - name: Verify composition and reopen portable export
         run: python3 -u tools/compose/trial.py fixtures review tools/compose/node_modules/.bin/codex
-      - uses: actions/upload-artifact@v4
+      - name: Summarize checks for review
+        run: |
+          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          from pathlib import Path
+          result = json.loads(Path('review/results.json').read_text())
+          print('## UI Design headless trial')
+          print('Design awaits owner review. Delivery is blocked. No model request or approvals.')
+          print()
+          print('| Case | Observation |')
+          print('| --- | --- |')
+          for row in result['observations']:
+              print('|',row['case'],'|',row['observed'],'|')
+          PY
+      - uses: actions/upload-artifact@v6
         with:
           name: ui-design-headless-review
           path: review/
