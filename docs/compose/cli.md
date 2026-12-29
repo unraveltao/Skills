@@ -34,6 +34,8 @@ In the portable review build, `uskill.cmd open --home` serves the home page and 
 
 ## Migration and verification
 
+Use [read-only Skill review](review.md) to preserve a Markdown source, compare external suggestions and track unmapped passages. Review files have their own schema. They cannot activate a dependency or grant approval.
+
 Use `migrate input.json --out new-folder` for a recognized source schema. Keep original.json, report.json and workflow.json together. The legacy CLI plan is not itself a workflow. See [the protocol](protocol.md).
 
 The full ZIP includes an editable workflow. The light copy is readable independently and excludes editable JSON. Neither can install third-party packages, authenticate reviewers or enforce approvals. Standalone verification of a full ZIP tests internal consistency. Add `--workflow` to match exact expected bytes. Re-extract the package in an isolated project for discovery. Discovery, model execution and owner acceptance are separate events.

@@ -1,5 +1,6 @@
 import {mkdirSync} from 'node:fs'
 import {join} from 'node:path'
+import {applyCorrections,attachProposal,effectiveRules,readReview,reviewMarkdown} from '../src/compose/review.ts'
 import {applyChanges, canonical, createPackage, createWorkflow, decode, importWorkflow, maxArchiveBytes,
   parseJSON, planStage, readPackage, Rejected, requireThat, revise, serialize, tally, verifyPackage} from '../src/compose/index.ts'
 import {bytes,sha256,update,workflowFile,writeNew} from './io.ts'
@@ -12,6 +13,8 @@ Usage
   uskill read WORKFLOW [--out NEW-FILE]
   uskill validate WORKFLOW
   uskill migrate LEGACY-JSON --out NEW-DIRECTORY
+  uskill review SKILL.md --source LOCATOR --source-version VERSION --license NAME --out NEW.json
+  uskill review REVIEW.json [--proposal FILE] [--corrections FILE] --out NEW.json
   uskill apply FILE --base REVISION --patch EDITS.json
   uskill restore FILE --base REVISION --from SNAPSHOT.json
   uskill plan WORKFLOW --stage 0|1|2|3
@@ -25,12 +28,14 @@ Use read --out to copy A to B. Apply and restore require the observed revision
 and atomically replace only the selected working copy. Keep an original copy.
 Edits are a JSON array, for example [{"op":"title","value":"Review copy"}].
 Verify a light package with its source workflow. No command grants approval.
+Review reads inert Markdown or rechecks a saved review. It never follows links.
 Open starts a local static server. Ctrl+C stops it. Use --port 0 for a free port.
 All commands except help produce JSON. No model call or third-party install.
 Exit 0 PASS, 1 FAIL, 2 ERROR, 3 UNKNOWN, 4 BLOCKED.`
 class Usage extends Error {}
 const exitCodes:Record<string,number>={PASS:0,FAIL:1,ERROR:2,UNKNOWN:3,BLOCKED:4}
 const specs:Record<string,string[]>={new:['template','out'],read:['out'],validate:[],migrate:['out'],
+  review:['source','source-version','license','proposal','corrections','out'],
   apply:['base','patch'],restore:['base','from'],plan:['stage'],export:['mode','out'],
   verify:['mode','workflow'],evidence:['manifest'],open:['port','home','no-browser']}
 
@@ -72,6 +77,22 @@ async function run(args:string[]):Promise<Record<string,unknown>> {
   const {cmd,need,file,flags,integer}=argsFor(args)
   const mode=flags.get('mode')??'full'
   if(cmd==='open') return preview(flags.has('port')?integer('port',65535):4178,flags.has('home'),flags.has('no-browser'))
+  if(cmd==='review') {
+    const out=need('out')
+    const markdown=/\.md$/i.test(file)
+    if(!markdown&&!/\.json$/i.test(file))throw new Usage('Choose a .md Skill or .json review')
+    if(!markdown&&['source','source-version','license'].some(k=>flags.has(k)))
+      throw new Usage('Reopen the original Markdown to change provenance')
+    const raw=decode(bytes(file))
+    let review=markdown?await reviewMarkdown(raw,{locator:need('source'),version:need('source-version'),license:need('license')}):await readReview(raw)
+    if(flags.has('proposal'))review=attachProposal(review,parseJSON(decode(bytes(need('proposal')))))
+    if(flags.has('corrections'))review=applyCorrections(review,parseJSON(decode(bytes(need('corrections')))))
+    const data=canonical(review)
+    writeNew(out,data)
+    return {sourceSHA256:review.source.sha256,sha256:sha256(data),explicit:review.explicit.length,
+      candidates:effectiveRules(review).length,uncovered:review.uncovered,references:review.references,
+      warnings:review.warnings,installed:false,modelCalls:[],toolCalls:[]}
+  }
   if(cmd==='new') {
     const profile=need('template')
     if(profile!=='ui-design' && profile!=='blank')throw new Usage('Use blank or ui-design')

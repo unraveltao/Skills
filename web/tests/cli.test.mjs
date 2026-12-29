@@ -136,3 +136,33 @@ test('legacy migration writes the original bytes and a report without updating t
   assert.equal(run(0,'validate','migration/workflow.json').revision,0)
   assert.deepEqual(read('old.json'),old)
 })
+
+test('read-only Skill comparison reopens exactly and rejects invented approval or actions',()=>{
+  const text='\ufeff# Audit\r\n\r\nCheck an accessible name.\r\n'
+  write('SKILL.md',text)
+  const flags=['--source','example/SKILL.md','--license','unknown','--source-version','v1']
+  const r=run(0,'review','SKILL.md',...flags,'--out','raw.json')
+  assert.equal(r.sourceSHA256,hash(text))
+  assert.equal(r.installed,false)
+  assert.deepEqual(r.uncovered,['p1','p3'])
+  assert(r.warnings.some(w=>w.includes('license')))
+  const rule={id:'name',title:'Check the name',body:'Inspect the control.',parts:['p3']}
+  const data={schema:'unravel-rule-proposal/1',sourceSHA256:r.sourceSHA256,author:'Fixture',rules:[rule]}
+  write('proposal.json',data)
+  write('fixes.json',{schema:'unravel-corrections/1',sourceSHA256:r.sourceSHA256,rules:[{...rule,body:'Test from the keyboard.'}]})
+  const accepted=run(0,'review','raw.json','--proposal','proposal.json','--corrections','fixes.json','--out','review.json')
+  assert.deepEqual(accepted.uncovered,['p1'])
+  const result=JSON.parse(read('review.json'))
+  assert.deepEqual(result.proposal,data)
+  assert.equal(result.corrections[0].body,'Test from the keyboard.')
+  assert.equal(result.source.text,text)
+  run(0,'review','review.json','--out','again.json')
+  assert.deepEqual(read('review.json'),read('again.json'))
+  run(2,'review','review.json','--out','review.json')
+  write('forged.json',{...result,authorized:true})
+  run(1,'review','forged.json','--out','unexpected.json')
+  write('action.json',{...data,execute:true})
+  run(1,'review','raw.json','--proposal','action.json','--out','unexpected.json')
+  assert(!fs.existsSync(path.join(cwd,'unexpected.json')))
+  assert.equal(read('SKILL.md').toString(),text)
+})
