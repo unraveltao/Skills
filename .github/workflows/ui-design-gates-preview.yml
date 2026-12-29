@@ -1,7 +1,7 @@
-name: UI Design gate preview
+name: UI Design export
 on:
   push:
-    branches: ['preview/gate-review-99']
+    branches: ['preview/ui-design-export-99']
 permissions:
   contents: read
 jobs:
@@ -12,12 +12,14 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-          sparse-checkout: docs/workflow-design
+          sparse-checkout: |
+            docs/workflow-design
+            skills/ui-design
       - name: Check the offline HTML in Chrome
         run: |
           mkdir sample
           cp docs/workflow-design/ui-gates.html sample/index.html
-          npm install --ignore-scripts --no-fund --no-audit --fetch-retries=1 playwright-core@1.55.0 @fontsource-variable/inter@5 @fontsource/caveat@5 lucide-static@0.468.0
+          npm install --ignore-scripts --no-fund --no-audit --fetch-retries=1 fflate@0.8.2 @openai/codex@latest playwright-core@1.55.0 @fontsource-variable/inter@5 @fontsource/caveat@5 lucide-static@0.468.0
           node --input-type=module <<'JS'
           import {chromium} from 'playwright-core';
           import {pathToFileURL} from 'node:url';
@@ -27,8 +29,9 @@ jobs:
           const lib={pin:'pin',grip:'grip-vertical',side:'panel-left',trash:'trash-2',search:'search',cursor:'mouse-pointer-2',hand:'hand',down:'chevron-down',note:'pencil-line',undo:'undo-2',redo:'redo-2',grid:'blocks',folder:'folder-open',fit:'scan',import:'file-up',download:'download',lock:'lock-keyhole',open:'lock-keyhole-open',chat:'messages-square',pen:'pencil',doc:'file-text',person:'user-round',diff:'split-square-horizontal',flow:'workflow',play:'play',screen:'panels-top-left',spark:'bot',settings:'sliders-horizontal',reset:'rotate-ccw',eye:'eye',key:'keyboard',layers:'layers',yes:'check',no:'x',back:'arrow-left',next:'arrow-right',alert:'triangle-alert'};
           const out={};for(const [key,name] of Object.entries(lib)){const p='node_modules/lucide-static/icons/'+name+'.svg'; if(fs.existsSync(p))out[key]=read(p).split(/<svg[^>]*>/)[1].split('</svg>')[0];else console.log('Fallback icon',name)}
           h=h.replace('/*LUCIDE*/{}',()=>JSON.stringify(out));
+          h=h.replace('/*ZIP_RUNTIME*/',()=>read('node_modules/fflate/umd/index.js')+'\n');
           fs.writeFileSync('sample/index.html',h);
-          for(const name of ['@fontsource-variable/inter','@fontsource/caveat','lucide-static']){
+          for(const name of ['@fontsource-variable/inter','@fontsource/caveat','lucide-static','fflate']){
             const dir='node_modules/'+name+'/',license=fs.readdirSync(dir).find(f=>/^LICENSE|^OFL/i.test(f));if(license)fs.copyFileSync(dir+license,'sample/'+name.split('/').at(-1)+'-license.txt');
           }
           const browser=await chromium.launch({channel:'chrome',headless:true});
@@ -44,208 +47,110 @@ jobs:
           };
           await page.goto(pathToFileURL('sample/index.html').href);
           await page.evaluate(()=>document.fonts.ready);
-          const point=async(x,y)=>page.evaluate(([x,y])=>{let r=$('world').getBoundingClientRect();return [r.left+x*base*zoom,r.top+y*base*zoom]},[x,y]);
-          const at=async k=>{const el=l(k);await el.scrollIntoViewIfNeeded();const r=await el.boundingBox();return [r.x+r.width/2,r.y+r.height/2]};
-          const drag=async(k,pic,end)=>{let [x,y]=await at(k);await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(...end,{steps:12});if(pic)await snap(pic);await page.mouse.up();await page.waitForTimeout(100)};
-          const connect=async(a,b)=>drag('out:'+a,'',await at('in:'+b));
-          await snap('library',false);
-          await drag('part:2','',await point(580,616));
-          const kid=await page.evaluate(()=>graph.blocks.at(-1).id);
-          check(await page.evaluate(()=>graph.blocks.length===11&&graph.blocks.at(-1).title==='Keyboard path'),'add a Skill by dragging');
-          await connect('node-wireframe',kid);
-          check(await page.evaluate(()=>graph.links.length===15),'connect output to new input');
-          await page.waitForTimeout(150);
-          await drag('out:'+kid,'',await at('in:g1'));
-          check(await page.evaluate(()=>graph.links.length===16),'connect to first gate');
-          await snap('linked',false);
-          await connect('node-wireframe',kid);await connect(kid,'node-wireframe');await connect(kid,'node-release');
-          check(await page.evaluate(()=>graph.links.length===16),'duplicate, cycle and gate bypass refused');
-          await page.waitForTimeout(150);
-          await click('pin:node-wireframe');await snap('notes',false);await click('context');await snap('aiview',false);
-          await click('close');await drag('part:16','',await point(110,616));
-          check(await page.evaluate(()=>graph.blocks.at(-1).title==='Linear'),'add a tool');
-          const tool=await page.evaluate(()=>graph.blocks.at(-1).id);await click('out:'+tool);await click('in:node-wireframe');
-          check(await page.evaluate(()=>graph.links.length===17),'tap to connect');
-          await drag('part:2','',await point(340,610));
-          const other=await page.evaluate(()=>graph.blocks.at(-1).id);
-          await click('node:'+kid);await click('newnote');await page.locator('#annotation').fill('Verify keyboard focus after swapping.');await select('type','decision');await click('updateNote');
-          await click('props');await page.locator('#rename').fill('Focus check');await click('rename');
-          await click('close');await drag('node:'+kid,'',await point(558,686));
-          check(await page.evaluate(([a,b])=>block(a).title==='Focus check'&&block(a).y>660&&notesFor(a).length===1&&!notesFor(b).length,[kid,other]),'ID survives move and rename. Duplicate stays clean');
-          await click('node:'+kid);await click('remove');
-          check(await page.evaluate(([a,b])=>!block(a)&&!notesFor(a).length&&!notesFor(b).length&&!inList(a).length&&!outList(a).length,[kid,other]),'no orphaned note or link on deletion');
-          await click('undo');await click('export');
-          const [d]=await Promise.all([page.waitForEvent('download'),click('save')]);
-          const j=JSON.parse(fs.readFileSync(await d.path()));fs.copyFileSync(await d.path(),'sample/example.workflow.json');
-          check(j.annotations[1].targetId===kid&&j.edges.length===17,'export after undo');
-          await page.reload();await page.locator('#jsonfile').setInputFiles({name:'draft.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(j))});await click('restore');
-          check(await page.evaluate(id=>notesFor(id).length===1&&outList(id)[0].to==='g1'&&block(id).title==='Focus check'&&!owner.some(Boolean),kid),'restored decisions and links without approval');
-          await click('node:'+kid);await click('context');
-          const [handoff]=await Promise.all([page.waitForEvent('download'),click('sendNote')]);const ctx=JSON.parse(fs.readFileSync(await handoff.path()));
-          check(ctx.node.id===kid&&ctx.annotations[0].targetId===kid&&ctx.annotations[0].inputs[0]==='node-wireframe','node-only AI handoff');
-          fs.copyFileSync(await handoff.path(),'sample/example.context.json');
-          await page.reload();
-          await page.locator('#files').setInputFiles([{name:'one.md',mimeType:'text/markdown',buffer:Buffer.from('# First\n## Audit\nUse only the keyboard\n## Review\nCheck the mockup')}]);
-          await page.waitForFunction(()=>mods.length===11);
-          await drag('part:9','',await point(584,625));check(await page.evaluate(()=>graph.blocks.at(-1).body==='Use only the keyboard'),'drag imported Markdown section');
-          await page.reload();await click('gate:0');await click('sim');await click('approve');await click('nextgate');
-          check(await l('approve').isDisabled(),'failed comparison still blocks the delivery gate');
-          await page.reload();await click('menu');await click('blank');await click('blankOk');await click('part:2');
-          check(await page.evaluate(()=>graph.blocks.length===1&&!graph.links.length),'compose on a fresh canvas');
-          await page.setViewportSize({width:390,height:844});await page.reload();await click('shelf');await click('part:1');
-          check(await page.evaluate(()=>graph.blocks.length===11),'add by tapping on mobile');
-          await page.setViewportSize({width:1672,height:955});await page.reload();
-          const frame=async(a,b)=>{
-            await page.mouse.move(...await point(...a));await page.mouse.down();await page.mouse.move(...await point(...b),{steps:15});await page.mouse.up();await page.waitForTimeout(130)
-          };
-          await frame([215,91],[700,530]);
-          check(await page.evaluate(()=>multi.length===3&&multi.includes('node-wireframe')),'marquee selects exactly three steps');
-          
-          await click('pack');await page.fill('#packname','Design kit');await snap('create',false);await click('packOK');
-          const getPack=()=>page.evaluate(()=>graph.blocks.filter(b=>b.skillFlow).map(b=>b.id));
-          let [pid]=await getPack();
-          check(await page.evaluate(id=>book.length===1&&graph.blocks.length===8&&inList(id).length===2&&outList(id).length===1&&outList(id)[0].to==='g1'&&block(id).skillFlow.notes[0].targetId==='node-wireframe'&&block(id).skillFlow.links.length===5,pid),'internal notes and branches preserved, outside edges rerouted through gate');
-          await click('undo');check(await page.evaluate(()=>graph.blocks.length===10&&graph.notes.length===1&&book.length===1),'undo restores nodes while retaining reusable template');
-          await click('redo');await page.waitForTimeout(150);
-          const part=()=>page.evaluate(()=>libraryData().findIndex(b=>b.skillFlow));
-          await drag('part:'+await part(),'',await point(1100,618));
-          const second=(await getPack())[1];
-          check(await page.evaluate(id=>{const f=block(id).skillFlow;return f.blocks.every(b=>!book[0].skillFlow.blocks.some(n=>n.id===b.id))&&f.notes[0].targetId===f.blocks.find(b=>b.title==='Wireframe').id},second),'dragged copy has new IDs and remapped note');
-          await connect('node-build',second);await connect(second,'g2');
-          await l('node:'+second).dblclick();await page.waitForFunction(()=>!!insideSkill);
-          check(await page.evaluate(id=>insideSkill.id===id&&graph.blocks.length===5,second),'double click opens the correct instance');
-          const step=title=>page.evaluate(t=>graph.blocks.find(b=>b.title===t).id,title);
-          const proto=await step('Prototype'),wire=await step('Wireframe'),exit=await step('Output');
-          await click('node:'+proto);await page.fill('#rename','Mobile UI');await click('rename');await click('close');
-          await page.waitForTimeout(150);
-          await drag('part:2','',await point(580,600));const keyboard=await step('Keyboard path');
-          await click('finish');check(await page.evaluate(()=>!!insideSkill),'disconnected step blocks save');
-          await connect(wire,keyboard);await connect(keyboard,exit);
-          await page.waitForTimeout(150);await click('fit');
-          await click('finish');
-          check(await page.evaluate(([p,q])=>!insideSkill&&block(q).skillFlow.blocks.length===6&&block(q).skillFlow.blocks.some(b=>b.title==='Mobile UI')&&block(p).skillFlow.blocks.length===5&&block(p).skillFlow.blocks.some(b=>b.title==='Prototype')&&book[0].skillFlow.blocks.some(b=>b.title==='Prototype')&&inList(q)[0].from==='node-build'&&outList(q)[0].to==='g2',[pid,second]),'saved edits affect only one copy and keep both external routes');
-          await page.waitForTimeout(150);
-          await click('node:'+second);await click('saveCopy');await page.fill('#packname','Mobile kit');await click('copyOK');
-          await click('export');const [file]=await Promise.all([page.waitForEvent('download'),click('save')]);const packed=JSON.parse(fs.readFileSync(await file.path()));fs.copyFileSync(await file.path(),'sample/Design-kit.workflow.json');
-          check(packed.mySkills.length===2&&packed.nodes.some(n=>n.id===second&&n.skillFlow.notes.length===1),'export carries the reusable templates and both copies');
-          await page.reload();check(await page.evaluate(()=>book.length===2&&book[0].title==='Mobile kit'),'library survives same browser reload');
-          await click('menu');await click('blank');await click('blankOk');await drag('part:'+await part(),'',await point(495,295));
-          check(await page.evaluate(()=>graph.blocks.length===1&&graph.blocks[0].skillFlow.blocks.length===6),'reuse edited template on a new canvas');
-          await page.evaluate(()=>localStorage.clear());await page.reload();await page.locator('#jsonfile').setInputFiles(await file.path());await click('restore');
-          check(await page.evaluate(id=>book.length===2&&block(id).skillFlow.blocks.length===6&&block(id).skillFlow.links.length===7&&!owner.some(Boolean),second),'JSON restores nested graphs into an empty library without approvals');
-          await l('node:'+second).dblclick();await page.waitForFunction(()=>!!insideSkill);await click('part:1');await click('discard');await click('discardOK');
-          check(await page.evaluate(id=>!insideSkill&&block(id).skillFlow.blocks.length===6,second),'cancel leaves instance untouched');
-          await frame([155,80],[1050,550]);await click('pack');
-          check(await page.evaluate(()=>!$('box').open&&graph.blocks.length===9),'nested or cross-gate selection refused');
-          await page.reload();await frame([453,88],[1029,555]);await click('pack');
-          check(await page.evaluate(()=>!$('box').open&&$('toast').textContent.includes('approval gate')),'cross-gate grouping refused on original flow');
-          await page.keyboard.press('Escape');await page.keyboard.down('Shift');await click('node:node-spec');await click('node:node-prototype');await page.keyboard.up('Shift');
-          check(await page.evaluate(()=>multi.length===2),'shift-click selection');
-          const seed={graph:{blocks:packed.nodes,links:packed.edges,notes:packed.annotations},book:packed.mySkills};
-          const demo=h.replace('const demoSeed=null;',()=> 'const demoSeed='+JSON.stringify(seed).replaceAll('<','\\u003c')+';');
-          fs.writeFileSync('sample/Design-kit.html',demo);
-          await page.goto(pathToFileURL('sample/Design-kit.html').href);await page.evaluate(()=>document.fonts.ready);
-          check(await page.evaluate(()=>book.length===2&&graph.blocks.filter(b=>b.skillFlow).length===2),'ready-to-open demo shows a three-step and a four-step copy');
-          await l('node:'+second).dblclick();await page.waitForFunction(()=>!!insideSkill);
-          check(await page.evaluate(()=>graph.blocks.some(b=>b.title==='Keyboard path')&&graph.notes.length===1),'bundled demo opens directly into the edited branch on double click');
-          const original=packed.mySkills.find(t=>t.key===packed.nodes.find(n=>n.id===pid).key);
-          const incoming=structuredClone(original.skillFlow);
-          const entry=incoming.blocks.find(b=>b.title==='Wireframe'),exitPort=incoming.blocks.find(b=>b.boundary==='out');
-          incoming.blocks.find(b=>b.title==='Prototype').title='Responsive UI';
-          incoming.blocks.find(b=>b.title==='DESIGN.md').body+=' Include empty, loading and error states.';
-          incoming.blocks.push({id:'contrast-11',title:'Contrast check',kind:'skill',icon:'eye',source:'UI Design',body:'Check text contrast in light and dark themes before handoff.',x:580,y:600});
-          incoming.links.push({id:'contrast-in',from:entry.id,to:'contrast-11'},{id:'contrast-out',from:'contrast-11',to:exitPort.id});
-          const release={format:'unravel.skill-release.1',key:original.key,old:'1.0',version:'1.1',base:original.skillFlow,next:incoming};
-          fs.writeFileSync('sample/Design-kit-update.json',JSON.stringify(release,null,2));
-          const reviewPage=h.replace('const demoSeed=null;',()=> 'const demoSeed='+JSON.stringify({...seed,release}).replaceAll('<','\\u003c')+';');
-          fs.writeFileSync('sample/Review-updates.html',reviewPage);
-          await page.goto(pathToFileURL('sample/Review-updates.html').href);await page.evaluate(()=>document.fonts.ready);
-          check(await page.evaluate(()=>changedCopies().length===2&&changedCopies().filter(b=>delta(b).some(v=>v.conflict)).length===1),'same origin yields one conflict only on the customized copy');
-          await click('updates');
-          check(await page.evaluate(id=>review.b.id===id&&review.items.length===3&&review.items[0].old.title==='Prototype'&&review.items[0].mine.title==='Mobile UI'&&review.items[0].n.title==='Responsive UI'&&$('reviewApply').disabled,second),'three-way comparison is correct, no implicit decisions');
-          const before=await page.evaluate(()=>JSON.stringify(graph));
-          await click('toggle:1');await click('toggle:2');await click('focusChange:0');
-          await click('choose:mine');await click('dismissReview');
-          check(await page.evaluate(()=>JSON.stringify(graph))===before,'cancel leaves original graph intact');
-          await click('updates:'+second);await click('toggle:1');await click('applyUpdate');
-          check(await page.evaluate(id=>{let b=block(id);return b.skillFlow.blocks.some(n=>n.title==='DESIGN.md'&&n.body.includes('loading'))&&delta(b).length===2&&delta(b)[0].conflict&&b.source==='4 steps'},second),'apply one safe field with conflict and branch left pending');
-          await click('rollBack');check(await page.evaluate(()=>JSON.stringify(graph))===before,'one-click undo restores exact pre-update graph');
-          await click('updates');await click('toggle:2');await click('toggle:1');await click('focusChange:0');await click('choose:custom');
-          check(await l('applyUpdate').isDisabled(),'empty custom resolution blocks apply');
-          await page.fill('#customValue','Mobile-first UI');await click('applyUpdate');
-          check(await page.evaluate(([a,b])=>{let f=block(b).skillFlow;return !delta(block(b)).length&&delta(block(a)).length===3&&block(b).source==='5 steps'&&f.blocks.some(n=>n.title==='Mobile-first UI')&&f.blocks.some(n=>n.title==='Keyboard path')&&f.notes[0].targetId===f.blocks.find(n=>n.title==='Wireframe').id&&f.links.length===9&&book.find(t=>t.key===block(a).key).skillFlow.blocks.length===5},[pid,second]),'new step and custom title preserve local branches, notes, template and sibling');
-          await click('ack');await l('node:'+second).dblclick();await page.waitForFunction(()=>!!insideSkill);
-          await click('finish');await click('export');
-          const [d5]=await Promise.all([page.waitForEvent('download'),click('save')]);fs.copyFileSync(await d5.path(),'sample/Reviewed.workflow.json');
-          await page.reload();await page.locator('#jsonfile').setInputFiles(await d5.path());await click('restore');
-          check(await page.evaluate(([a,b])=>delta(block(a)).length===3&&!delta(block(b)).length&&!owner.some(Boolean),[pid,second]),'export retains selective resolutions on reload without approvals');
-          await page.reload();await click('updates');await click('choose:mine');await click('applyUpdate');
-          check(await page.evaluate(id=>block(id).skillFlow.blocks.some(n=>n.title==='Mobile UI')&&delta(block(id)).length===2&&!delta(block(id)).some(d=>d.conflict),second),'keep mine records an explicit decision');
-          await click('rollBack');await click('updates');await click('choose:use');await click('applyUpdate');
-          check(await page.evaluate(id=>block(id).skillFlow.blocks.some(n=>n.title==='Responsive UI')&&delta(block(id)).length===2,second),'accept shared version changes only selected field');
-          await page.goto(pathToFileURL('sample/Design-kit.html').href);await page.locator('#releaseFile').setInputFiles('sample/Design-kit-update.json');
-          await page.waitForFunction(()=>changedCopies().length===2);
-          check(await page.evaluate(()=>delta(changedCopies()[0]).length===3),'offline release file loads against matching base');
-          const mismatch=structuredClone(release);mismatch.base.blocks[0].title='Another version';
-          await page.locator('#releaseFile').setInputFiles({name:'other.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(mismatch))});
-          await page.waitForFunction(()=>$('toast').textContent.includes('Unsupported'));
-          check(await page.evaluate(()=>graph.release.base.blocks[0].title==='Wireframe'),'mismatched ancestor is rejected');
-          await page.setViewportSize({width:390,height:844});await click('updates');await click('toggle:1');await click('applyUpdate');
-          check(await page.evaluate(()=>!$('reviewBox').open),'mobile review works');
-          await page.setViewportSize({width:1672,height:955});
-          const gated={...release,gateChange:{gate:'g2',validator:'m6',from:'group',match:'all',to:'soft'}};
-          fs.writeFileSync('sample/Gate-update.json',JSON.stringify(gated,null,2));
-          const reviewGate=h.replace('const demoSeed=null;',()=> 'const demoSeed='+JSON.stringify({...seed,release:gated}).replaceAll('<','\\u003c')+';');
-          fs.writeFileSync('sample/Review-gates.html',reviewGate);
-          const freshGate=async()=>{await page.goto(pathToFileURL('sample/Review-gates.html').href);await page.evaluate(()=>document.fonts.ready)};
-          await freshGate();
-          check(await page.evaluate(()=>policyValid()&&items(0).length===4&&get('m6').kind==='group'&&policyAction()==='pending'),'gate proposal loads separately from the three normal changes');
-          await snap('gates');
-          await click('updates');await click('toggle:1');await click('toggle:2');await snap('separate');await click('applyUpdate');
-          check(await page.evaluate(()=>get('m6').kind==='group'&&audit.length===0&&policyAction()==='pending'),'Apply selected leaves the gate rule untouched');
-          await click('ack');await click('policy');
-          await snap('impact');
-          check(await page.evaluate(()=>{const [a,b]=comparison('Fail',false);return a.fail&&!a.ready&&b.ready&&!b.ok&&b.state==='Needs owner'}),'screenshot failure becomes eligible but still needs owner');
-          await click('sign');await snap('signed');
-          check(await page.evaluate(()=>signed&&comparison('Fail',signed)[1].ok&&!comparison('Fail',signed)[0].ok&&!owner.some(Boolean)),'same failure only passes the weaker gate with simulated sign-off');
-          await click('trial:Pass');check(await page.evaluate(()=>trial==='Pass'&&comparison(trial,signed).every(z=>z.ok)),'passing fixture clears both with sign-off');
-          await click('trial:Pending');check(await page.evaluate(()=>trial==='Pending'&&!comparison(trial,true)[0].ok&&comparison(trial,true)[1].ok),'pending comparison can be skipped in proposal');
-          await click('later');check(await page.evaluate(()=>!audit.length&&get('m6').kind==='group'),'deferral preserves requirement');
-          await click('gate:1');await page.locator('aside .gateCallout').click();await click('keepRule');
-          check(await page.evaluate(()=>audit[0].action==='keep'&&get('m6').kind==='group'),'keeping required is recorded separately');
-          await click('later');await click('close');await click('policy');await click('impact');await click('consider');
-          check(await l('approveDown').isDisabled(),'downgrade is disabled by default');
-          await page.locator('#consent').check();await click('later');
-          check(await page.evaluate(()=>audit.length===1&&get('m6').kind==='group'),'confirmation cancellation is non-mutating');
-          await freshGate();await click('gate:0');await click('sim');await click('approve');await click('nextgate');
-          check(await page.evaluate(()=>result(0).ok&&result(1).fail&&!result(1).ready),'actual delivery simulation blocks original sample');
-          await click('close');await click('policy');await click('consider');
-          await page.fill('#why','Visual review will be handled by the release owner for this demo.');await snap('confirm');
-          await page.locator('#consent').check();await click('approveDown');
-          check(await page.evaluate(()=>result(0).ok&&!owner[1]&&get('m6').kind==='soft'&&items(1).every(m=>m.sample==='Pending')&&audit[0].action==='accept'&&!result(1).ok),'downgrade clears delivery evidence without approving delivery or changing gate one');
-          await snap('decision');await click('inspectGate');await click('sim');
-          await select('test:m5','Pass');await select('test:m7','Pass');await select('test:m6','Fail');
-          check(await page.evaluate(()=>result(1).ready&&!result(1).ok),'retested build needs owner after advisory failure');
-          await click('approve');check(await page.evaluate(()=>result(1).ok),'owner can sign off only after remaining required checks');
-          await click('close');await click('export');
-          const [export6]=await Promise.all([page.waitForEvent('download'),click('save')]);
-          const six=JSON.parse(fs.readFileSync(await export6.path()));
-          check(six.gateDecisions.length===1&&six.gates[1].advisory.includes('m6')&&!six.gates[1].group.ids.includes('m6'),'export includes decision and consistent advisory IDs');
-          await page.reload();await page.locator('#jsonfile').setInputFiles(await export6.path());await click('restore');
-          check(await page.evaluate(()=>accepted()&&!owner.some(Boolean)&&audit[0].note.includes('release owner')&&get('m6').kind==='soft'),'reopening preserves note and policy but no approvals');
-          await click('policy');await click('restoreRule');
-          check(await page.evaluate(()=>get('m6').kind==='group'&&audit.length===2&&!accepted()&&items(1).every(m=>m.sample==='Pending')),'restoration reinstates mandatory comparison and records a second decision');
-          await page.goto(pathToFileURL('sample/Design-kit.html').href);await page.locator('#releaseFile').setInputFiles('sample/Gate-update.json');await page.waitForFunction(()=>!!policy);
-          check(await page.evaluate(()=>policyValid()&&!accepted()),'manual import does not silently apply a downgrade');
-          await page.setViewportSize({width:390,height:844});await page.locator('.ruleHint').click();await click('consider');
-          check(await page.evaluate(()=>$('gateDialog').scrollWidth<=$('gateDialog').clientWidth+1&&$('approveDown').disabled),'mobile confirmation stays in bounds');
-          await page.keyboard.press('Escape');check(await page.evaluate(()=>!$('gateDialog').open&&!accepted()),'escape cancels on mobile');
+          await snap('canvas');
+          await click('packageSkill');
+          check(await l('downloadSkill').isDisabled(),'explicit workflow review is required');
+          await snap('export');
+          await page.locator('#confirmFlow').check();
+          const [bundle]=await Promise.all([page.waitForEvent('download'),click('downloadSkill')]);
+          fs.copyFileSync(await bundle.path(),'sample/ui-design.zip');
+          check(await page.evaluate(()=>!owner.some(Boolean)&&items(1).some(m=>m.id==='m9')&&items(0).filter(m=>m.kind==='soft').length===1),'plan A selected with both approvals empty');
+          await page.evaluate(()=>{get('m6').kind='soft'});
+          await click('packageSkill');check(await page.evaluate(()=>!$('box').open),'no downgrade during export');
+          await page.reload();await page.evaluate(()=>{graph.links=graph.links.filter(e=>e.to!=='node-recovery')});
+          await click('packageSkill');check(await page.evaluate(()=>!$('box').open),'disconnected recovery step blocks export');
           check(!errors.length,'no browser exceptions');
           await browser.close();
           JS
+      - name: Validate isolated export with Codex and the evidence checker
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, tempfile, subprocess, sys, zipfile, os, shutil, time, threading, queue
+          from pathlib import Path
+          archive=Path('sample/ui-design.zip').resolve()
+          print("CHECK package SHA256",hashlib.sha256(archive.read_bytes()).hexdigest())
+          root=Path('skills/ui-design')
+          with tempfile.TemporaryDirectory() as td:
+              tmp=Path(td)
+              wd=tmp/'project'
+              wd.mkdir()
+              subprocess.run(['git','init','-q'],cwd=wd,check=True)
+              place=wd/'.agents/skills'
+              with zipfile.ZipFile(archive) as z:
+                  assert set(z.namelist())=={'ui-design/'+s for s in ['SKILL.md','references/workflow.json','references/evidence.md','scripts/check.py']}
+                  for n in z.namelist(): assert z.read(n)==(Path('skills')/n).read_bytes(),n
+                  z.extractall(place)
+              print("CHECK ZIP equals all four tracked files byte for byte")
+              base=place/'ui-design'
+              plan=json.loads((base/'references/workflow.json').read_text())
+              manifest=tmp/'manifest.json'
+              def evidence(key,rev):
+                  f=tmp/(key+'.txt')
+                  f.write_text("Synthetic fixture for "+key)
+                  return dict(status='pass',file=f.name,revision=rev,sha256=hashlib.sha256(f.read_bytes()).hexdigest())
+              def run(data,code,label):
+                  manifest.write_text(json.dumps(data))
+                  r=subprocess.run([sys.executable,str(base/'scripts/check.py'),str(manifest)],cwd=tmp,capture_output=True,text=True)
+                  assert r.returncode==code and json.loads(r.stdout)['approved'] is False,(label,r.stdout,r.stderr)
+                  print('CHECK',label,r.stdout.strip())
+                  return json.loads(r.stdout)
+              proof=[]
+              d=dict(gate=1,revision='D1',checks={k:evidence(k,'D1') for k in ['m1','m2','m3']})
+              proof.append(run(d,0,'advisory absent does not block'))
+              d['checks']['m3']['revision']='D0'
+              proof.append(run(d,1,'stale keyboard evidence'))
+              d['checks']['m3']['revision']='D1'
+              d['checks']['m3']['file']='../other'
+              proof.append(run(d,1,'out of scope evidence rejected'))
+              d=dict(gate=2,revision='B1',checks={k:evidence(k,'B1') for k in ['m5','m6','m7','m9']},designRevision='D1')
+              proof.append(run(d,1,'missing design approval'))
+              d['designApproval']=evidence('sign-off','D1')
+              proof.append(run(d,0,'complete fixture still needs real owner'))
+              for key in ['m6','m7','m9']:
+                  d['checks'][key]['status']='fail'
+                  proof.append(run(d,1,key+' failed'))
+                  d['checks'][key]['status']='pass'
+              (tmp/'m6.txt').write_text('changed')
+              proof.append(run(d,1,'screenshot changed'))
+              Path('sample/evidence-tests.json').write_text(json.dumps(dict(synthetic=True,tests=proof),indent=2))
+              env={**os.environ,'CODEX_HOME':str(tmp/'isolated-home')}
+              Path(env['CODEX_HOME']).mkdir()
+              exe=str(Path('node_modules/.bin/codex').resolve())
+              version=subprocess.check_output([exe,'--version'],text=True,env=env).strip()
+              print('CODEX',version)
+              child=subprocess.Popen([exe,'app-server'],cwd=wd,env=env,text=True,stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL)
+              q=queue.Queue()
+              def pump():
+                  for line in child.stdout:q.put(line)
+              threading.Thread(target=pump,daemon=True).start()
+              def rpc(method,seq,params):
+                  child.stdin.write(json.dumps(dict(method=method,params=params,**({'id':seq} if seq else {})))+'\n')
+                  child.stdin.flush()
+                  if not seq:return
+                  until=time.time()+28
+                  while time.time()<until:
+                      reply=json.loads(q.get(timeout=28))
+                      if reply.get('id')==seq:
+                          assert 'result' in reply,str(reply.get('error'))[:300]
+                          return reply['result']
+                  raise TimeoutError(method)
+              try:
+                  rpc('initialize',1,{'clientInfo':{'name':'ui_design_probe','title':'UI Design','version':'1.0.0'},'capabilities':{'experimentalApi':True}})
+                  rpc('initialized',None,{})
+                  found=rpc('skills/list',2,{'cwds':[str(wd)],'forceReload':True})
+                  hits=[s for e in found['data'] for s in e.get('skills',[]) if s.get('name')=='ui-design']
+                  print("DISCOVERY",[(s['name'],s.get('enabled'),s.get('scope')) for s in hits],[(str(e.get('errors',[]))[:220]) for e in found['data']])
+                  assert any(s.get('enabled') and Path(s['path']).resolve()==(base/'SKILL.md').resolve() for s in hits), 'missing enabled skill'
+                  report=dict(version=version,skill='ui-design',enabled=True,source='.agents/skills/ui-design/SKILL.md',archiveSHA256=hashlib.sha256(archive.read_bytes()).hexdigest(),modelRequest=False)
+                  print('CHECK official Codex discovered ui-design from ZIP in isolated repository')
+                  Path('sample/codex-discovery.json').write_text(json.dumps(report,indent=2))
+              finally:
+                  child.terminate()
+          
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: UI-Design-Gate-Review
+          name: UI-Design-Export
           path: sample/
           retention-days: 30
