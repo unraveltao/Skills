@@ -32,7 +32,9 @@ jobs:
           h=h.replace('/*ZIP_RUNTIME*/',()=>read('node_modules/fflate/umd/index.js')+'\n');
           fs.writeFileSync('sample/index.html',h);
           for(const name of ['@fontsource-variable/inter','@fontsource/caveat','lucide-static','fflate']){
-            for(const name of ['inter','caveat','lucide-static','fflate']){
+            const dir='node_modules/'+name+'/',license=fs.readdirSync(dir).find(f=>/^LICENSE|^OFL/i.test(f));if(license)fs.copyFileSync(dir+license,'sample/'+name.split('/').at(-1)+'-license.txt');
+          }
+          for(const name of ['inter','caveat','lucide-static','fflate']){
            const f='sample/'+name+'-license.txt';if(fs.existsSync(f))h+='\n<!-- '+name+'\n'+read(f).replaceAll('--','- -')+'\n-->';
           }
           fs.writeFileSync('sample/index.html',h);
