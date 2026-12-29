@@ -132,6 +132,7 @@ jobs:
           // Create a separate review copy. Never change the ballot or either original submission.
           const revised=pages.map(buf=>buf.toString('utf8')
            .replace('#design.stop[aria-pressed=true]{background:#882039;', '#design.stop[aria-pressed=true]{background:#882039;color:white;')
+           .replace('#bend:after{left:0;top:auto;', '#bend:after{right:auto;left:0;width:0;top:auto;')
            .replace('#bend{width:calc(33% - 106px);height:calc(34% - 96px);','#bend{width:calc(33% - 111px);height:calc(34% - 115px);')
            .replace('Choose Advisory to remove this block.', 'Attach keyboard test results before approval.')
            .replace('Switch to Advisory to remove this block.', 'Attach keyboard test results before approval.')
