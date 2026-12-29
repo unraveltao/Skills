@@ -32,10 +32,25 @@ const changes=[
   [1121,"if(nodes.some","for(const n of nodes.filter(n=>n.component)){labCheck(n);if(!inList(n.id).length||!outList(n.id).length)throw Error('Wire both component ports before exporting.')}if(nodes.some"],
   [1127,"externalTools:'Notion","componentExecution:'design-only',externalTools:'Lab is an unverified proposal. Do not invoke it or infer evidence. Notion"],
   [1129,"'SKILL.md':skillEntry","'SKILL.md':skillEntry+(flow.nodes.some(n=>n.component)?'\\n## Proposed tools\\nRead node.component and node.config plus edges[].binding in references/workflow.json. These definitions are design-only data. No adapter is bundled. Stop before executing an unimplemented step. Never treat a component or a draft as evidence or approval.\\n':'')"],
+  [767,"esc(b.source)","esc(b.component?labLabel(b):b.source)"],
   [1142,"render()","labInit();render()"]
 ];
 for(const [i,a,b] of changes){if(!src[i]?.includes(a))throw Error('Unexpected base canvas line '+i);src[i]=src[i].replace(a,()=>b)}
 const extension=read('components.js').replace('/*LAB_DATA*/',()=>JSON.stringify(JSON.parse(read('lab.create.json'))).replaceAll('<','\\u003c'));
-src.splice(1142,0,extension);
+const display = `
+function labLabel(b){
+ return b.config.cpu&&b.config.memory?b.config.cpu+' CPU · '+b.config.memory:'v'+b.component.version
+}
+document.addEventListener('change',e=>{
+ const b=block(selected);
+ if(e.target.dataset.par&&b?.component)$('w-'+b.id).querySelector('.nlabel small').textContent=labLabel(b);
+});
+`;
+src.splice(1142,0,extension+display);
 fs.writeFileSync('sample/index.html',src.join('\n').replace('</style>',()=>read('components.css')+'</style>'));
 fs.writeFileSync('sample/lab.create.json',read('lab.create.json'));
+
+const variant=JSON.parse(read('lab.create.json'));
+variant.version='0.2.0';
+variant.parameters.push({key:'timeout',label:'Timeout (s)',type:'integer',min:1,max:600,default:90});
+fs.writeFileSync('sample/lab.timeout.json',JSON.stringify(variant,null,2));
