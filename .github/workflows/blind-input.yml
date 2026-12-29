@@ -1,0 +1,35 @@
+name: Blind trial input
+on:
+  push:
+    branches: ['trial/skill-use-108']
+    paths: ['.github/workflows/blind-input.yml']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52509238256
+          name: ui-design-headless-review
+          path: incoming
+      - name: Pin the exported bytes and expose only package entries to the isolated reader
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+          import json,hashlib
+          p=Path('incoming/ui-design.zip')
+          sha=hashlib.sha256(p.read_bytes()).hexdigest()
+          assert sha=='31d2c98467e7eb137aabad344489025ef88c7a51afa293ff415f69f475277e06'
+          print('VERIFIED',sha)
+          with ZipFile(p) as z:
+              for name in z.namelist():
+                  data=z.read(name).decode()
+                  for i in range(0,len(data),1500):
+                      print('ENTRY',json.dumps([name,data[i:i+1500]],ensure_ascii=True))
+          PY
