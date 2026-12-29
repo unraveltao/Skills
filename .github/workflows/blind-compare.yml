@@ -18,6 +18,8 @@ jobs:
       - name: Open the offline ballot and exercise each entry
         working-directory: trial/round
         run: |
+          sudo apt-get install -y --no-install-recommends fonts-noto-cjk || (sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends fonts-noto-cjk)
+          fc-match 'sans-serif:lang=zh-cn'
           mkdir review
           npm install --ignore-scripts --no-fund --no-audit --fetch-retries=1 playwright-core@1.55.0
           cp Ring-Blind-01.html review/
