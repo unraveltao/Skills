@@ -42,7 +42,7 @@ jobs:
           解压后双击 index.html。它是第一版 UI Design 画布的离线模拟，不会运行项目、创建实验环境、修改代码或授予审批。
           1. 默认已选中 Build、Unravel Lab、UI tests。点右侧 Redraw，在三个节点外围从左上向右下拖动空白处，点 Create iteration。也可以按住 Shift 逐个点击节点。限同一审批区中的相连节点，一次一个区域。左侧 Iteration 01 可随时返回控制器。
           2. Policy 调整参数。Step 逐轮推进，Run trial 自动播放。点击轮次看相对最佳检查点的变化。Log 下载模拟记录。Reset 清空记录、保留策略。更改策略会重置本次模拟。左上菜单能导入或导出工作流 JSON。Export Skill 保留迭代配置，不打包模拟成绩。
-          3. 默认 R0 为 76。强制 UI tests、Keyboard path，Visual hierarchy 仅提醒。Contrast 可调整。每轮先验收，再比较历史检查点。及格且达到目标，或比已保存的最佳分数提高足够分数，才保存。回退或修复保留历史最佳。未更新最佳都计入连续停滞。首次停滞换策略，再次停滞等人决定。轮数耗尽且未达标时停止，不能当作通过。
+          3. 默认 R0 为 76。强制 UI tests、Keyboard path，Visual hierarchy 仅提醒。Contrast 可调整。每轮先验收，再比较历史检查点。及格且达到目标，或比已保存的最佳分数提高足够分数，才保存。回退或修复保留历史最佳。只有通过强制检查却未更新最佳的轮次计入连续停滞。强制检查失败时重置停滞计数，优先修复。首次停滞换策略，再次停滞等人决定。轮数耗尽且未达标时停止，不能当作通过。
           4. On regression 设 Ask me first，R3 暂停。Sample data 选 Plateau 测试连续无进展。Low contrast 配合 Contrast 的两种模式比较 R1。三个场景各有 8 条预置观察值。控制器计算决策，但不会真的重新生成 UI、运行检测或恢复仓库。回退只改变模拟状态。所有样本按轮次固定，换策略不会生成新数据。
           5. Example.workflow.json 是带策略的草稿，Trial.json 是默认模拟记录，Selection.jpg 为框选示例。Lab 组件仍为设计提案。正式的两道审批单独处理。`);
           JS
@@ -106,6 +106,8 @@ jobs:
               print('DIGEST',tag,len(data),hashlib.sha256(data).hexdigest())
               s=base64.b64encode(data).decode()
               for offset in range(0,len(s),3000):print('DATA_'+tag,s[offset:offset+3000])
+          sel=pathlib.Path('sample/Selection.jpg').read_bytes()
+          print('DIGEST selection',len(sel),hashlib.sha256(sel).hexdigest())
           print('DIGEST html',len(pathlib.Path('sample/index.html').read_bytes()),hashlib.sha256(pathlib.Path('sample/index.html').read_bytes()).hexdigest())
           PY
       - uses: actions/upload-artifact@v4
