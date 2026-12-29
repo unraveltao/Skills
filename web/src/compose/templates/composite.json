@@ -1,0 +1,746 @@
+{
+  "schema": "ui-design-composite/1",
+  "review": "draft",
+  "approvals": [],
+  "boards": [
+    [
+      "Overview",
+      "UI Design",
+      "From brief to handoff"
+    ],
+    [
+      "Blind review",
+      "Design Lab",
+      "Explore and select a direction"
+    ],
+    [
+      "Build & test",
+      "Build & Test",
+      "Implementation and independent verification"
+    ],
+    [
+      "Iteration rules",
+      "Iteration",
+      "Retry, roll back, change strategy or stop"
+    ]
+  ],
+  "nodes": {
+    "ask": {
+      "id": "ask",
+      "board": 0,
+      "name": "Interview",
+      "sub": "Grill Me",
+      "icon": "chat",
+      "x": 122,
+      "y": 203,
+      "detail": "Identify the audience, use case, main task, counterexamples, exclusions, technical limits and acceptance criteria. Verify facts first. Ask about open decisions in rounds and never infer approval.",
+      "out": "A brief with counterexamples and open questions."
+    },
+    "prefs": {
+      "id": "prefs",
+      "board": 0,
+      "name": "Style profile",
+      "sub": "References",
+      "icon": "image",
+      "x": 122,
+      "y": 457,
+      "detail": "Collect reference images, selected areas and annotations. Record positive and negative examples and why the owner chose them. Separate personal preferences, project rules and one-off choices. Treat a single choice as a hypothesis until repeated comparisons and owner confirmation support it.",
+      "out": "Reference index, protected elements and room to explore."
+    },
+    "deps": {
+      "id": "deps",
+      "board": 0,
+      "name": "Dependencies",
+      "sub": "Skill Resolver",
+      "icon": "box",
+      "x": 350,
+      "y": 330,
+      "detail": "Check the required Skills, tools, versions and permissions. For each missing dependency, show its source and purpose. Offer project installation, shared installation, a substitute or skipping an optional component. Pause for missing essentials. Ask before adding components, running scripts, spending money or requesting access.",
+      "out": "A version list and a record of substitutions. This preview installs nothing."
+    },
+    "g1": {
+      "id": "g1",
+      "board": 0,
+      "name": "Requirements approval",
+      "sub": "Requirements",
+      "icon": "lock",
+      "x": 515,
+      "y": 330,
+      "detail": "Check the goals, main path, counterexamples, visual constraints and reproducible acceptance criteria against the references and dependencies. Freeze the criteria after independent review.",
+      "out": "Wait for the owner to approve this version of the requirements before generating designs."
+    },
+    "ideas": {
+      "id": "ideas",
+      "board": 0,
+      "name": "Blind review",
+      "sub": "Design Lab",
+      "icon": "spark",
+      "x": 682,
+      "y": 330,
+      "detail": "Set usability requirements first. Explore independently within budget, compare anonymous options, then combine selected elements. Define the visual system after the owner identifies what to preserve.",
+      "out": "Selected direction, protected details and reasons for the choice.",
+      "target": 1
+    },
+    "proto": {
+      "id": "proto",
+      "board": 0,
+      "name": "Prototype",
+      "sub": "HTML / Figma",
+      "icon": "figma",
+      "x": 915,
+      "y": 163,
+      "detail": "Make the primary flow interactive. Reuse existing components first. Cover loading, empty, error, recovery and success states. A static mockup may be enough for an informational page.",
+      "out": "A working prototype and screenshots of key states."
+    },
+    "spec": {
+      "id": "spec",
+      "board": 0,
+      "name": "DESIGN.md",
+      "sub": "Specification",
+      "icon": "doc",
+      "x": 915,
+      "y": 330,
+      "detail": "Document visual tokens, components, states, behavior, responsive rules, sources, decisions, protected details and reasons for changes. Validate new components before adding them to the library.",
+      "out": "Design specification, assets and component inventory."
+    },
+    "keyboard": {
+      "id": "keyboard",
+      "board": 0,
+      "name": "Keyboard",
+      "sub": "Narrow screens",
+      "icon": "key",
+      "x": 915,
+      "y": 497,
+      "detail": "Test Tab, Enter, focus order and accessible names. At 390 px, check for overflow and verify the main actions. Visual hierarchy is advisory by default.",
+      "out": "Keyboard and narrow-screen test records. Missing evidence means UNKNOWN."
+    },
+    "g2": {
+      "id": "g2",
+      "board": 0,
+      "name": "Design approval",
+      "sub": "Design review",
+      "icon": "lock",
+      "x": 1082,
+      "y": 330,
+      "detail": "Review the prototype, design specification and test results against the selected concept. Complete an independent review and pass every required check.",
+      "out": "The owner approves the exact design and scope. Freeze that version and its protected elements before implementation."
+    },
+    "build": {
+      "id": "build",
+      "board": 0,
+      "name": "Build & test",
+      "sub": "Iteration loop",
+      "icon": "loop",
+      "x": 1249,
+      "y": 330,
+      "detail": "Start from the approved baseline. Keep implementation separate from verification. Use regressions, progress and remaining budget to decide what happens next. Never weaken the criteria to pass a test.",
+      "out": "A candidate version, supporting evidence and an independent assessment.",
+      "target": 2
+    },
+    "g3": {
+      "id": "g3",
+      "board": 0,
+      "name": "Delivery approval",
+      "sub": "Delivery review",
+      "icon": "lock",
+      "x": 1415,
+      "y": 330,
+      "detail": "Check the candidate, criteria, original evidence and risks. All required checks must pass and independent review must be complete. Changes invalidate affected approvals. Review any weaker requirement separately.",
+      "out": "The owner must approve this exact version for handoff. Publishing requires separate permission."
+    },
+    "handoff": {
+      "id": "handoff",
+      "board": 0,
+      "name": "Handoff",
+      "sub": "Owner review",
+      "icon": "github",
+      "x": 1581,
+      "y": 330,
+      "detail": "Package the source, design files, specifications, dependencies, comparison report, test records and recovery instructions. List remaining risks.",
+      "out": "A handoff package. No automatic publishing or merging."
+    },
+    "guard": {
+      "id": "guard",
+      "board": 1,
+      "name": "Ground rules",
+      "sub": "UI/UX Pro Max",
+      "icon": "layout",
+      "x": 122,
+      "y": 330,
+      "detail": "Load the approved requirements. Enforce readability, accessibility and explicitly protected elements. Keep color, type and layout open to experimentation.",
+      "out": "The same brief, viewport, budget and minimum requirements for every option."
+    },
+    "a": {
+      "id": "a",
+      "board": 1,
+      "name": "Original",
+      "sub": "Frontend Design",
+      "icon": "spark",
+      "x": 360,
+      "y": 144,
+      "detail": "Use the same task, assets and constraints. Develop one distinctive idea independently, without viewing other drafts.",
+      "out": "Draft A with its Skill and version recorded."
+    },
+    "b": {
+      "id": "b",
+      "board": 1,
+      "name": "Combined",
+      "sub": "Skill mix",
+      "icon": "layers",
+      "x": 360,
+      "y": 330,
+      "detail": "Complete the same task independently using the selected components. Record their order and parameters. Do not look at other options.",
+      "out": "Draft B, if the budget allows."
+    },
+    "c": {
+      "id": "c",
+      "board": 1,
+      "name": "Existing UI",
+      "sub": "Baseline",
+      "icon": "image",
+      "x": 360,
+      "y": 516,
+      "detail": "Preserve the current visual identity and interactions for a fair comparison. If no prior design exists, use a different independent approach.",
+      "out": "Baseline C or an independent alternative."
+    },
+    "blind": {
+      "id": "blind",
+      "board": 1,
+      "name": "Compare",
+      "sub": "Blind review",
+      "icon": "eye",
+      "x": 602,
+      "y": 330,
+      "detail": "Use three options for important pages by default. Review a single option directly. For multiple options, hide sources behind random labels and compare layout, visuals and interaction in stages. Cross-review only after independent drafts are complete.",
+      "out": "Choices, anonymous labels and reasons for eliminating options."
+    },
+    "mix": {
+      "id": "mix",
+      "board": 1,
+      "name": "Combine",
+      "sub": "Pick & mix",
+      "icon": "diff",
+      "x": 845,
+      "y": 330,
+      "detail": "Check whether the selected elements work together. Compare the combined version with its sources. Let the owner choose the winner.",
+      "out": "A combined draft, before-and-after views and the rationale."
+    },
+    "keep": {
+      "id": "keep",
+      "board": 1,
+      "name": "Lock choices",
+      "sub": "Owner decision",
+      "icon": "lockitem",
+      "x": 1083,
+      "y": 330,
+      "detail": "Identify pages, components, visuals and interactions to preserve. First try to resolve conflicts without altering those choices. If that fails, show the differences and ask the owner.",
+      "out": "A list of protected elements with screenshots, notes and versions."
+    },
+    "tokens": {
+      "id": "tokens",
+      "board": 1,
+      "name": "Visual system",
+      "sub": "UI/UX Pro Max",
+      "icon": "grid",
+      "x": 1321,
+      "y": 330,
+      "detail": "Now align typography, colors, spacing and components. Preserve the approved creative choices and propose any necessary changes for review.",
+      "out": "Design tokens and component guidelines."
+    },
+    "draft": {
+      "id": "draft",
+      "board": 1,
+      "name": "Back to design",
+      "sub": "Prototype / Spec",
+      "icon": "figma",
+      "x": 1560,
+      "y": 330,
+      "detail": "Return the selected concept to the prototype, specification and usability checks on the overview. Design approval is still pending.",
+      "out": "Return to the overview and prepare for gate 2.",
+      "target": 0
+    },
+    "base": {
+      "id": "base",
+      "board": 2,
+      "name": "Baseline",
+      "sub": "Snapshot",
+      "icon": "doc",
+      "x": 125,
+      "y": 330,
+      "detail": "Record the approved design, project revision, protected elements, acceptance criteria and tool versions. Changes to the criteria require separate approval and fresh tests.",
+      "out": "A baseline the implementation task cannot rewrite."
+    },
+    "impl": {
+      "id": "impl",
+      "board": 2,
+      "name": "Build",
+      "sub": "Codex",
+      "icon": "openai",
+      "x": 353,
+      "y": 330,
+      "detail": "Work only within the approved scope. Record changes from the previous attempt, reasons for failures and recovery points.",
+      "out": "An isolated candidate."
+    },
+    "structure": {
+      "id": "structure",
+      "board": 2,
+      "name": "Structure",
+      "sub": "Files & config",
+      "icon": "box",
+      "x": 590,
+      "y": 90,
+      "detail": "Check the file layout, configuration, dependencies, names and completeness of the export.",
+      "out": "A structural check report."
+    },
+    "test": {
+      "id": "test",
+      "board": 2,
+      "name": "UI tests",
+      "sub": "GitHub Actions",
+      "icon": "github-actions",
+      "x": 590,
+      "y": 210,
+      "detail": "Test key interactions, keyboard navigation and narrow screens in an independent environment. Include successful and failing cases.",
+      "out": "Original test output and environment details."
+    },
+    "diff": {
+      "id": "diff",
+      "board": 2,
+      "name": "Compare",
+      "sub": "Visual diff",
+      "icon": "diff",
+      "x": 590,
+      "y": 330,
+      "detail": "Compare screenshots with the approved reference using the same data, fonts and viewport. Block changes to protected elements. Let the owner judge advisory visual differences.",
+      "out": "Matched screenshots and a list of differences."
+    },
+    "reg": {
+      "id": "reg",
+      "board": 2,
+      "name": "Regression",
+      "sub": "Prior checks",
+      "icon": "check",
+      "x": 590,
+      "y": 450,
+      "detail": "Repeat previously passing required checks. Look for changes to existing behavior and component capabilities.",
+      "out": "Changes in results between versions."
+    },
+    "recovery": {
+      "id": "recovery",
+      "board": 2,
+      "name": "Recovery",
+      "sub": "Failure & retry",
+      "icon": "loop",
+      "x": 590,
+      "y": 570,
+      "detail": "Simulate failures, timeouts, retries and stale responses. Check that an earlier result cannot overwrite the current input.",
+      "out": "Counterexamples and recovery evidence."
+    },
+    "proof": {
+      "id": "proof",
+      "board": 2,
+      "name": "Evidence",
+      "sub": "Collect results",
+      "icon": "file",
+      "x": 837,
+      "y": 330,
+      "detail": "Collect original results in an independent environment and bind them to the candidate, criteria, environment and record versions. Missing evidence is UNKNOWN. A developer report cannot replace an independent run.",
+      "out": "PASS, FAIL, UNKNOWN or BLOCKED."
+    },
+    "review": {
+      "id": "review",
+      "board": 2,
+      "name": "Peer review",
+      "sub": "Independent",
+      "icon": "bot",
+      "x": 1081,
+      "y": 330,
+      "detail": "Have an independent reviewer assess the candidate once all required checks pass. Route unmet prerequisites to the controller. A high score cannot cancel a failed requirement.",
+      "out": "Independent findings, residual risks and links to evidence."
+    },
+    "control": {
+      "id": "control",
+      "board": 2,
+      "name": "Controller",
+      "sub": "Iteration",
+      "icon": "loop",
+      "x": 1325,
+      "y": 330,
+      "detail": "Read test results and review findings. Check for regressions before assessing progress. Take exactly one route per round.",
+      "out": "Open the decision flow for all six outcomes and budget limits.",
+      "target": 3
+    },
+    "ready": {
+      "id": "ready",
+      "board": 2,
+      "name": "Delivery gate",
+      "sub": "Owner review",
+      "icon": "hand",
+      "x": 1565,
+      "y": 330,
+      "detail": "Return to the delivery gate only after required checks pass and independent review is complete. Wait for the owner to decide.",
+      "out": "Return to gate 3 on the overview.",
+      "target": 0
+    },
+    "read": {
+      "id": "read",
+      "board": 3,
+      "name": "Results",
+      "sub": "Evidence",
+      "icon": "doc",
+      "x": 122,
+      "y": 330,
+      "detail": "Read the candidate version and evidence. Track rounds, stalls, repeated errors and resource use.",
+      "out": "The current verification status."
+    },
+    "decide": {
+      "id": "decide",
+      "board": 3,
+      "name": "Controller",
+      "sub": "Decision",
+      "icon": "loop",
+      "x": 365,
+      "y": 330,
+      "detail": "Check protected elements and regressions first, then evidence and progress. Take one branch only. Passing requires independent review of the current version.",
+      "out": "Set the iteration budget and simulate outcomes."
+    },
+    "pass": {
+      "id": "pass",
+      "board": 3,
+      "name": "Pass",
+      "sub": "PASS",
+      "icon": "check",
+      "x": 765,
+      "y": 68,
+      "detail": "Every required check passed and independent review is complete. Preserve advisory findings.",
+      "out": "Request delivery approval. Never approve automatically."
+    },
+    "continue": {
+      "id": "continue",
+      "board": 3,
+      "name": "Iterate",
+      "sub": "Progress",
+      "icon": "code",
+      "x": 765,
+      "y": 173,
+      "detail": "Fewer issues remain, no regression was found and some required checks still fail. Save progress and continue fixing the candidate.",
+      "out": "Return to implementation and rerun the checks."
+    },
+    "rollback": {
+      "id": "rollback",
+      "board": 3,
+      "name": "Roll back",
+      "sub": "Regression",
+      "icon": "undo",
+      "x": 765,
+      "y": 278,
+      "detail": "When a protected element changes or a previously passing requirement fails, isolate the failed candidate and restore the best verified compatible version. Fall back to the approved baseline if needed.",
+      "out": "Retry from a reliable version. Preserve the diff and failure cause."
+    },
+    "pivot": {
+      "id": "pivot",
+      "board": 3,
+      "name": "Switch strategy",
+      "sub": "Pivot",
+      "icon": "flow",
+      "x": 765,
+      "y": 383,
+      "detail": "When progress stalls or an error repeats, switch the algorithm, implementation, Skill mix or model. Ask before increasing cost, requesting access or changing an approved design.",
+      "out": "Keep acceptance criteria fixed and pause for any required permission."
+    },
+    "unknown": {
+      "id": "unknown",
+      "board": 3,
+      "name": "Get evidence",
+      "sub": "UNKNOWN",
+      "icon": "file",
+      "x": 765,
+      "y": 488,
+      "detail": "If records are missing or the environment failed, collect fresh evidence. Missing evidence cannot establish success or a product failure.",
+      "out": "Return to independent verification."
+    },
+    "stop": {
+      "id": "stop",
+      "board": 3,
+      "name": "Pause",
+      "sub": "BLOCKED",
+      "icon": "hand",
+      "x": 765,
+      "y": 593,
+      "detail": "When the budget runs out, restore the best compatible version and report the remaining work. Pause for blocked dependencies, conflicting requirements, revised criteria or additional access.",
+      "out": "Preserve failure records and wait for a decision."
+    },
+    "deliver": {
+      "id": "deliver",
+      "board": 3,
+      "name": "Approval",
+      "sub": "Owner review",
+      "icon": "lockitem",
+      "x": 1350,
+      "y": 68,
+      "detail": "Even when all tests pass, the owner must approve the specific candidate.",
+      "out": "Return to the overview.",
+      "target": 0
+    },
+    "retry": {
+      "id": "retry",
+      "board": 3,
+      "name": "Rebuild",
+      "sub": "Codex",
+      "icon": "openai",
+      "x": 1350,
+      "y": 278,
+      "detail": "Use a compatible starting point. Count all attempts against the same budget. Do not reset counters to bypass limits.",
+      "out": "Return to the iteration loop and build a new candidate.",
+      "target": 2
+    },
+    "rerun": {
+      "id": "rerun",
+      "board": 3,
+      "name": "Verify again",
+      "sub": "Independent",
+      "icon": "github-actions",
+      "x": 1350,
+      "y": 488,
+      "detail": "Repeat verification independently with the same criteria. Attach the results to the correct version.",
+      "out": "Return to the verification flow.",
+      "target": 2
+    },
+    "owner": {
+      "id": "owner",
+      "board": 3,
+      "name": "Owner review",
+      "sub": "Decision needed",
+      "icon": "person",
+      "x": 1350,
+      "y": 593,
+      "detail": "Summarize attempted solutions, evidence, blockers and choices. For changed criteria, present the differences and impact for separate approval.",
+      "out": "Wait for explicit authorization."
+    }
+  },
+  "links": [
+    [
+      "ask",
+      "deps"
+    ],
+    [
+      "prefs",
+      "deps"
+    ],
+    [
+      "deps",
+      "g1"
+    ],
+    [
+      "g1",
+      "ideas"
+    ],
+    [
+      "ideas",
+      "proto"
+    ],
+    [
+      "proto",
+      "g2"
+    ],
+    [
+      "ideas",
+      "spec"
+    ],
+    [
+      "spec",
+      "g2"
+    ],
+    [
+      "ideas",
+      "keyboard"
+    ],
+    [
+      "keyboard",
+      "g2"
+    ],
+    [
+      "g2",
+      "build"
+    ],
+    [
+      "build",
+      "g3"
+    ],
+    [
+      "g3",
+      "handoff"
+    ],
+    [
+      "guard",
+      "a"
+    ],
+    [
+      "a",
+      "blind"
+    ],
+    [
+      "guard",
+      "b"
+    ],
+    [
+      "b",
+      "blind"
+    ],
+    [
+      "guard",
+      "c"
+    ],
+    [
+      "c",
+      "blind"
+    ],
+    [
+      "blind",
+      "mix"
+    ],
+    [
+      "mix",
+      "keep"
+    ],
+    [
+      "keep",
+      "tokens"
+    ],
+    [
+      "tokens",
+      "draft"
+    ],
+    [
+      "base",
+      "impl"
+    ],
+    [
+      "impl",
+      "structure"
+    ],
+    [
+      "structure",
+      "proof"
+    ],
+    [
+      "impl",
+      "test"
+    ],
+    [
+      "test",
+      "proof"
+    ],
+    [
+      "impl",
+      "diff"
+    ],
+    [
+      "diff",
+      "proof"
+    ],
+    [
+      "impl",
+      "reg"
+    ],
+    [
+      "reg",
+      "proof"
+    ],
+    [
+      "impl",
+      "recovery"
+    ],
+    [
+      "recovery",
+      "proof"
+    ],
+    [
+      "proof",
+      "review"
+    ],
+    [
+      "review",
+      "control"
+    ],
+    [
+      "control",
+      "ready"
+    ],
+    [
+      "read",
+      "decide"
+    ],
+    [
+      "decide",
+      "pass"
+    ],
+    [
+      "pass",
+      "deliver"
+    ],
+    [
+      "decide",
+      "continue"
+    ],
+    [
+      "continue",
+      "retry"
+    ],
+    [
+      "decide",
+      "rollback"
+    ],
+    [
+      "rollback",
+      "retry"
+    ],
+    [
+      "decide",
+      "pivot"
+    ],
+    [
+      "pivot",
+      "retry"
+    ],
+    [
+      "decide",
+      "unknown"
+    ],
+    [
+      "unknown",
+      "rerun"
+    ],
+    [
+      "decide",
+      "stop"
+    ],
+    [
+      "stop",
+      "owner"
+    ]
+  ],
+  "notes": {
+    "deps": "Check what changes\nand what stays.",
+    "mix": "Keep the good parts!",
+    "impl": "Keep the idea."
+  },
+  "budget": {
+    "rounds": 8,
+    "stale": 2,
+    "repeat": 2,
+    "pivots": 2,
+    "time": 0,
+    "tokens": 0
+  },
+  "fields": {
+    "rounds": "Max rounds",
+    "stale": "Stalled rounds",
+    "repeat": "Repeated errors",
+    "pivots": "Strategy changes",
+    "time": "Time limit (min)",
+    "tokens": "Token limit"
+  },
+  "visualHierarchy": "advisory",
+  "automaticPublish": false
+}
