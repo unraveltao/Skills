@@ -121,6 +121,7 @@ function loopShow(view='policy'){
  resetSelection();loopSelect=false;loopOpen=true;loopView=view;render()
 }
 function loopAdvance(auto){
+ if(!loopOpen||page!=='canvas')return;
  if(!graph.loop||!loopValid(graph.loop,graph))return;
  clearTimeout(loopTimer);loopTimer=null;
  loopStep(sim,graph.loop.policy);loopPick=sim.rounds.length;loopView='history';
@@ -132,7 +133,7 @@ function loopAction(k,x){
  if(k==='loopMake'){
   const c={kind:'iteration.v1',ids:[...multi],policy:structuredClone(graph.loop?.policy||loopSeed)};
   if(!loopValid(c,graph)){tell('Select two or more connected nodes between the two approval gates.');return true}
-  remember();graph.loop=c;loopReset();recheck();loopShow();return true
+  clearTimeout(tid);$('toast').hidden=true;remember();graph.loop=c;loopReset();recheck();loopShow();return true
  }
  if(!graph.loop)return true;
  if(k==='loopFrame'){
