@@ -138,7 +138,7 @@ jobs:
            .replace('Switch to Advisory to remove this block.', 'Attach keyboard test results before approval.')
            .replace("say(blocked()?'Blocked · Keyboard path has no evidence'", "say(blocked()?''"));
           const fixedFile='After-vote.html';
-          const fixedHtml=html.replace(JSON.stringify(pages.map(b=>b.toString('base64'))),JSON.stringify(revised.map(s=>Buffer.from(s).toString('base64'))))
+          const fixedHtml=html.replace('visibility:hidden;pointer-events:none','opacity:0;pointer-events:none;z-index:0').replace('iframe[aria-hidden=true]','iframe[aria-hidden=false]{z-index:1}iframe[aria-hidden=true]').replace('frames[j].setAttribute','frames[j].inert=i!==j;frames[j].setAttribute').replace(JSON.stringify(pages.map(b=>b.toString('base64'))),JSON.stringify(revised.map(s=>Buffer.from(s).toString('base64'))))
            .replace('02　/　Skill Composer','02　/　修正对照');
           fs.writeFileSync(dest+fixedFile,fixedHtml);
           const alt=await setup(1440,954);
@@ -158,6 +158,10 @@ jobs:
            console.log('CONTRAST',t,contrast);
            ensure(contrast>=4.5,'selected gate text contrast after changes '+t);
            await by('mode').evaluate(el=>el.blur());
+          }
+          for(const [i,t] of ['A','B'].entries()){
+           await alt.locator(i?'#b':'#a').click();
+           await alt.frameLocator('iframe').nth(i).getByTestId('blocked').waitFor({state:'visible'});
            await alt.mouse.move(1,1);await alt.waitForTimeout(360);
            const clip={x:0,y:54,width:1440,height:900};
            await alt.screenshot({clip,path:dest+t+'-after-vote.png'});
