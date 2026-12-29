@@ -1,0 +1,103 @@
+name: Lab component study
+on:
+  push:
+    branches: ['preview/lab-component-05-99']
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            docs/workflow-design
+            skills/ui-design-mix
+      - name: Check the offline HTML in Chrome
+        run: |
+          mkdir sample
+          node docs/workflow-design/study-05/build.mjs
+          npm install --ignore-scripts --no-fund --no-audit --fetch-retries=1 fflate@0.8.2 playwright-core@1.55.0 @fontsource-variable/inter@5 @fontsource/caveat@5 lucide-static@0.468.0
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright-core';
+          import {pathToFileURL} from 'node:url';
+          import fs from 'node:fs';
+          const read=f=>fs.readFileSync(f,'utf8'),data=f=>fs.readFileSync(f).toString("base64");
+          let h=read('sample/index.html').replace('INTER_FONT',data('node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2')).replace('NOTE_FONT',data('node_modules/@fontsource/caveat/files/caveat-latin-500-normal.woff2'));
+          const lib={pin:'pin',grip:'grip-vertical',side:'panel-left',trash:'trash-2',search:'search',cursor:'mouse-pointer-2',hand:'hand',down:'chevron-down',note:'pencil-line',undo:'undo-2',redo:'redo-2',grid:'blocks',folder:'folder-open',fit:'scan',import:'file-up',download:'download',lock:'lock-keyhole',open:'lock-keyhole-open',chat:'messages-square',pen:'pencil',doc:'file-text',person:'user-round',diff:'split-square-horizontal',flow:'workflow',play:'play',screen:'panels-top-left',spark:'bot',settings:'sliders-horizontal',reset:'rotate-ccw',eye:'eye',key:'keyboard',layers:'layers',yes:'check',no:'x',back:'arrow-left',next:'arrow-right',alert:'triangle-alert'};
+          const out={};for(const [key,name] of Object.entries(lib)){const p='node_modules/lucide-static/icons/'+name+'.svg'; if(fs.existsSync(p))out[key]=read(p).split(/<svg[^>]*>/)[1].split('</svg>')[0];else console.log('Fallback icon',name)}
+          h=h.replace('/*LUCIDE*/{}',()=>JSON.stringify(out));
+          h=h.replace('/*ZIP_RUNTIME*/',()=>read('node_modules/fflate/umd/index.js')+'\n');
+          fs.writeFileSync('sample/index.html',h);
+          for(const name of ['@fontsource-variable/inter','@fontsource/caveat','lucide-static','fflate']){
+            for(const name of ['inter','caveat','lucide-static','fflate']){
+           const f='sample/'+name+'-license.txt';if(fs.existsSync(f))h+='\n<!-- '+name+'\n'+read(f).replaceAll('--','- -')+'\n-->';
+          }
+          fs.writeFileSync('sample/index.html',h);
+          fs.writeFileSync('sample/README.txt',`先解压，用浏览器打开 index.html。第一版画布已导入 lab.create.json。初始视图对准两道审批之间的流程，点底部 Fit all 查看完整工作流。
+          点 Unravel Lab 修改参数。Reconnect 仅断开此节点的连线。点 Build 右端圆点再点 Lab 左端，然后从 Lab 接到 UI tests。也可在右侧点 Choose source / Choose destination。Preview data 显示实际绑定。
+          左下角 Import component → Open JSON 选择 lab.create.json。可修改 parameters 后 Import to library，从左边拖入新实例。原节点保留旧版。用 Definition → Save JSON 保存模板，左上菜单 Export JSON 保存草稿，Open JSON 恢复。刷新会重置未保存的编辑。
+          样片只定义一进一出。新增字段支持 integer、select、boolean、text，图标从内置集合中选。样片不会创建环境、执行测试或连接真实服务。输入 build-ref、输出 environment-id 与资源选项均为提案。审批状态不随导出转移。`);
+          JS
+          (cd sample && zip -qr ../review.zip .)
+          unzip -q review.zip -d verified
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright-core';
+          import {pathToFileURL} from 'node:url';
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          const browser=await chromium.launch({channel:'chrome',headless:true});
+          const page=await browser.newPage({viewport:{width:1560,height:950},offline:true});
+          page.setDefaultTimeout(4600);
+          const errors=[];
+          page.on('pageerror',e=>{errors.push(e.message);console.log("PAGE ERROR",e.message)});
+          const show=async name=>{await page.goto(pathToFileURL('verified/'+name).href);await page.evaluate(()=>document.fonts.ready);await page.waitForTimeout(400)};
+          await show('index.html');
+          const ctrl=k=>page.locator('[data-do="'+k+'"]').first(),click=async k=>ctrl(k).click();
+          const snap=async name=>{await page.mouse.move(1,1);await page.waitForTimeout(250);await page.screenshot({path:name+'.jpg',type:'jpeg',quality:87})}
+          await snap('canvas');
+          assert.equal(await page.locator('[data-par]').count(),5);
+          await click('labDef');await snap('definition');await page.locator('#dismiss').click();
+          await page.locator('#lab-cpu').fill('12');await page.locator('#lab-cpu').blur();assert.equal(await page.locator('#lab-cpu').inputValue(),'2');
+          await page.locator('#lab-cpu').fill('4');await page.locator('#lab-cpu').blur();await page.locator('#lab-memory').selectOption({label:'4 GiB'});
+          await click('labRewire');await click('out:node-lab');await click('in:node-review');assert.match(await page.locator('#toast').textContent(),/Cannot connect/);
+          await click('packageSkill');assert(!(await page.locator('#box').isVisible()));
+          await click('out:node-build');await click('in:node-lab');await click('out:node-lab');await click('in:node-tests');
+          await click('labData');const data=JSON.parse(await page.locator('#dlg pre').textContent());assert.equal(data.settings.cpu,4);assert.equal(data.settings.memory,'4 GiB');assert.equal(data.bindings.length,2);
+          assert.deepEqual(data.bindings.map(l=>l.binding.type),['build-ref','environment-id']);
+          await page.locator('#dismiss').click();console.log('TEST invalid CPU, actual wiring, mismatch and data preview');
+          const download=async k=>{const [file]=await Promise.all([page.waitForEvent('download'),click(k)]);return fs.readFileSync(await file.path())};
+          await click('packageSkill');await page.locator('#confirmFlow').check();
+          const packed=await download('downloadSkill');const {unzipSync}=await import('fflate');const packedFlow=JSON.parse(Buffer.from(unzipSync(packed)['ui-design/references/workflow.json']).toString());
+          assert.equal(packedFlow.approvalTransferred,false);assert.equal(packedFlow.nodes.find(n=>n.component).config.cpu,4);assert.equal(packedFlow.edges.filter(l=>l.binding).length,2);
+          await click('menu');await click('export2');let draft=await download('save');fs.writeFileSync('sample/Example.workflow.json',draft);
+          await page.reload();await page.locator('#jsonfile').setInputFiles('sample/Example.workflow.json');await click('restore');await click('node:node-lab');assert.equal(await page.locator('#lab-cpu').inputValue(),'4');console.log('TEST skill ZIP, workflow reopen and 2 typed links');
+          await click('labOpen');await page.locator('#labFile').setInputFiles('sample/lab.create.json');await page.waitForTimeout(150);
+          const original=JSON.parse(await page.locator('#labText').inputValue());
+          await page.locator('#labText').fill(JSON.stringify({...original,script:'not allowed'}));await click('labImport');assert(await page.locator('#box').isVisible());
+          original.parameters.push({key:'timeout',label:'Timeout (s)',type:'integer',min:1,max:600,default:90});
+          await page.locator('#labText').fill(JSON.stringify(original,null,2));await click('labImport');await page.locator('.piece.component').first().click();
+          assert.equal(await page.locator('[data-par]').count(),6);assert.equal(await page.locator('#lab-timeout').inputValue(),'90');
+          await click('node:node-lab');assert.equal(await page.locator('[data-par]').count(),5);console.log('TEST JSON import, reject script, sixth dynamic field, pinned instance');
+          await page.setViewportSize({width:1280,height:780});await page.waitForTimeout(350);
+          assert(await page.locator('#lab-memory').isVisible());assert.deepEqual(errors,[]);await browser.close();
+          JS
+          (cd sample && zip -qr ../review.zip .)
+      - name: Collect the verified offline sample
+        run: |
+          python3 - <<'PY'
+          import base64, pathlib, hashlib
+          for filename,tag in [('review.zip','zip'),('canvas.jpg','canvas'),('definition.jpg','definition')]:
+              data=pathlib.Path(filename).read_bytes()
+              print('DIGEST',tag,len(data),hashlib.sha256(data).hexdigest())
+              s=base64.b64encode(data).decode()
+              for offset in range(0,len(s),3000):print('DATA_'+tag,s[offset:offset+3000])
+          print('DIGEST html',len(pathlib.Path('sample/index.html').read_bytes()),hashlib.sha256(pathlib.Path('sample/index.html').read_bytes()).hexdigest())
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Lab-component-05
+          path: sample/
+          retention-days: 15
