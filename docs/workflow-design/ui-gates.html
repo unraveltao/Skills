@@ -120,7 +120,54 @@ h2{font-size:19px;font-weight:600;letter-spacing:-.038em}h3{font-size:13px;font-
 .branchView div{background:white;border-radius:8px;padding:12px;font-size:13px;font-weight:550;border:1px solid #d2d6de;color:#303844;box-shadow:0 1px 3px #0810300a}
 .branchView .added{border-color:#69a58b;color:#16644e;background:#f4fffa}
 @media(max-width:780px){.reviewGrid{display:block}.changeList{border-right:none;padding:12px}.changeRow{min-height:42px}.changeList h4{margin:4px 10px}.unchanged{margin-top:5px;padding:6px}.unchanged div{margin:6px}.changeBody{padding:16px}.reviewHeader{padding:0 12px;height:60px;gap:7px}.reviewTarget{font-size:11px}.reviewHeader h2{font-size:15px}.reviewHeader span{display:none}.vercard,.freeform{padding:10px}.vercard strong{font-size:14px;margin-left:0}.reviewBase{position:sticky;bottom:0;padding:12px;background:white}.reviewBase .button{padding:0 8px}.updates{top:76px;width:max-content}.updates i,.updates span:not(:first-of-type){display:none}.changeBody h2{font-size:19px}.updates,.updates .thinlink{font-size:12px}}
-</style></head><body><header id="head"></header><main id="app"></main><footer id="foot"></footer><input hidden id="files" type="file" multiple accept=".md,.markdown"><input type="file" id="jsonfile" accept=".json" hidden><input type="file" id="releaseFile" hidden accept=".json"><dialog id="reviewBox" aria-labelledby="updateTitle"></dialog><dialog id="box"><div class="spread"><h2 id="dlgTitle"></h2><button id="dismiss" class="button">Close</button></div><div id="dlg"></div></dialog><div id="toast" role="status" hidden></div><script>
+
+.ruleFlag,.gateCallout,.policyHead,.policyFoot,.gateRoute,.gateRoute span,.ruleCard strong,.trialOutcome,.simulateTitle,.trialRow,.trialToggle,.impactFact>div,.consent,.logitem,.policyFoot .textBtn{display:flex;align-items:center;gap:9px}
+.ruleFlag{position:absolute;left:1348px;top:0;transform:translateX(-50%);border-radius:8px;background:#eff4ff;color:#345aa0;font-size:15px;font-weight:570;padding:7px 12px;white-space:nowrap;border:1px solid #c2d1ee;box-shadow:0 1px 3px #1e243309}
+.ruleFlag:hover,.gateCallout:hover{box-shadow:0 0 0 2px #d79c4438}.ruleFlag.warm,.gateCallout{color:#994411;background:#fff5e7;border:1px solid #edcca6}
+.gateCallout{margin:15px 0 12px;text-align:left;width:100%;padding:10px;border-radius:9px;gap:9px}
+.gateCallout svg{flex:none}.gateCallout span{flex:1}.gateCallout b{display:block;font-weight:580;font-size:13px}.gateCallout small{display:block;line-height:1.45;font-size:12px;margin-top:4px;color:#835839}
+.updates .ruleHint{color:#9d4615;gap:6px;display:flex;align-items:center;font-weight:570;font-size:13px}
+.gateReview{background:#fff;color:#20242b;max-height:94dvh;padding:0;width:min(858px,95vw);border:1px solid #dadddf;box-shadow:0 18px 80px #18223527,0 4px 12px #1c263510;border-radius:15px;overflow:auto}
+#gateDialog::backdrop{background:#252b382b;backdrop-filter:blur(1px)}
+#gateDialog.confirm,#gateDialog.history{width:min(625px,94vw)}
+.policyHead{height:65px;border-bottom:1px solid #e7e8eb;padding:0 26px;gap:12px}
+.policyHead h1{font-size:16px;font-weight:610;letter-spacing:-.03em;margin:0}.policyHead span{margin-left:auto;font-size:13px;color:#6b7280}
+.policyMain{padding:23px 31px 20px}
+#gateDialog h2{font-size:22px;letter-spacing:-.041em;line-height:1.3;font-weight:615;margin:18px 0 21px;color:#202329}
+#gateDialog p{font-size:14px;line-height:1.6;color:#626b78}
+.gateRoute{gap:16px;font-size:13px;color:#88919d}.gateRoute span{color:#58616c;font-weight:530;gap:7px}.gateRoute span svg{color:#307663}.gateRoute em{font-style:normal;font-size:12px;color:#6c737e;font-weight:440;margin-left:3px}
+.gateRoute span:last-child svg,.gateRoute span:last-child em{color:#a04d12}.gateRoute span:last-child em{font-weight:560;background:#fff1de;border-radius:5px;padding:3px 7px}
+.rulePair{display:grid;grid-template-columns:1fr 1fr;position:relative;gap:22px}
+.ruleCard{border:1px solid #dcdfe4;border-radius:11px;padding:18px 20px 0;background:#fff;min-width:0}
+.ruleCard.proposal{background:#fffbf5;border-color:#efd2ac}
+.ruleVersion{font-size:12px;color:#68717d;margin-bottom:10px;font-weight:510}.ruleCard>strong{font-size:18px;font-weight:590;letter-spacing:-.03em}.proposal>strong svg{color:#b85a19}
+#gateDialog .ruleCard p{font-size:13px;margin:6px 0 16px}
+.changeArrow{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);border-radius:50%;color:#646d79;background:white;border:1px solid #dee2e7;width:33px;height:33px;display:grid;place-items:center}
+.trialOutcome{padding:14px 0;border-top:1px solid #e6e7ea}.trialOutcome strong{font-size:15px;font-weight:580}
+#gateDialog .granted{color:#267760}#gateDialog .stuck{color:#b33a30}#gateDialog .eligible{color:#985214}
+.simulateTitle{margin-top:24px;margin-bottom:10px;justify-content:space-between}.simulateTitle b,#gateDialog h3{font-size:14px;font-weight:600}.simulateTitle span{color:#6a7280;font-size:12px}
+.trialList{border-bottom:1px solid #e9ebee}.trialRow{font-size:13px;font-weight:480;color:#373e49;min-height:39px;border-top:1px solid #e9ebee;padding:0 9px;gap:11px}
+.trialRow span{margin-right:auto}.trialRow small{font-size:12px;font-weight:520}.trialRow.example{min-height:48px;background:#f8f9fb}.trialRow .tabs{padding:3px;background:#edeff3;border-radius:7px;border:none;gap:2px;display:flex}
+#gateDialog .trialRow .tabs button{height:26px;padding:0 12px;font-size:12px;color:#626a76;border-radius:5px;line-height:1}
+#gateDialog .trialRow .tabs button.on{background:white;box-shadow:0 1px 3px #1a213525;color:#242833;font-weight:580}
+#gateDialog .trialRow [data-do="trial:Fail"].on{color:#ac362f}
+.trialToggle{font-size:12px;color:#596375;border:1px solid #d8dce3;border-radius:6px;padding:4px 8px}.trialToggle.signed{color:#23725c;background:#edf8f4}
+#gateDialog .caseCaption{font-size:12px;margin:12px 0 0}
+.policyFoot{padding:15px 26px;gap:10px;border-top:1px solid #e5e7eb;justify-content:flex-end;background:white}
+.policyFoot .button,.textBtn{font-size:13px;font-weight:540;height:39px;padding:0 15px}.policyFoot .textBtn{margin-right:auto;color:#5c6370;padding:0 4px}
+.policyFoot .caution{color:#994716;border:1px solid #dfb88e;background:white}.policyFoot .caution:hover{background:#fff4e5}.policyFoot .approveDown{background:#a4401d;border:1px solid #943a1c;color:white}
+.policyFoot .approveDown:disabled{opacity:.4;cursor:not-allowed}
+.warnSymbol{display:grid;place-items:center;width:40px;height:40px;background:#fff0df;color:#ae521b;border-radius:11px}
+#gateDialog .verifyDown h2,#gateDialog .trailLog h2{margin:14px 0 9px}
+.impactFact{margin:20px 0;padding:7px 16px;border:1px solid #e4e6ea;background:#fafafb;border-radius:10px}
+.impactFact>div{justify-content:space-between;font-size:13px;color:#5f6673;min-height:37px}.impactFact b{font-weight:550;color:#282e37}
+.why{font-size:13px;font-weight:540;display:block;margin:20px 0 16px}.why span{font-weight:420;color:#707885;margin-left:6px}.why textarea{min-height:68px;height:72px;display:block;font:inherit;font-weight:400;border-radius:8px;margin-top:8px}
+.consent{font-size:13px;line-height:1.55;align-items:flex-start;cursor:pointer;color:#793713;background:#fff7ec;border:1px solid #f3d7b8;padding:12px;border-radius:8px}
+.consent input{width:16px;height:16px;margin:2px 0 0;flex:none;accent-color:#9f461b}
+.logitem{align-items:start;font-size:13px;border-top:1px solid #e5e6eb;padding:14px 0}.logitem b{font-weight:560}.logitem small{display:block;color:#707987;font-size:12px;margin-top:6px}.logitem p{overflow-wrap:anywhere}
+@media(max-width:850px){.updates .ruleHint{font-size:12px}.updates:has(.ruleHint) span,.updates:has(.ruleHint) i{display:none}}
+@media(max-width:640px){.policyHead{padding:0 13px;height:53px}.policyHead h1{font-size:14px}.policyHead span{display:none}.policyHead button{margin-left:auto}.policyMain{padding:17px 14px}.gateRoute{flex-wrap:wrap;gap:7px}.gateRoute span{font-size:12px}.gateRoute>svg{display:none}.rulePair{gap:8px}.ruleCard{padding:10px 9px 0;display:flex;flex-direction:column}.ruleCard>strong{font-size:15px}.trialOutcome{margin-top:auto}.trialOutcome strong{font-size:13px}.changeArrow{display:none}#gateDialog h2{font-size:19px}.trialRow.example{flex-wrap:wrap;gap:6px;padding:7px}.trialRow.example .tabs{margin-left:auto}.policyFoot{padding:12px;flex-wrap:wrap;gap:6px;position:sticky;bottom:0}.policyFoot .button,.policyFoot .textBtn{font-size:12px;padding:0 6px}.simulateTitle{flex-wrap:wrap}.trialRow{padding:0 4px}.impactFact>div{font-size:12px}.updates:has(.ruleHint) b,.updates:has(.ruleHint)>svg{display:none}}
+</style></head><body><header id="head"></header><main id="app"></main><footer id="foot"></footer><input hidden id="files" type="file" multiple accept=".md,.markdown"><input type="file" id="jsonfile" accept=".json" hidden><input type="file" id="releaseFile" hidden accept=".json"><dialog id="gateDialog" aria-labelledby="gateHeading"></dialog><dialog id="reviewBox" aria-labelledby="updateTitle"></dialog><dialog id="box"><div class="spread"><h2 id="dlgTitle"></h2><button id="dismiss" class="button">Close</button></div><div id="dlg"></div></dialog><div id="toast" role="status" hidden></div><script>
 // Selected Simple Icons paths from tt-a1i/archify @ 4bf3d33, generated-brand-marks.mjs. Marks belong to their owners.
 const marks={"figma":"M15.852 8.981h-4.588V0h4.588c2.476 0 4.49 2.014 4.49 4.49s-2.014 4.491-4.49 4.491zM12.735 7.51h3.117c1.665 0 3.019-1.355 3.019-3.019s-1.355-3.019-3.019-3.019h-3.117V7.51zm0 1.471H8.148c-2.476 0-4.49-2.014-4.49-4.49S5.672 0 8.148 0h4.588v8.981zm-4.587-7.51c-1.665 0-3.019 1.355-3.019 3.019s1.354 3.02 3.019 3.02h3.117V1.471H8.148zm4.587 15.019H8.148c-2.476 0-4.49-2.014-4.49-4.49s2.014-4.49 4.49-4.49h4.588v8.98zM8.148 8.981c-1.665 0-3.019 1.355-3.019 3.019s1.355 3.019 3.019 3.019h3.117V8.981H8.148zM8.172 24c-2.489 0-4.515-2.014-4.515-4.49s2.014-4.49 4.49-4.49h4.588v4.441c0 2.503-2.047 4.539-4.563 4.539zm-.024-7.51a3.023 3.023 0 0 0-3.019 3.019c0 1.665 1.365 3.019 3.044 3.019 1.705 0 3.093-1.376 3.093-3.068v-2.97H8.148zm7.704 0h-.098c-2.476 0-4.49-2.014-4.49-4.49s2.014-4.49 4.49-4.49h.098c2.476 0 4.49 2.014 4.49 4.49s-2.014 4.49-4.49 4.49zm-.097-7.509c-1.665 0-3.019 1.355-3.019 3.019s1.355 3.019 3.019 3.019h.098c1.665 0 3.019-1.355 3.019-3.019s-1.355-3.019-3.019-3.019h-.098z","github":"M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12","github-actions":"M10.984 13.836a.5.5 0 0 1-.353-.146l-.745-.743a.5.5 0 1 1 .706-.708l.392.391 1.181-1.18a.5.5 0 0 1 .708.707l-1.535 1.533a.504.504 0 0 1-.354.146zm9.353-.147l1.534-1.532a.5.5 0 0 0-.707-.707l-1.181 1.18-.392-.391a.5.5 0 1 0-.706.708l.746.743a.497.497 0 0 0 .706-.001zM4.527 7.452l2.557-1.585A1 1 0 0 0 7.09 4.17L4.533 2.56A1 1 0 0 0 3 3.406v3.196a1.001 1.001 0 0 0 1.527.85zm2.03-2.436L4 6.602V3.406l2.557 1.61zM24 12.5c0 1.93-1.57 3.5-3.5 3.5a3.503 3.503 0 0 1-3.46-3h-2.08a3.503 3.503 0 0 1-3.46 3 3.502 3.502 0 0 1-3.46-3h-.558c-.972 0-1.85-.399-2.482-1.042V17c0 1.654 1.346 3 3 3h.04c.244-1.693 1.7-3 3.46-3 1.93 0 3.5 1.57 3.5 3.5S13.43 24 11.5 24a3.502 3.502 0 0 1-3.46-3H8c-2.206 0-4-1.794-4-4V9.899A5.008 5.008 0 0 1 0 5c0-2.757 2.243-5 5-5s5 2.243 5 5a5.005 5.005 0 0 1-4.952 4.998A2.482 2.482 0 0 0 7.482 12h.558c.244-1.693 1.7-3 3.46-3a3.502 3.502 0 0 1 3.46 3h2.08a3.503 3.503 0 0 1 3.46-3c1.93 0 3.5 1.57 3.5 3.5zm-15 8c0 1.378 1.122 2.5 2.5 2.5s2.5-1.122 2.5-2.5-1.122-2.5-2.5-2.5S9 19.122 9 20.5zM5 9c2.206 0 4-1.794 4-4S7.206 1 5 1 1 2.794 1 5s1.794 4 4 4zm9 3.5c0-1.378-1.122-2.5-2.5-2.5S9 11.122 9 12.5s1.122 2.5 2.5 2.5 2.5-1.122 2.5-2.5zm9 0c0-1.378-1.122-2.5-2.5-2.5S18 11.122 18 12.5s1.122 2.5 2.5 2.5 2.5-1.122 2.5-2.5zm-13 8a.5.5 0 1 0 1 0 .5.5 0 0 0-1 0zm2 0a.5.5 0 1 0 1 0 .5.5 0 0 0-1 0zm12 0c0 1.93-1.57 3.5-3.5 3.5a3.503 3.503 0 0 1-3.46-3.002c-.007.001-.013.005-.021.005l-.506.017h-.017a.5.5 0 0 1-.016-.999l.506-.017c.018-.002.035.006.052.007A3.503 3.503 0 0 1 20.5 17c1.93 0 3.5 1.57 3.5 3.5zm-1 0c0-1.378-1.122-2.5-2.5-2.5S18 19.122 18 20.5s1.122 2.5 2.5 2.5 2.5-1.122 2.5-2.5z","linear":"M2.886 4.18A11.982 11.982 0 0 1 11.99 0C18.624 0 24 5.376 24 12.009c0 3.64-1.62 6.903-4.18 9.105L2.887 4.18ZM1.817 5.626l16.556 16.556c-.524.33-1.075.62-1.65.866L.951 7.277c.247-.575.537-1.126.866-1.65ZM.322 9.163l14.515 14.515c-.71.172-1.443.282-2.195.322L0 11.358a12 12 0 0 1 .322-2.195Zm-.17 4.862 9.823 9.824a12.02 12.02 0 0 1-9.824-9.824Z","notion":"M4.459 4.208c.746.606 1.026.56 2.428.466l13.215-.793c.28 0 .047-.28-.046-.326L17.86 1.968c-.42-.326-.981-.7-2.055-.607L3.01 2.295c-.466.046-.56.28-.374.466zm.793 3.08v13.904c0 .747.373 1.027 1.214.98l14.523-.84c.841-.046.935-.56.935-1.167V6.354c0-.606-.233-.933-.748-.887l-15.177.887c-.56.047-.747.327-.747.933zm14.337.745c.093.42 0 .84-.42.888l-.7.14v10.264c-.608.327-1.168.514-1.635.514-.748 0-.935-.234-1.495-.933l-4.577-7.186v6.952L12.21 19s0 .84-1.168.84l-3.222.186c-.093-.186 0-.653.327-.746l.84-.233V9.854L7.822 9.76c-.094-.42.14-1.026.793-1.073l3.456-.233 4.764 7.279v-6.44l-1.215-.139c-.093-.514.28-.887.747-.933zM1.936 1.035l13.31-.98c1.634-.14 2.055-.047 3.082.7l4.249 2.986c.7.513.934.653.934 1.213v16.378c0 1.026-.373 1.634-1.68 1.726l-15.458.934c-.98.047-1.448-.093-1.962-.747l-3.129-4.06c-.56-.747-.793-1.306-.793-1.96V2.667c0-.839.374-1.54 1.447-1.632z","openai":"M11.248 18.25q-.825 0-1.568-.314a4.3 4.3 0 0 1-1.32-.874 4 4 0 0 1-1.304.214 4 4 0 0 1-2.046-.544 4.27 4.27 0 0 1-1.518-1.485 4 4 0 0 1-.56-2.095q0-.48.131-1.04A4.4 4.4 0 0 1 2.04 10.71a4.07 4.07 0 0 1 .017-3.4 4.2 4.2 0 0 1 1.056-1.418 3.8 3.8 0 0 1 1.6-.842 3.9 3.9 0 0 1 .76-1.683q.593-.759 1.451-1.188a4.04 4.04 0 0 1 1.832-.429q.825 0 1.567.313.742.314 1.32.875a4 4 0 0 1 1.304-.215q1.106 0 2.046.545a4.14 4.14 0 0 1 1.501 1.485q.578.941.578 2.095 0 .48-.132 1.04.66.61 1.023 1.419.363.792.363 1.666 0 .892-.38 1.717a4.3 4.3 0 0 1-1.072 1.435 3.8 3.8 0 0 1-1.584.825 3.8 3.8 0 0 1-.775 1.683 4.06 4.06 0 0 1-1.436 1.188 4.04 4.04 0 0 1-1.832.429m-4.076-2.062q.825 0 1.435-.347l3.103-1.782a.36.36 0 0 0 .164-.313v-1.42L7.881 14.62a.67.67 0 0 1-.726 0l-3.118-1.798a.5.5 0 0 1-.017.115v.198q0 .841.396 1.551.413.693 1.139 1.089a3.2 3.2 0 0 0 1.617.412m.165-2.69a.4.4 0 0 0 .181.05q.083 0 .165-.05l1.238-.71-3.977-2.31a.7.7 0 0 1-.363-.643v-3.58q-.825.362-1.32 1.122a2.9 2.9 0 0 0-.495 1.65q0 .809.413 1.55.412.743 1.072 1.123zm3.91 3.663q.875 0 1.585-.396a2.96 2.96 0 0 0 1.534-2.64v-3.564a.32.32 0 0 0-.165-.297l-1.254-.726v4.604a.7.7 0 0 1-.363.643l-3.119 1.799a3 3 0 0 0 1.783.577m.627-6.039V8.878L10.01 7.822 8.129 8.878v2.244l1.881 1.056zM7.057 5.859a.7.7 0 0 1 .363-.644l3.119-1.798a3 3 0 0 0-1.782-.578q-.874 0-1.584.396A2.96 2.96 0 0 0 6.05 4.324a3.07 3.07 0 0 0-.396 1.551v3.547q0 .199.165.314l1.237.726zm8.383 7.887q.825-.364 1.303-1.123.495-.758.495-1.65a3.15 3.15 0 0 0-.412-1.55q-.413-.743-1.073-1.123l-3.086-1.782q-.099-.065-.181-.049a.3.3 0 0 0-.165.05l-1.238.692 3.993 2.327a.6.6 0 0 1 .264.264.64.64 0 0 1 .1.363zm-3.317-8.382a.63.63 0 0 1 .726 0l3.135 1.831v-.297q0-.792-.396-1.501a2.86 2.86 0 0 0-1.105-1.155q-.71-.43-1.65-.43-.825 0-1.436.347L8.294 5.941a.36.36 0 0 0-.165.314v1.418z"};
 
@@ -168,13 +215,14 @@ const kinds={must:'Required',group:'In group',soft:'Advisory'},hues={must:'amber
 function order(i){let todo=items(i),out=[];while(todo.length){let m=todo.filter(v=>!v.after||out.some(r=>r.id===v.after)).sort((a,b)=>a.p-b.p)[0];if(!m)throw Error('Dependency cycle or missing module');out.push(m);todo=todo.filter(v=>v!==m)}return out}
 function status(m){return m.after&&status(get(m.after))!=='Pass'?'Waiting':m.sample}
 const success=m=>status(m)==='Pass';
-function result(i){
- const g=gates[i],must=subset(i,'must'),group=subset(i,'group'),all=g.mode==='all',groupOk=!group.length||(all?group.every(success):group.some(success)),valid=g.owner||must.length+group.length>0,enabled=i===0||result(0).ok;
- const ready=valid&&enabled&&must.every(success)&&groupOk,ok=ready&&(!g.owner||owner[i]);
- const fail=must.some(m=>status(m)==='Fail')||(!groupOk&&group.some(m=>status(m)==='Fail'));
+function gateVerdict(g,rows,read,enabled,approved){
+ const must=rows.filter(m=>m.kind==='must'),group=rows.filter(m=>m.kind==='group'),passed=m=>read(m)==='Pass',groupOk=!group.length||(g.mode==='all'?group.every(passed):group.some(passed)),valid=g.owner||must.length+group.length>0;
+ const ready=valid&&enabled&&must.every(passed)&&groupOk,ok=ready&&(!g.owner||approved);
+ const fail=must.some(m=>read(m)==='Fail')||(!groupOk&&group.some(m=>read(m)==='Fail'));
  const state=!enabled?'Waiting':ok?'Passed':!valid?'No checks':ready?'Needs owner':fail?'Failed':'Pending';
  return {enabled,ready,ok,fail,valid,state,cls:!enabled?'wait':ok?'pass':fail?'bad':'',tone:!enabled?'purple':ok?'green':fail?'red':'amber'}
 }
+function result(i){return gateVerdict(gates[i],items(i),status,i===0||result(0).ok,owner[i])}
 function dirty(i){owner[i]=false;rev[i]++;if(i===0){owner[1]=false;rev[1]++}}
 function invalidate(i){dirty(i);mods.forEach(m=>{if(m.gate>=i)m.sample='Pending'})}
 function dependents(id){return mods.filter(m=>m.active&&m.after===id)}
@@ -291,7 +339,7 @@ function notice(){
  let a=changedCopies(),r=graph.release;
  if(receipt)return '<div class="updates receipt">'+ic('yes',17)+'<span>'+esc(receipt)+'</span>'+btn('rollBack','Undo','thinlink')+btn('ack',ic('no',15),'icon','Close')+'</div>';
  if(!a.length||selected||sel>=0||pending||multi.length||tool!=='cursor')return '';
- return '<div class="updates">'+emblem('layers',19)+'<b>'+esc(a[0].title)+'</b><span>v'+r.old+' → v'+r.version+'</span><i></i><span>'+a.length+' '+(a.length===1?'copy':'copies')+' with updates</span>'+btn('updates','Review changes '+ic('next',15),'thinlink')+'</div>'
+ return '<div class="updates">'+emblem('layers',19)+'<b>'+esc(a[0].title)+'</b><span>v'+r.old+' → v'+r.version+'</span><i></i><span>'+a.length+' '+(a.length===1?'copy':'copies')+' with updates</span>'+(policyLive()?btn('policy',ic('alert',15)+'Gate review','ruleHint'):'')+btn('updates','Review changes '+ic('next',15),'thinlink')+'</div>'
 }
 function reviewBadge(b){
  if(insideSkill||!graph.release)return '';
@@ -335,7 +383,7 @@ function paintReview(){
  let warn=v.blocked||v.conflict&&!v.pick,tag=v.blocked?'Missing step':v.pick==='mine'?'Keep mine':v.pick==='custom'?'Custom':warn?'Conflict':v.field==='add'?'Added':'Changed';
  return '<div class="changeRow '+(at===i?'here':'')+'">'+btn('toggle:'+i,v.pick?ic('yes',14):warn?ic('alert',16):'','checkpick '+(v.pick?'ticked':warn?'resolve':''),warn?'Resolve conflict':(v.pick?'Deselect ':'Select ')+esc(v.n.title))+btn('focusChange:'+i,'<b>'+esc(v.old?.title||v.n.title)+'</b><small>'+heading(v)+' · <em class="'+(warn?'orange':v.field==='add'?'green':'')+'">'+tag+'</em></small>','rowtext')+'</div>'
  };
- $('reviewBox').innerHTML='<div class="reviewHeader">'+emblem('layers',24)+'<h2 id="updateTitle">'+esc(b.title)+'</h2><span>v'+r.old+' → v'+r.version+'</span><div class="reviewTarget">'+ic('flow',16)+esc(stageName(b))+' · '+esc(b.source)+'</div>'+btn('dismissReview',ic('no',18),'icon','Close review')+'</div><div class="reviewGrid"><div class="changeList"><h4>Shared changes <span>'+items.length+'</span></h4>'+items.map(row).join('')+(local.length?'<div class="unchanged"><h4>Only in this copy</h4>'+local.map(n=>'<div>'+emblem(n.icon,17)+esc(n.title)+ic('lock',14)+'</div>').join('')+'</div>':'')+'</div><div class="changeBody"><div class="fieldName">'+emblem(d.n.icon,17)+esc(d.old?.title||d.n.title)+' <span>/</span> '+heading(d)+'</div>'+detail(d)+'</div></div><div class="reviewBase"><span id="reviewCount"></span>'+btn('dismissReview','Cancel','button')+'<button data-do="applyUpdate" id="reviewApply" class="button hot"></button></div>';
+ $('reviewBox').innerHTML='<div class="reviewHeader">'+emblem('layers',24)+'<h2 id="updateTitle">'+esc(b.title)+'</h2><span>v'+r.old+' → v'+r.version+'</span><div class="reviewTarget">'+ic('flow',16)+esc(stageName(b))+' · '+esc(b.source)+'</div>'+btn('dismissReview',ic('no',18),'icon','Close review')+'</div><div class="reviewGrid"><div class="changeList"><h4>Shared changes <span>'+items.length+'</span></h4>'+items.map(row).join('')+gateCallout()+(local.length?'<div class="unchanged"><h4>Only in this copy</h4>'+local.map(n=>'<div>'+emblem(n.icon,17)+esc(n.title)+ic('lock',14)+'</div>').join('')+'</div>':'')+'</div><div class="changeBody"><div class="fieldName">'+emblem(d.n.icon,17)+esc(d.old?.title||d.n.title)+' <span>/</span> '+heading(d)+'</div>'+detail(d)+'</div></div><div class="reviewBase"><span id="reviewCount"></span>'+btn('dismissReview','Cancel','button')+'<button data-do="applyUpdate" id="reviewApply" class="button hot"></button></div>';
  updateFooter()
 }
 function applyReview(){
@@ -358,7 +406,7 @@ function applyReview(){
  out.source=packInfo(out).source;remember();graph.blocks[graph.blocks.indexOf(b)]=out;recheck();resetSelection();$('reviewBox').close();review=null;
  const left=delta(out).length;receipt=stageName(out)+' · '+p.length+' reviewed · '+(left?left+' pending':'Up to date');render()
 }
-function updateAction(k,x){
+function updateAction(k,x){if(handleRule(k,x))return true;
  if(k==='updates'){inspectUpdates(x);return true}
  if(k==='loadUpdate'){$('releaseFile').click();return true}
  if(k==='ack'||k==='rollBack'){receipt=null;if(k==='rollBack'){restoreLayout(moveLog.pop());future=[]}render();return true}
@@ -379,13 +427,111 @@ $('releaseFile').onchange=async e=>{
  let file=e.target.files?.[0];e.target.value='';if(!file)return;
  try{if(file.size>2000000)throw Error();const r=validateRelease(JSON.parse(await file.text())),template=book.find(t=>t.key===r.key);
  if(!template||JSON.stringify(template.skillFlow)!==JSON.stringify(r.base)||!graph.blocks.some(b=>b.key===r.key))throw Error();
- graph.release=r;receipt=null;resetSelection();render();if(!changedCopies().length)tell('No pending updates for these copies.')
+ let nextPolicy=readPolicy(r);
+ if(policy&&JSON.stringify(nextPolicy)!==JSON.stringify(policy))throw Error('Pending local review');
+ if(nextPolicy&&!matchesPolicy(nextPolicy,mods,gates,accepted()?'soft':'group'))throw Error('Local conflict');
+ graph.release=r;policy=nextPolicy;receipt=null;resetSelection();render();if(!changedCopies().length)tell('No pending updates for these copies.')
  }catch{tell('Unsupported update or missing matching template. No changes made.')}
 };
 
+
+// Evaluate the same fixture with both policies using the canvas evaluator.
+let audit=[],policy=null,gateView='impact',trial='Fail',signed=false;
+const policyLive=()=>policy&&!insideSkill;
+const policyAction=()=>audit.at(-1)?.action||'pending';
+const accepted=()=>policyAction()==='accept';
+function readPolicy(r){
+ const p=r?.gateChange;if(p===undefined)return null;
+ const spec={gate:'g2',validator:'m6',from:'group',match:'all',to:'soft'};
+ if(!p||Object.keys(p).length!==5||Object.keys(spec).some(k=>spec[k]!==p[k]))throw Error('Unsupported rule change');
+ return {...spec,old:r.old,version:r.version,source:r.key}
+}
+function matchesPolicy(p,rows,gs,kind){
+ if(!p)return false;
+ const m=rows.find(m=>m.id==='m6'),second=rows.filter(m=>m.active&&m.gate===1);
+ return !!(m?.active&&m.gate===1&&m.kind===kind&&m.after==='m5'&&gs[1].mode==='all'&&gs[1].owner&&second.length===3&&second.some(n=>n.id==='m5'&&n.kind==='must'&&!n.after)&&second.some(n=>n.id==='m7'&&n.kind==='group'&&n.after==='m5')&&!rows.some(n=>n.active&&n.after==='m6'))
+}
+function policyValid(){return matchesPolicy(policy,mods,gates,accepted()?'soft':'group')}
+function comparison(sample,sign){
+ const fixture=kind=>gateVerdict(gates[1],items(1).map(m=>m.id==='m6'?{...m,kind}:m),m=>m.id==='m6'?sample:'Pass',true,sign);
+ return [fixture('group'),fixture('soft')]
+}
+function ruleLabel(){
+ if(!policyValid())return 'Rules changed';
+ return accepted()?'Advisory accepted':policyAction()==='keep'?'Kept required':policyAction()==='restore'?'Required restored':'Weaker rule'
+}
+function ruleFlag(){
+ if(!policyLive())return '';
+ return btn('policy',ic(policyAction()==='pending'?'alert':'lock',16)+ruleLabel(),'ruleFlag '+(policyAction()==='pending'||accepted()?'warm':''),'Review delivery rule')
+}
+function gateCallout(){
+ if(!policyLive())return '';
+ return btn('policy',ic('alert',17)+'<span><b>'+ruleLabel()+'</b><small>Screenshot comparison · Review separately</small></span>'+ic('next',16),'gateCallout')
+}
+function trialCell(state){
+ const ok=state.ok,ready=state.ready;
+ return '<div class="trialOutcome '+(ok?'granted':ready?'eligible':'stuck')+'">'+ic(ok?'open':ready?'person':'lock',19)+'<strong>'+(ok?'Release allowed':ready?'Ready for sign-off':'Blocked')+'</strong></div>'
+}
+function impactBody(){
+ const [was,now]=comparison(trial,signed);
+ const danger=!was.ready&&now.ready;
+ const title=danger?'A failed screenshot check would no longer block delivery.':trial==='Pending'?'Delivery could proceed without a screenshot result.':'Both versions accept a passing screenshot check.';
+ const row=(icon,t,v)=>'<div class="trialRow">'+emblem(icon,17)+'<span>'+t+'</span><small class="'+(v==='Pass'?'granted':'stuck')+'">'+v+'</small></div>';
+ const card=(proposed,decision)=>'<div class="ruleCard '+(proposed?'proposal':'')+'"><div class="ruleVersion">'+(proposed?'Shared v'+policy.version:'Current v'+policy.old)+'</div><strong>'+ic(proposed?'alert':'lock',18)+(proposed?'Advisory':'Required')+'</strong><p>'+(proposed?'Show a warning and allow sign-off.':'All checks in this group must pass.')+'</p>'+trialCell(decision)+'</div>';
+ return '<div class="policyMain"><div class="gateRoute"><span>'+ic('yes',15)+'01 &nbsp; Design approval <em>Unchanged</em></span>'+ic('next',15)+'<span>'+ic('alert',15)+'02 &nbsp; Delivery approval <em>Weaker</em></span></div><h2>'+title+'</h2><div class="rulePair">'+card(false,was)+'<div class="changeArrow">'+ic('next',19)+'</div>'+card(true,now)+'</div><div class="simulateTitle"><b>Try the same build</b><span>Simulation · Gate 01 passed</span></div><div class="trialList">'+row('github-actions','UI test suite','Pass')+'<div class="trialRow example">'+emblem('diff',17)+'<span>Screenshot comparison</span>'+tabs([['trial:Fail','Fail'],['trial:Pending','Pending'],['trial:Pass','Pass']],'trial:'+trial,'compact')+'</div>'+row('spark','Independent AI review','Pass')+'<div class="trialRow">'+ic('person',17)+'<span>Owner sign-off</span>'+btn('sign',ic(signed?'yes':'person',14)+(signed?'Signed':'Pending'),'trialToggle '+(signed?'signed':''),'Toggle simulated owner sign-off')+'</div></div><p class="caseCaption">'+(signed&&!was.ready?'The current rule blocks release even with owner sign-off.':'Owner approval is still required. This test never grants real approval.')+'</p></div><div class="policyFoot">'+btn('later','Decide later','textBtn')+btn('keepRule','Keep required','button hot')+btn('consider','Review downgrade '+ic('next',15),'button caution')+'</div>'
+}
+function confirmBody(){
+ return '<div class="policyMain verifyDown"><div class="warnSymbol">'+ic('alert',23)+'</div><h2>Make screenshot comparison advisory?</h2><p>Gate 02 will allow sign-off even when screenshots differ. The UI test suite, independent review and owner approval are still required.</p><div class="impactFact"><div>Gate 01 · Design approval<b>Unchanged</b></div><div>Gate 02 · Delivery approval<b>Required → Advisory</b></div><div>Delivery results &amp; sign-off<b>Clear and recheck</b></div></div><label class="why">Decision note <span>Optional</span><textarea id="why" maxlength="360" placeholder="Why is this acceptable for this workflow?"></textarea></label><label class="consent"><input type="checkbox" id="consent">I accept that a failed screenshot comparison can reach owner sign-off.</label></div><div class="policyFoot">'+btn('impact',ic('back',15)+'Back to comparison','textBtn')+btn('later','Cancel','button')+'<button class="button approveDown" id="approveDown" data-do="approveDown" disabled>Make advisory</button></div>'
+}
+function historyBody(){
+ let ok=policyValid();
+ return '<div class="policyMain trailLog"><h2>'+(ok?(accepted()?'Screenshot comparison is advisory.':'Screenshot comparison stays required.'):'The local gate configuration changed.')+'</h2><p>'+(ok?(accepted()?'Run delivery checks again before owner sign-off.':'A failed comparison still blocks delivery.'):'This proposal no longer matches the active checks. Review the delivery conditions before importing another update.')+'</p><div class="impactFact"><div>01 · Design approval<b>Unchanged</b></div><div>02 · Delivery approval<b>'+esc(result(1).state)+'</b></div></div><h3>Decision history</h3>'+ (audit.slice().reverse().map(a=>'<div class="logitem">'+ic(a.action==='accept'?'alert':'lock',17)+'<div><b>'+({keep:'Kept required',accept:'Changed to advisory',restore:'Restored required'})[a.action]+'</b><small>'+esc(a.timestamp)+' · v'+policy.version+'</small>'+(a.note?'<p>'+esc(a.note)+'</p>':'')+'</div></div>').join('')||'<p>No decision recorded.</p>')+'<p>Local preview record only. Export the workflow to retain it.</p></div><div class="policyFoot">'+btn('later','Close','textBtn')+(ok?(accepted()?btn('restoreRule','Restore required','button'):btn('impact','Review again','button')):'')+btn('inspectGate','View Gate 02','button hot')+'</div>'
+}
+function paintGate(){
+ const el=$('gateDialog');el.className='gateReview '+gateView;
+ el.innerHTML='<div class="policyHead">'+emblem('diff',21)+'<h1 id="gateHeading">Screenshot comparison</h1><span>UI Design · Gate 02</span>'+btn('later',ic('no',18),'icon','Close review')+'</div>'+(!policyValid()||gateView==='history'?historyBody():gateView==='confirm'?confirmBody():impactBody());
+}
+function recordRule(action,note=''){
+ if(!policyValid()||accepted()!==(action==='restore'))return;
+ if(action!=='keep'){get('m6').kind=action==='accept'?'soft':'group';invalidate(1)}
+ audit.push({gate:'g2',validator:'m6',action,note,timestamp:new Date().toISOString(),version:policy.version});
+ gateView='history';render();paintGate()
+}
+function handleRule(k,x){
+ const dlg=$('gateDialog');
+ if(k==='policy'&&policyLive()){
+ gateView=policyAction()==='pending'?'impact':'history';trial='Fail';signed=false;paintGate();dlg.showModal();return true
+ }
+ if(!dlg.open)return false;
+ if(k==='later'){dlg.close();return true}
+ if(k==='inspectGate'){dlg.close();showGate(1);return true}
+ if(!policyValid())return true;
+ if(k==='trial'){trial=x}
+ else if(k==='sign'){signed=!signed}
+ else if(k==='impact'){gateView='impact';trial='Fail';signed=false}
+ else if(k==='keepRule'&&gateView==='impact'){recordRule('keep');return true}
+ else if(k==='consider'&&gateView==='impact'){gateView='confirm'}
+ else if(k==='approveDown'&&gateView==='confirm'&&$('consent')?.checked){recordRule('accept',$('why').value.trim());return true}
+ else if(k==='restoreRule'&&gateView==='history'){recordRule('restore');return true}
+ else return true;
+ paintGate();return true
+}
+$('gateDialog').addEventListener('change',e=>{if(e.target.id==='consent')$('approveDown').disabled=!e.target.checked});
+function readAudit(j,records,gs){
+ const p=readPolicy(j.release),events=j.gateDecisions||[];
+ if(!Array.isArray(events)||(!p&&events.length))throw Error('Decision history');
+ let kind='group';
+ for(let a of events){
+ if(a.gate!=='g2'||a.validator!=='m6'||a.version!==p.version||!['keep','restore','accept'].includes(a.action)||typeof a.timestamp!=='string'||typeof a.note!=='string'||(a.action==='restore')!==(kind==='soft'))throw Error('Decision mismatch');
+ kind=a.action==='accept'?'soft':'group'
+ }
+ if(p&&!matchesPolicy(p,records,gs,kind))throw Error('Gate mismatch');
+ return {p,events}
+}
+
 const demoSeed=null;
 if(demoSeed){
- graph=validGraph(demoSeed.graph);if(demoSeed.release)graph.release=validateRelease(demoSeed.release);for(let t of checkBook(demoSeed.book))if(!book.some(x=>x.key===t.key))book.push(t)
+ graph=validGraph(demoSeed.graph);if(demoSeed.release){graph.release=validateRelease(demoSeed.release);policy=readPolicy(graph.release)}for(let t of checkBook(demoSeed.book))if(!book.some(x=>x.key===t.key))book.push(t)
 }
 function persist(){try{localStorage.setItem(libraryKey,JSON.stringify(book));return true}catch{return false}}
 function addTemplate(title,flow){
@@ -533,7 +679,7 @@ function remember(){saveLayout(snapshot())}
 function saveLayout(z){receipt=null;moveLog.push(z);if(moveLog.length>60)moveLog.shift();future=[]}
 function resetSelection(){clearClick();multi=[];selected=focusNote=pending=edgePick='';sel=-1;view='props';tool='cursor'}
 function recheck(){if(!insideSkill)dirty(0)}
-function restoreLayout(z){receipt=null;graph=structuredClone(z);recheck();resetSelection()}
+function restoreLayout(z){receipt=null;let incoming=graph.release;graph=structuredClone(z);if(incoming)graph.release=incoming;recheck();resetSelection()}
 function setNode(id,mode='props',noteId=''){resetSelection();selected=id;view=mode;focusNote=noteId;render()}
 function libraryData(){
  const p=mods.map(m=>({title:m.name,icon:m.icon,source:src[m.source],body:m.body,ref:m.id,kind:'skill',file:m.file||'',lines:m.lines||''}));
@@ -597,7 +743,7 @@ function canvas(){
  if(selected===b.id)s+=btn('memo',ic('pin',14)+' '+(list.length?'View note':'Add note'),'node-memo');
  s+='</div>'
  });
- s+=selectionBox();if(!insideSkill)gates.forEach((g,i)=>{let r=result(i);s+='<button data-do="gate:'+i+'" style="left:'+gx[i]+'px" class="gate '+r.cls+(sel===i?' sel':'')+'"><i class="rail"></i><span class="tag"><em>0'+(i+1)+'</em>'+g.name+'</span><span class="padlock">'+ic(r.ok?'open':'lock',23)+'</span><span class="state"><i class="dot"></i>'+r.state+'</span></button><div class="gateport" style="left:'+(gx[i]-29)+'px">'+socket(ports[i],false)+socket(ports[i],true)+'</div>'});
+ s+=selectionBox()+ruleFlag();if(!insideSkill)gates.forEach((g,i)=>{let r=result(i);s+='<button data-do="gate:'+i+'" style="left:'+gx[i]+'px" class="gate '+r.cls+(sel===i?' sel':'')+'"><i class="rail"></i><span class="tag"><em>0'+(i+1)+'</em>'+g.name+'</span><span class="padlock">'+ic(r.ok?'open':'lock',23)+'</span><span class="state"><i class="dot"></i>'+r.state+'</span></button><div class="gateport" style="left:'+(gx[i]-29)+'px">'+socket(ports[i],false)+socket(ports[i],true)+'</div>'});
  return s+'</div></section>'+(sel>=0?panel(sel):selected?inspector():'')
 }
 let base=1,mid=830,mY=330;
@@ -652,7 +798,7 @@ function panel(i){
  const r=result(i),g=gates[i],group=subset(i,'group'),must=subset(i,'must'),soft=subset(i,'soft'),sim=tab==='sim';
  const msg=!r.enabled?'Pass Design approval before testing this gate.':!r.valid?'Select a blocking condition or require owner approval.':r.ok?(i?'Release unlocked in this preview.':'Build and verification unlocked.'):r.ready?'Waiting for the project owner to approve this revision.':r.fail?'Resolve failed checks before sign-off.':'Complete the required checks before sign-off.';
  let b='<aside><div class="cap"><div class="spread"><div class="row"><span class="lbl">Gate 0'+(i+1)+'</span>'+pill(r.state,r.tone)+'</div>'+btn('close',ic('no',19),'icon','Close inspector')+'</div><h2>'+g.name+'</h2><p>Before '+(i?'release':'implementation')+' · '+(i?'Build':'Design')+' r'+rev[i]+'</p>'+tabs([['rules',ic('settings',15)+'Conditions'],['sim',ic('play',15)+'Simulate']],tab)+'</div><div class="inner">';
- if(!sim){
+ if(i===1)b+=gateCallout();if(!sim){
  b+='<div class="spread"><h3>Always required</h3>'+btn('add:'+i,ic('plus',15)+'Add','link')+'</div><div class="stack mt"><div class="unit">'+mini('person','amber')+'<div><b>Owner approval</b><small>'+(g.owner?'Separate from the condition group':'No owner sign-off required')+'</small></div><span class="end">'+toggle('ownerRule',g.owner,'Require owner approval')+'</span></div>'+must.map(m=>moduleRow(m)).join('')+'</div>';
  b+='<div class="spread space"><h3>Condition group</h3>'+tabs([['all','All'],['any','Any']],g.mode,'compact')+'</div><p>'+(group.length?(g.mode==='all'?'All selected checks must pass.':'One passing check below is enough.'):'No checks in this group.')+'</p><div class="stack mt">'+group.map(m=>moduleRow(m)).join('')+'</div>';
  if(soft.length)b+='<div class="spread space"><h3>Advisory</h3>'+pill('Non-blocking')+'</div><div class="stack mt">'+soft.map(m=>moduleRow(m)).join('')+'</div>';
@@ -716,12 +862,13 @@ function render(fitNow=true){
 let tid;
 function tell(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(tid);tid=setTimeout(()=>$('toast').hidden=true,3400)}
 function dialog(t,s){$('dlgTitle').textContent=t;$('dlg').innerHTML=s;$('box').showModal()}
-function recipe(){return {format:'unravel.composer.v3',mySkills:book,release:graph.release,name:'ui-design',simulationOnly:true,nodes:graph.blocks,edges:graph.links,annotations:graph.notes,gatePositions:gx,gates:gates.map((g,i)=>({id:'g'+(i+1),name:g.name,requireOwner:g.owner,required:subset(i,'must').map(byID),group:{match:g.mode,ids:subset(i,'group').map(byID)},advisory:subset(i,'soft').map(byID),onFail:i?'implementation':'design',order:order(i).map(byID)})),modules:mods.filter(m=>m.active).map(({sample,active,source,...m})=>({...m,source:src[source],origin:refs[source]||'local'}))}}
+function recipe(){return {format:'unravel.composer.v3',mySkills:book,release:graph.release,gateDecisions:audit,name:'ui-design',simulationOnly:true,nodes:graph.blocks,edges:graph.links,annotations:graph.notes,gatePositions:gx,gates:gates.map((g,i)=>({id:'g'+(i+1),name:g.name,requireOwner:g.owner,required:subset(i,'must').map(byID),group:{match:g.mode,ids:subset(i,'group').map(byID)},advisory:subset(i,'soft').map(byID),onFail:i?'implementation':'design',order:order(i).map(byID)})),modules:mods.filter(m=>m.active).map(({sample,active,source,...m})=>({...m,source:src[source],origin:refs[source]||'local'}))}}
 function download(){let a=document.createElement('a');const url=URL.createObjectURL(new Blob([JSON.stringify(recipe(),null,2)],{type:'application/json'}));a.href=url;a.download='ui-design.workflow.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function changeSetting(k,v){
  let m=get(picked);
  if(m[k]===v)return;
  if((k==='gate'||k==='kind'&&v==='soft')&&dependents(m.id).length){tell('Remove dependent links first.');render(false);return}
+ if(policy&&m.active&&(m.gate===1||k==='gate'&&v===1)){if(k==='kind'&&m.id==='m6'&&v==='soft')handleRule('policy');else tell('Delivery settings are fixed in this comparison. Open Gate 02 for review.');render(false);return}
  const old=m.gate;if(k==='gate')m.after='';
  m[k]=v;if(m.active){invalidate(Math.min(old,m.gate));tell('Rules changed. Run checks again.')}
  render(false)
@@ -782,12 +929,12 @@ $('jsonfile').onchange=async e=>{
  let layout;
  if(j.format!=='unravel.gate-sketch.v1')layout=validGraph({blocks:j.nodes,links:j.edges,notes:j.annotations});
  else {let v=j.layout||{xy:initialXY,note:''};layout=validGraph({blocks:temp.map((b,i)=>({...b,x:v.xy[i][0],y:v.xy[i][1]})),links:initialEdges,notes:v.note?[{id:'note-swap',type:'decision',targetId:'node-wireframe',text:v.note}]:[]})}
- if(j.release)layout.release=validateRelease(j.release);proposed={records,gatesNew,sources,layout,library:checkBook(j.mySkills||[])};
+ if(j.release)layout.release=validateRelease(j.release);proposed={rule:readAudit(j,records,gatesNew),records,gatesNew,sources,layout,library:checkBook(j.mySkills||[])};
  dialog('Open UI Design draft?','<p class="desc space">Replace this preview with '+records.length+' modules and two gates. Every check will start pending. Review external text before reuse.</p>'+btn('restore','Open draft','button hot wide space'))
  }catch{tell('Could not load this draft. Check its format and prerequisites.')}
 };
 function applyPlan(){
- const {records,gatesNew,sources,layout}=proposed;for(let entry of proposed.library)if(!book.some(t=>t.key===entry.key)&&book.length<60)book.push(entry);restoreLayout(layout);moveLog=[];future=[];
+ const {records,gatesNew,sources,layout,rule}=proposed;policy=rule.p;audit=rule.events;for(let entry of proposed.library)if(!book.some(t=>t.key===entry.key)&&book.length<60)book.push(entry);restoreLayout(layout);moveLog=[];future=[];
  src.splice(0,src.length,...sources);mods=[...records,...seed.filter(m=>!records.some(n=>m.id===n.id)).map(m=>({...m,after:'',active:false,sample:'Pending'}))];
  gates=gatesNew;seq=Math.max(9,...records.map(m=>Number(m.id.slice(1))));owner=[false,false];rev=[1,1];filter=-1;picked=mods[0].id;sel=-1;origin=-1;page='canvas';$('box').close();render();tell('Draft opened. Evidence and approvals cleared.')
 }
@@ -808,7 +955,7 @@ if(k==='shelf'){sidebar=!sidebar;render();return}
  if(k==='part')return addPart(i);
  if(k==='directImport')return $('files').click();
  if(k==='blank')return dialog('Clear this canvas?','<p>Keep both gates and your library. Undo will restore the current graph.</p>'+btn('blankOk','Clear canvas','button hot wide mt'));
- if(k==='blankOk'){remember();graph={blocks:[],notes:[],links:[]};resetSelection();recheck();$('box').close();render();return}
+ if(k==='blankOk'){remember();graph={blocks:[],notes:[],links:[],release:graph.release};resetSelection();recheck();$('box').close();render();return}
  if(k==='context'||k==='memo'||k==='props'){view=k;render(false);return}
  if(k==='close'&&selected){resetSelection();render();return}
  if(k==='pin')return setNode(x,'memo');
@@ -848,6 +995,7 @@ if(k==='shelf'){sidebar=!sidebar;render();return}
  if(k==='back'){edit=false;render();return}
  if(k==='import')return $('files').click();
  if(k==='kind')return changeSetting('kind',x);
+ if(policy&&(k==='use'&&m.gate===1||sel===1&&['ownerRule','any','all'].includes(k))){handleRule('policy');return}
  if(k==='use'){if(dependents(m.id).length)return;m.active=!m.active;if(!m.active)m.after='';if(m.after&&(!get(m.after)?.active||get(m.after).kind==='soft'||get(m.after).gate!==m.gate))m.after='';invalidate(m.gate);render(false);tell('Draft updated. Check the new revision.');return}
  if(k==='canvas'||k==='close'){resetSelection();page='canvas';sel=-1;render();return}
  if(k==='rules'||k==='sim'){tab=k;render();return}
@@ -881,7 +1029,7 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('pointerdown',e=>{
  if($('menu')&&!e.target.closest('.hamb'))$('menu').hidden=true;
- if($('reviewBox').open||page!=='canvas'||e.button!==0)return;
+ if($('gateDialog').open||$('reviewBox').open||page!=='canvas'||e.button!==0)return;
  const el=e.target.closest('button'),a=el?.dataset.do?.split(':')||[],inside=e.target.closest('#canvas');
  let k=a[0],id=a[1];
  if(!inside&&k!=='part')return;
@@ -922,7 +1070,7 @@ document.onpointerup=e=>{
 };
 document.onpointercancel=()=>{if(press?.moved){graph=press.original;endDrag();render(false)}press=null};
 document.addEventListener('wheel',e=>{if(e.target.closest('#canvas')&&!e.ctrlKey){e.preventDefault();changeZoom(Math.exp(-e.deltaY*.001))}},{passive:false});
-window.onresize=fit;window.onkeydown=e=>{if($('reviewBox').open)return;
+window.onresize=fit;window.onkeydown=e=>{if($('gateDialog').open||$('reviewBox').open)return;
  if(e.key==='Enter'&&$('box').open&&$('packname')){e.preventDefault();$('dlg').querySelector('button[data-do]').click();return}if($('box').open||e.target.closest('input,select,textarea'))return;
  if(e.key==='Enter'&&$('box').open&&$('packname')){e.preventDefault();$('dlg').querySelector('button[data-do]').click();return}if(e.key==='Escape'){if($('menu')&&!$('menu').hidden){$('menu').hidden=true;return}if(page==='canvas')resetSelection();else edit=false;render();return}
  if(page!=='canvas')return;
