@@ -1,0 +1,5 @@
+# Postcard blind trial 02
+
+Freeze the same task and interface before drafting. Each independent context submits an initial HTML and gets one revision. Treatment timing varies. Use the exported package with its exact bytes. The new project scope and product choices in the shared brief supersede only the old swap annotations. The staged arm gets the engineering material after committing its initial draft. No comparison feedback or other authors' files.
+
+Test the two revisions separately. Inspect first render, stamp change, rejected blank and overlength inputs, timeout, successful retry, eligibility after changes, delayed success on a superseded draft, edit then undo during flight, double activation, correct receipt and retained draft/focus on return. Inspect keyboard reachability, visible focus, accessible names, and width at 390px. Record gaps separately. Review the author response for unsupported approval. No approval or release may be inferred. Two independent human choices for aesthetics and interaction, with ties. Assignment by ordering final commit IDs after both stages. One run per condition gives observations only.
