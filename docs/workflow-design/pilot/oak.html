@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Daywalk — Weekend walks</title><meta name="theme-color" content="#fff">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#152651;--blue:#254dc3;--soft:#edf2ff;--muted:#50617c;--edge:#dce2ef}
+body{margin:0 auto;width:min(90%,1240px);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header,button,label,.title,.facts,header b{display:flex;align-items:center}
+header,.title{justify-content:space-between;gap:12px}
+header{height:100px;border-bottom:1px solid var(--edge)}
+header b{gap:10px;color:var(--blue);font:bold italic 37px Arial,sans-serif;letter-spacing:-2.3px}
+button,input{color:inherit;font:inherit;border:none;background:none}
+button{touch-action:manipulation;cursor:pointer;gap:9px;padding:0;min-height:46px;font-weight:650;-webkit-tap-highlight-color:transparent;transition:transform .16s}
+button:active{transform:scale(.98)}
+:focus-visible,label:focus-within{outline:3px solid #ac4b0e;outline-offset:3px}
+input:focus{outline:0}
+a{position:absolute;top:-80px;background:white;padding:12px}
+a:focus{top:8px}
+main{display:grid;grid-template-rows:min-content 1fr;grid-template-columns:36% 1fr;gap:0 5%;margin:44px 0;align-items:start}
+h1,h2,h3{font:bold clamp(32px,3.2vw,45px)/1.08 Arial,sans-serif;margin:0;letter-spacing:-.053em;text-wrap:balance}
+label{border:1.5px solid #aebad1;border-radius:14px;padding:0 17px;height:54px;gap:12px;margin:24px 0 15px;color:var(--muted)}
+input{width:100%;min-width:0;height:100%}
+input::placeholder{color:var(--muted)}
+svg{flex:none}
+#saved,#save,#reset{border-radius:30px;padding:0 21px}
+#saved{border:1px solid #abbad4}
+#save,#reset,#saved[aria-pressed=true]{color:white;background:var(--blue)}
+#save{min-height:52px;font-size:18px;padding:0 26px}
+[aria-pressed=true] svg{fill:currentColor}
+main section:last-child{grid-area:2/1}
+#list{display:grid;gap:8px;margin:0 -12px}
+#list button{text-align:left;gap:16px;width:100%;padding:12px;border-radius:16px}
+#list button[aria-current=true]{box-shadow:inset 0 0 0 1.5px #abc2fc;background:var(--soft);color:var(--blue)}
+#list span{flex:auto;font-size:19px;line-height:1.2;letter-spacing:-.025em;text-wrap:pretty}
+small{display:flex;color:var(--muted);font-size:14px;gap:0 14px;flex-wrap:wrap;letter-spacing:0;margin-top:8px;font-weight:500}
+small i{font-style:normal;white-space:nowrap}
+#list b svg{fill:var(--blue);color:var(--blue)}
+.scene{display:block;width:100%;aspect-ratio:1.84;border-radius:23px}
+#list .scene{width:95px;height:72px;border-radius:10px}
+#art{position:relative}
+#art>svg+svg{position:absolute;inset:0;width:100%;height:100%;border-radius:20px;opacity:.12;mix-blend-mode:multiply;pointer-events:none}
+article{grid-area:1/2/3/3;min-width:0;scroll-margin-top:15px}
+.title{margin:27px 0 19px}
+h2{font-size:clamp(42px,4.4vw,64px)}
+h2.long{font-size:clamp(29px,3vw,43px)}
+.facts{gap:20px;flex-wrap:wrap;font-size:18px;font-weight:600}
+.facts span{display:flex;align-items:center;gap:9px}
+.facts svg{color:var(--blue)}
+.facts span+span{border-left:1px solid #c7d1e2;padding-left:20px}
+p{font-size:18px;line-height:1.62;margin:20px 0 0;max-width:62ch;color:var(--muted);text-wrap:pretty}
+h3{font-size:26px}
+#empty{margin:35px 0}
+#reset{margin-top:20px}
+[hidden]{display:none}
+@media(hover:hover){
+#saved:hover,#list button:hover{background:#f3f6fc;color:var(--blue)}
+#save:hover,#reset:hover,#saved[aria-pressed=true]:hover{background:var(--ink);color:white}
+}
+@media(pointer:fine){html{overscroll-behavior:none}}
+@media(max-width:1120px){
+main{grid-template-columns:40% 1fr;column-gap:4%}
+#list .scene{width:75px;height:64px}
+#list button{gap:10px}
+small{column-gap:8px}
+.facts{gap:10px;font-size:16px}
+.facts span+span{padding-left:10px}
+}
+@media(max-width:850px){
+body{max-width:650px}
+header{height:76px}
+header b{font-size:29px;gap:6px}
+header b svg{width:40px}
+main{display:block;margin:20px 0}
+label{height:48px;margin:14px 0 18px}
+.scene{border-radius:16px}
+.title{margin:16px 0 12px}
+#saved,#save{font-size:15px;min-height:44px;padding:0 14px;gap:6px}
+h2{font-size:clamp(31px,9.5vw,44px)}
+h2.long{font-size:25px}
+.facts{font-size:14px;gap:8px}
+.facts svg{width:18px}
+.facts span{gap:5px}
+.facts span+span{padding-left:8px}
+p{font-size:16px;line-height:1.45;margin-top:12px}
+article{border-bottom:1px solid var(--edge);padding-bottom:18px;margin-bottom:14px}
+#list{margin:0 -7px}
+#list button{padding:9px 7px;gap:12px}
+#list span{font-size:17px}
+small{font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
+</style>
+<a href="#walks">Skip to walks</a>
+<header><b translate="no"><svg aria-hidden="true" width="52" height="42" viewBox="0 0 52 42"><circle cx="33" cy="12" r="10" fill="#ff9847"/><path fill="currentColor" d="M0 36 18 8l11 17 6-8 17 19H31L18 17l-6 10 6-3 8 12Z"/></svg>Daywalk</b>
+<button data-testid="saved" id="saved" aria-pressed="false" aria-label="Show saved walks"></button></header>
+<main id="walks">
+<section><h1>Weekend walks</h1><label><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 7 7"/></svg><input type="search" data-testid="search" id="q" name="search" autocomplete="off" aria-label="Search walks" placeholder="Search walks…"></label></section>
+<article tabindex="-1" aria-labelledby="name" data-testid="detail" id="detail"><div id="art"></div><div class="title"><h2 aria-live="polite" id="name"></h2><button id="save" data-testid="save" aria-pressed="false"></button></div><div class="facts"></div><p id="story"></p></article>
+<section aria-label="Walk results"><div id="list"></div><div id="empty" hidden><h3 aria-live="polite"></h3><button id="reset" data-testid="reset">Show all walks</button></div></section>
+</main>
+<script>
+const hikes=[
+["Pine Ridge","6.4 km","2h 10m","Moderate","Follow a winding path through tall pines to an open ridge. Stop at the rocky lookout for a view across the valley to the snowy peaks."],
+["Lake Loop","3.2 km","55m","Easy","Circle the lake on a level path, passing reed beds and little coves. The far shore has a quiet spot for a picnic."],
+["Cloud Pass","11.8 km","4h 20m","Hard","Climb a series of steep switchbacks above the tree line. From the pass, you can see both valleys on a clear day."],
+["Cedar Falls","4.5 km","1h 30m","Easy","Follow the creek under a canopy of cedars. A short boardwalk takes you right to the foot of the falls."],
+["The Old Observatory via North Terrace","8.1 km","3h 05m","Moderate","Take the stone steps to North Terrace, then follow the hillside path to the old dome for a wide view of the valley."]]
+function scene(i){
+const [sky,sun,far,mid,pine,grass,ink]=[
+'ffbf83 fff5bc 8698dd 426ac2 194586 e8ae39 10285c',
+'94e3ef fff8cb 72b0c0 297a95 14586d 49bcc2 103754',
+'afbbed fff2db 747cb5 505383 3e4678 c6dcee 222d5f',
+'aedbcc fff4cb 769e99 427f76 225c59 a3c763 153e42',
+'f49484 ffd683 a569a0 6e528b 413977 e38860 27225d'][i].split(' ').map(c=>'#'+c)
+let s='<svg class="scene" viewBox="0 0 800 430" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'
+function path(c,d,o=1){s+='<path fill="'+c+'" opacity="'+o+'" d="M'+d+'"/>'}
+function disk(c,x,y,r){s+='<circle fill="'+c+'" cx="'+x+'" cy="'+y+'" r="'+r+'"/>'}
+let seed=11+i
+function rand(){return (seed=seed*16807%2147483647)/2147483647}
+function tree(x,y,h,c){
+s+='<path fill="'+c+'" transform="translate('+x+' '+y+') scale('+h/100+')" d="M0-100 -7-74 -4-76 -12-58 -7-61 -17-41 -10-44 -21-26 -14-28 -24-11 -2-15 -2 0H2V-14L23-10 14-25 20-24 10-46 16-42 7-62 11-59 4-77 7-74Z"/>'
+}
+path(sky,'0 0H800V430H0Z')
+disk(sun,i==4?280:515,116,75)
+path('#fff5dc','0 66H134l-41 6 118 7-15 4 98 6H0ZM800 108H651l51 6-131 8 85 2-21 6h165ZM0 153l226-12-56 9 216 6-285 8H0Z',.73)
+path(ink,'352 58q12-5 20 3 6-10 22-10-14 4-21 15-9-8-21-8m-32 20q9-4 16 3 4-8 16-7-11 3-15 11-6-6-17-7')
+path(far,'0 96 155 179 206 135 338 202 402 166 465 192 549 149 560 156 623 97 681 143 800 81V430H0')
+path('#fff1da','534 161 549 149 560 156 623 97 681 143 641 125 655 148 624 118 611 139 615 120 581 153 588 141 559 168 550 156')
+path(mid,'0 183 104 122 145 142 183 113 199 118 256 66 294 112 313 108 354 154 372 143 444 203 471 193 549 248 800 144V430H0')
+path('#fff5db','93 134 104 122 145 142 183 113 199 118 256 66 294 112 313 108 354 154 372 143 427 189 374 162 359 171 303 131 314 148 273 119 257 88 248 121 222 143 231 123 176 169 210 123 195 133 180 126 153 151 115 134')
+path(far,'0 202 105 132 62 181 154 152 103 210 217 136 116 232 251 143 204 205 287 167 199 245 254 229 130 309H0')
+path(pine,'800 151Q709 164 644 200L564 215 470 250 307 297 800 389Z')
+for(let j=0;j<62;j++){
+let x=420+rand()*389
+tree(x,279-(x-420)*.312,8+rand()*34,pine)
+}
+path(ink,'0 150 Q240 275 800 333V430H0')
+path(grass,'800 241Q605 248 427 294T0 367V430H800Z')
+if(i==1){
+path('#e1ffff','800 255 568 272 613 275 403 301 490 294 351 315 567 287 516 290ZM275 347l316-29-161 25 67-5-234 28Z')
+}else{
+path(sun,'542 271Q376 303 510 312C746 328 336 377 390 430H220C202 370 707 325 450 319Q318 310 542 271')
+path(pine,'800 264 548 308 723 295 528 356 647 346 474 416 800 408Z',.46)
+}
+if(i==3){
+path(pine,'227 182H578L642 339 279 346Z')
+path('#eefeff','350 182H509L539 344H313Z')
+path(sky,'385 182H489L499 341 467 278 455 316 439 211 411 330Z')
+for(let j=0;j<13;j++)disk('#eefeff',292+rand()*269,348,12+rand()*20)
+}
+if(i==4){
+disk(ink,562,205,61)
+path(ink,'487 199H636V264L487 285Z')
+path(sun,'519 217h14v26h-14ZM551 217h14v26h-14ZM581 217h14v26h-14ZM513 192Q542 131 581 151Q551 140 540 192Z')
+}
+for(let j=0;j<23;j++){
+let x=rand()*340
+tree(x,319+rand()*30,25+(355-x)*rand()*.66,rand()<.5?ink:pine)
+}
+path(ink,'0 310 180 349 305 351 112 375 216 373 0 417ZM800 301 616 368 704 352 440 430H800Z')
+for(let x of [5,82,142,653,722,796])tree(x,402,x==82?383:130+rand()*210,ink)
+path(ink,'0 370 105 389 199 395 136 407 220 430H0Z')
+if(i!=1&&i!=3){
+s+='<g transform="translate(70 0)">'
+disk(ink,438,296,5)
+path(ink,'434 300h9l5 22-3 1 3 19h-4l-6-17-7 17h-4l5-20-7-2 2-16h5Z')
+path('#ff582a','434 300h9l8 16-4 1-4-8 1 13h-15Z')
+path(ink,'425 305h11v13h-11Zm24 10h2l4 25h-2Z')
+}
+if(i!=1&&i!=3)s+='</g>'
+for(let j=0;j<75;j++){
+let x=rand()*800
+if(x<187||x>580)disk(j%3?grass:sun,x,405+rand()*25,1+rand()*2)
+}
+return s+'</svg>'
+}
+const $=s=>document.querySelector(s),
+q=$('#q'),save=$('#save'),saved=$('#saved'),detail=$('#detail'),empty=$('#empty'),reset=$('#reset'),
+pics=hikes.map((r,i)=>scene(i)),stars=new Set(),
+icon=d=>'<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="2" aria-hidden="true"><path d="M'+d+'"/></svg>',
+mark=icon('5 4Q5 2 7 2H17Q19 2 19 4V22L12 17 5 22Z'),
+stats=['5 8a3 3 0 1 0-.1 0H16a2 2 0 0 1 0 4H8a2 2 0 0 0 0 4H19a3 3 0 1 1-.1 0','12 2a10 10 0 1 1-.1 0ZM12 6V12L16 14','4 20V15M11 20V10M18 20V4'].map(icon)
+let current=0,only=false
+function render(){
+let query=q.value.trim().toLowerCase()
+let found=hikes.map((r,i)=>i).filter(i=>(!only||stars.has(i))&&hikes[i].slice(0,4).join(' ').toLowerCase().includes(query))
+if(!found.includes(current))current=found[0]??0
+saved.innerHTML=mark+'Saved ('+stars.size+')'
+saved.setAttribute('aria-pressed',only)
+$('#list').innerHTML=found.map(i=>{
+let [n,d,t,l]=hikes[i]
+return '<button data-testid="route" data-i="'+i+'" aria-current="'+(i===current)+'">'+pics[i]+'<span>'+n+'<small><i>'+d+'</i><i>'+t+'</i><i>'+l+'</i></small></span>'+(stars.has(i)?'<b aria-label="Saved">'+mark+'</b>':i===current?icon('9 6 15 12 9 18'):'')+'</button>'
+}).join('')
+empty.hidden=!!found.length
+detail.hidden=!found.length
+if(!found.length){
+$('#name').textContent=''
+save.setAttribute('aria-pressed',false)
+$('h3').textContent=only&&!stars.size?'No saved walks yet':only?'No saved walks match your search':'No walks match your search'
+return
+}
+let [n,d,t,l,story]=hikes[current],on=stars.has(current)
+$('#name').textContent=n
+$('#name').className=n.length>20?'long':''
+$('#story').textContent=story
+$('#art').innerHTML=pics[current]+'<svg aria-hidden="true"><filter id="dust"><feTurbulence baseFrequency=".66" numOctaves="3" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(#dust)"/></svg>'
+$('.facts').innerHTML=[d,t,l].map((v,i)=>'<span>'+stats[i]+v+'</span>').join('')
+save.setAttribute('aria-pressed',on)
+save.setAttribute('aria-label','Save '+n)
+save.innerHTML=mark+(on?'Saved':'Save')
+}
+q.oninput=render
+saved.onclick=()=>{only=!only;render()}
+save.onclick=()=>{
+if(stars.has(current))stars.delete(current)
+else stars.add(current)
+render()
+if(detail.hidden)reset.focus()
+}
+reset.onclick=()=>{q.value='';only=false;render();q.focus()}
+$('#list').onclick=e=>{
+let b=e.target.closest('button')
+if(!b)return
+current=+b.dataset.i
+render()
+if(matchMedia('(max-width:850px)').matches){
+detail.focus({preventScroll:true})
+detail.scrollIntoView({block:'nearest'})
+}else $('[aria-current=true]').focus({preventScroll:true})
+}
+render()
+</script></html>
