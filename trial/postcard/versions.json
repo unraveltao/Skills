@@ -1,0 +1,22 @@
+{
+  "brief": "8d9199466ef2539d735813f25c470277594b3321",
+  "order": {
+    "K": {
+      "draft": "65179b46f7ea637b49adfe14dcefccbe2976a6fd",
+      "final": "5dd6e0ff5ffb5791868dd262a14b867cb96a184d",
+      "load": "after-first-draft"
+    },
+    "M": {
+      "draft": "ac026dc5b0437eaf0f9eb365fd3f4624e48f72f0",
+      "final": "d2f42e5252c221ca72d3c4cba0601c4a86531ca8",
+      "load": "none"
+    },
+    "R": {
+      "draft": "3df5c9db764e66c9c6e9a7a41be63d9ea988c448",
+      "final": "dbac5a65352b2234296ce7704041f73f894ad0d5",
+      "load": "before-first-draft"
+    }
+  },
+  "portable": "31d2c98467e7eb137aabad344489025ef88c7a51afa293ff415f69f475277e06",
+  "stage": "after first commit for staged method"
+}

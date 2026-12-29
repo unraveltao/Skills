@@ -1,0 +1,67 @@
+name: Postcard blind trial 02
+on:
+  push:
+    branches: ['trial/postcard-blind-02']
+    paths: ['trial/postcard/**','.github/workflows/postcard-blind.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            trial/postcard
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52509238256
+          name: ui-design-headless-review
+          path: package-input
+      - name: Replay author evidence separately from browser results
+        run: |
+          python3 - <<'PY'
+          import json, subprocess, sys, hashlib, zipfile
+          from pathlib import Path
+          p=Path('package-input/ui-design.zip')
+          assert hashlib.sha256(p.read_bytes()).hexdigest()=='31d2c98467e7eb137aabad344489025ef88c7a51afa293ff415f69f475277e06'
+          with zipfile.ZipFile(p) as z: z.extractall('portable')
+          for k in 'KMR':
+              path=Path('trial/postcard/authors')/k/'manifest.json'
+              if not path.is_file():
+                  print('MANIFEST',k,'absent')
+                  continue
+              proc=subprocess.run([sys.executable,'-I','portable/ui-design/scripts/check.py',str(path)],text=True,capture_output=True)
+              print('MANIFEST',k,proc.stdout)
+              assert json.loads(proc.stdout)['approved'] is False
+          PY
+      - name: Chinese typography and isolated browser
+        working-directory: trial/postcard
+        run: |
+          sudo apt-get install -y --no-install-recommends fonts-noto-cjk || (sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends fonts-noto-cjk)
+          fc-match 'sans-serif:lang=zh-cn'
+          npm install --ignore-scripts --no-fund --no-audit --fetch-retries=1 playwright-core@1.55.0
+      - name: Check both rounds on the same inputs
+        working-directory: trial/postcard
+        run: |
+          mkdir review evidence
+          cp Postcard-Blind-02.html review/
+          sha256sum review/Postcard-Blind-02.html
+          node check.mjs
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: Postcard-Blind-02
+          path: trial/postcard/review/
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: Postcard-Observations-02
+          path: trial/postcard/evidence/
+          retention-days: 30

@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>晚风邮局 · 给明天的我</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{--ink:#193e40;--red:#ab4126;--paper:#fff4dd;--line:#cebea3}
+body{margin:0;background:radial-gradient(ellipse at 42% 24%,#4a6962,#243f40 65%,#142f33);color:var(--ink);font:16px system-ui,sans-serif;min-height:100svh;display:grid;place-items:center;padding:36px 24px}
+body:after{content:"";position:fixed;inset:0;pointer-events:none;opacity:.14;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='165' height='165'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Cpath fill='%23666' filter='url(%23n)' d='M0 0h165v165H0z'/%3E%3C/svg%3E")}
+main{width:min(936px,100%);min-width:0}
+header,h1,.pair,.buttons,.row{display:flex;align-items:center;justify-content:space-between}
+header{margin-bottom:23px;color:var(--paper);font-size:13px;letter-spacing:1px}
+h1,h2,textarea,#copy{font-family:"Kaiti SC",KaiTi,"Songti SC",SimSun,serif}
+h1,h2,p{margin:0}
+h1{font-size:29px;letter-spacing:.16em;gap:13px}
+h2{font-size:26px;font-weight:500;letter-spacing:.08em}
+article{display:grid;grid-template-columns:60% 40%;background:linear-gradient(118deg,#fff9e9,#f7e9cc);box-shadow:0 2px #d4c2a2,0 4px 6px #0002,0 25px 65px #09191bab;border-radius:4px;overflow:hidden}
+.letter{display:flex;flex-direction:column;min-width:0}
+.pad{padding:40px 7.5% 0}
+.row{font-size:14px;color:#7c5538}
+textarea,#copy{--step:35px;width:100%;display:block;font-size:19px;color:#244e55;background:repeating-linear-gradient(transparent 0 calc(var(--step) - 1px),var(--line) 0 var(--step));line-height:var(--step);margin:16px 0 8px;border:none;padding:0;resize:none;overflow-wrap:anywhere;white-space:pre-wrap;min-height:calc(4 * var(--step))}
+textarea{height:calc(4 * var(--step));border-radius:0}
+#count{text-align:right;font-size:13px;color:#6b6255;font-variant-numeric:tabular-nums}
+button{border:0;background:none;color:inherit;padding:0;font:inherit;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid #157681;outline-offset:4px}
+.scene{position:relative;margin-top:auto}
+.scene svg{display:block;width:100%}
+#lamp{position:absolute;left:7%;bottom:9%;border:1px solid #fff4dd99;border-radius:30px;padding:9px 15px;color:var(--paper);background:#103738cc;letter-spacing:1px;font-size:14px}
+#lamp:is(:hover,:focus-visible){background:#fff4dd;color:var(--ink)}
+#lamp:before{content:'✧';margin-right:7px}
+#lamp[aria-pressed=true]:before{content:'✦'}
+#light{opacity:0;transition:opacity .4s}
+.lit #light{opacity:1}
+.lit #sky{stop-color:#4e7585}
+.lit #dusk{stop-color:#d79b70}
+stop{transition:stop-color .7s}
+aside{border-left:1px dashed #b9a787;padding:40px 10%;display:flex;flex-direction:column;justify-content:center;gap:24px;min-width:0}
+.rule{display:flex;align-items:center;gap:14px;letter-spacing:3px;justify-content:center}
+.rule:before,.rule:after{content:"";height:1px;flex:1;background:var(--line)}
+.pair{gap:14px;justify-content:space-evenly}
+.pair button{width:min(45%,117px);font-size:15px;letter-spacing:2px;position:relative}
+.stamp{display:block;filter:drop-shadow(1px 3px 3px #592b1447);transition:transform .22s;margin-bottom:12px}
+.stamp svg{display:block;background:#fffef4;padding:9%;width:100%;mask:radial-gradient(circle at 0 50%,transparent 2px,#000 2.6px) 0 0/100% 8.333% round,radial-gradient(circle at 100% 50%,transparent 2px,#000 2.6px) 0 0/100% 8.333% round,radial-gradient(circle at 50% 0,transparent 2px,#000 2.6px) 0 0/10% 100% round,radial-gradient(circle at 50% 100%,transparent 2px,#000 2.6px) 0 0/10% 100% round;mask-composite:intersect}
+.pair [aria-pressed=true]{color:var(--red);font-weight:bold}
+.pair [aria-pressed=true] .stamp{transform:rotate(-5deg)}
+.pair button:hover .stamp{transform:translateY(-5px) rotate(3deg)}
+.pair [aria-pressed=true]:after{content:'✓';position:absolute;top:-8px;right:-3px;line-height:25px;width:25px;color:white;background:var(--red);border-radius:50%;border:2px solid var(--paper);font: bold 17px/25px sans-serif;letter-spacing:0}
+#status{font-size:14px;text-align:center;padding-top:22px;border-top:1px solid var(--line)}
+#status.bad,#count.bad{color:var(--red)}
+.buttons{gap:10px}
+.buttons button,#back{min-height:48px;flex:1;background:var(--red);color:white;border-radius:4px;letter-spacing:1px;font-weight:600}
+#back{flex:none}
+.buttons :disabled{background:#e1d5bc;color:#716856;cursor:default}
+.buttons :enabled:hover,#back:hover{background:#89331b}
+#posted{width:134px;position:relative;margin:0 auto;text-align:center}
+#posted .stamp{transform:rotate(6deg)}
+#mark{position:absolute;right:58%;top:43%;width:105px;transform:rotate(-16deg);opacity:.87}
+@media(max-width:850px){
+aside{padding:28px 7%}
+.buttons button{font-size:14px}
+}
+@media(max-width:720px){
+body{padding:20px 12px}
+main{max-width:510px}
+header{margin:0 3px 15px;font-size:11px;letter-spacing:0}
+h1{font-size:21px;gap:7px;letter-spacing:2px}
+h1 svg{width:32px}
+article{grid-template-columns:100%}
+.pad{padding:22px 6% 0}
+h2{font-size:21px}
+textarea,#copy{font-size:16px;--step:29px;margin:9px 0 4px}
+#lamp{font-size:13px;left:6%;bottom:7%}
+aside{border:0;gap:14px;padding:19px 7% 23px}
+.pair button{width:84px;font-size:14px}
+.stamp{margin-bottom:7px}
+.rule{font-size:14px}
+#status{padding-top:12px}
+.buttons button{font-size:16px}
+#posted{width:95px}
+#mark{width:83px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<body>
+<main>
+<header><h1><svg width="48" height="39" viewBox="0 0 48 39" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="27" cy="17" r="16" stroke="none" fill="#ef9766"/><path d="M10 19 41 9l5 18-31 10zM10 19l19 6 12-16M6 15l12-4M1 24l8-3M3 31l9-3"/></svg>晚风邮局</h1>离线模拟 · 不会实际寄送</header>
+<article id="desk">
+<div class="letter">
+<div class="pad">
+<div class="row"><h2><label for="note">给明天的我，</label></h2><time></time></div>
+<textarea id="note" aria-describedby="count status" placeholder="写一句给明天的话…" spellcheck="false">要是明天天气好，就绕远一点，去看看海。</textarea>
+<p id="count"></p>
+</div>
+<div class="scene">
+<svg viewBox="0 0 560 204" aria-hidden="true">
+<defs>
+<linearGradient id="cloud" x2="0" y2="1">
+<stop stop-color="#fff2d9" stop-opacity="0"/><stop id="sky" offset=".29" stop-color="#ffdeb3"/><stop id="dusk" offset=".63" stop-color="#f6a575"/></linearGradient>
+<linearGradient id="ray"><stop stop-color="#fff5ae" stop-opacity=".02"/><stop offset="1" stop-color="#ffffc2"/></linearGradient>
+</defs>
+<path fill="url(#cloud)" d="M0 0h560v204H0z"/>
+<circle fill="#ffface" cx="168" cy="97" r="36"/>
+<path fill="#fff6cf" d="M0 60q85 3 149 10L0 65M264 78l104-9 37 2M560 32l-103 10 103-4M78 87l117-3 53 3"/>
+<path fill="#ad8471" d="m0 76 31 8 41 15 21-1 56 19H0M222 117l60-12 11 2 42-16 40 6 58-24 72 50"/>
+<path fill="#557c79" d="M0 87l57 15 23 11 60 7H0M262 120l95-16 5 2 19-9 37 9v20"/>
+<path fill="#326566" d="M0 117h560v87H0z"/>
+<path fill="#edbd85" d="M0 117h340l-114 3-33 3 52 1-93 2 58 4-104-1 53-6-70-2Z M120 136l118-3-44 4-34-1-25 6-43-1 99-3M131 148l64-2-4 3M155 156l65-3-11 3"/>
+<path stroke="#9fbc9f" stroke-width="1.6" d="M12 126h58m-23 7h67m-39 16h38m127-19h28m-34 11h69m-36 10h114m-78 3h36M91 158h30m24 7h106m-61 7h18m-38 12h105m-80 4h52m-247-41h29"/>
+<path fill="#1c4346" d="M0 156l16-3 49 7 43 11 29 1 49 18 57-2 42-14 43-6 11-18 29-4 7-16 25-6 16-23 37 7 41-13 28-12 38-3v124H0z"/>
+<path fill="#d9834f" d="m287 174 53-20-6 11 26-14 26-5-18 12 19-3-28 9 19 1-41 10M368 146l8-15 44-11-31 12-4 7M11 155l49 3 35 12"/>
+<path fill="#f9da9f" d="M389 120V95l16-11 17 10v21M420 114l10-67h20l10 69"/>
+<path fill="#b54329" d="M382 96l21-15h24l-2 15M426 65h27l2 14h-31m6-30V31h20v18"/>
+<path fill="#193a40" d="M440 49h11l10 69-20-8M423 47h34v5h-34M424 32l16-12 16 12M439 17h2v9h-2M395 106h7v12h-7M431 87h4v8h-4M418 95l-13-11v32h15"/>
+<path stroke="#17383c" fill="#ffd88a" stroke-width="2" d="M432 33h16v12h-16zM440 33v12"/>
+<path fill="#102f35" d="M289 204l51-11 25-14 43-4 19-29 52-17 11-31 25 3 10-24 14 4 21-14v137"/>
+<g fill="none" stroke="#1b4141" stroke-width="2"><path d="M211 42q7-3 13 3 5-8 13-8m8 17q6-3 10 2 4-6 9-5M318 31q5-1 9 4 3-7 11-7"/></g>
+<path stroke="#c28551" fill="none" stroke-width="2" d="M475 204q-1-34-16-50m13 27-17-11m17 5 5-22m21 51q-5-45 22-77m-19 35 22-10m-24 17-7-25m31 60q3-19 20-35m-12 15-1-16"/>
+<g id="light"><path id="beam" fill="url(#ray)" d="M440 36 15-46V124L440 42Z" transform="rotate(-9 440 39)"/><circle cx="440" cy="39" r="17" fill="#fffaad" opacity=".35"/><circle cx="440" cy="39" r="7" fill="#fffeca"/></g>
+</svg>
+<button id="lamp" aria-pressed="false">点亮灯塔</button>
+</div>
+</div>
+<aside>
+<p class="rule">选一枚邮票</p>
+<div class="pair">
+<button id="stamp1" aria-pressed="true"><span class="stamp">
+<svg viewBox="0 0 100 127" aria-hidden="true">
+<path fill="#225762" d="M0 0h100v127H0z"/>
+<circle cx="63" cy="43" r="26" fill="#f6ca77"/>
+<path fill="#feefbd" d="m24 41 2 6 5 1-5 2-2 6-2-6-5-2 5-1m61-39 2 4 4 1-4 1-2 5-1-5-4-1 4-1M9 61h3v3H9m23-34h3v3h-3"/>
+<path fill="#90a488" d="M0 75l17-8 28 13 30-17 10 4 15-8v60H0"/>
+<path fill="#123944" d="M0 82l24-6 22 7 29-10 25 10v44H0"/>
+<path fill="#eea05a" d="M12 105Q8 61 52 70L49 48l16 9 18-9-2 27q13 27-6 34H29q-11 1-17-4"/>
+<path fill="#ffe6ab" d="M38 105q-1-20 19-24l9-9 10 10-8 20 13 1-2 5"/>
+<path d="M53 68q4 5 9 0m8 0q4 5 8-1m-14 6h4" fill="none" stroke="#2a4142" stroke-width="2"/>
+<path fill="none" stroke="#af532f" stroke-width="5" d="M29 73l7 9m3-12 5 9M61 57l1 6m7-6-1 5"/>
+<path stroke="#eea05a" stroke-linecap="round" fill="none" stroke-width="9" d="M19 98q13 17 49 13 18-2 17 5t-43 3"/>
+<text x="6" y="24" fill="#feefbd" font-family="Georgia,serif" font-weight="bold" font-size="23">80<tspan font-size="10">分</tspan></text>
+</svg></span>月下猫</button>
+<button id="stamp2" aria-pressed="false"><span class="stamp">
+<svg viewBox="0 0 100 127" aria-hidden="true">
+<path fill="#edb566" d="M0 0h100v127H0z"/>
+<path stroke="#285140" stroke-width="3" fill="none" d="M100 4Q48 20 32 84m28-49 17 55"/>
+<path fill="#336047" d="M42 55Q11 67 6 32q27 0 36 23M59 36Q48 6 78 4q-2 19-19 32M66 50q13-27 34-19-6 24-34 19M70 73q23-20 30-8l-1 16M29 86Q17 100 0 98V82M55 92q12 0 29 29-32 6-29-29"/>
+<circle fill="#ce5229" cx="70" cy="84" r="23"/>
+<circle fill="#ed642b" cx="34" cy="80" r="28"/>
+<path fill="#ffdc8e" d="M11 79q3-18 21-20-14 7-21 20M24 69h3v3h-3m-4 7h2v3h-2m53-13 5 2-2 3"/>
+<path fill="#2b6147" d="m26 55 14-2 8 6-10-2-6 4 1-4M44 55Q47 34 78 44 63 62 44 55"/>
+<path fill="#fff4cf" d="M85 52q4-15 7-1 13-5 4 5 5 11-6 4-9 9-8-2-12-4 3-6M20 110q4-15 7-1 13-5 4 5 5 11-6 4-9 9-8-2-12-4 3-6"/>
+<circle cx="88" cy="55" r="3" fill="#df8544"/><circle cx="23" cy="113" r="3" fill="#df8544"/>
+<text x="6" y="24" fill="#5c3928" font-family="Georgia,serif" font-weight="bold" font-size="23">80<tspan font-size="10">分</tspan></text>
+</svg></span>橘子花</button>
+</div>
+<p id="status" role="status"></p>
+<div class="buttons"><button id="check">检查邮资</button><button id="send" disabled>确认寄出</button></div>
+</aside>
+</article>
+<article id="receipt" hidden>
+<div class="letter"><div class="pad">
+<div class="row"><h2>给明天的我，</h2><time></time></div>
+<p id="copy"></p>
+</div></div>
+<aside>
+<h2 class="rule" tabindex="-1">已寄出</h2>
+<div id="posted"><span id="ticket"></span>
+<svg id="mark" viewBox="0 0 100 100" fill="none" stroke="#193e40" aria-hidden="true">
+<circle r="47" cx="50" cy="50" stroke-width="2"/><circle r="43" cx="50" cy="50"/>
+<path d="M7 40h86M7 61h86"/>
+<g fill="#193e40" stroke="none" text-anchor="middle" font-weight="bold"><text x="50" y="31" font-size="13">晚风邮局</text><text id="date" x="50" y="56" font-size="13"></text><text x="50" y="79">✧</text></g>
+</svg></div>
+<button id="back">返回修改</button>
+</aside>
+</article>
+</main>
+<script>
+'use strict'
+const $=id=>document.querySelector(id)
+const note=$('#note'),check=$('#check'),send=$('#send'),msg=$('#status'),count=$('#count')
+const stamps=[$('#stamp1'),$('#stamp2')],scene=$('.scene'),lamp=$('#lamp')
+let stamp=stamps[0],version=0,approved=null,timer,first=true
+const seg=typeof Intl.Segmenter==='function'?new Intl.Segmenter('zh',{granularity:'grapheme'}):null
+function lengthOf(s){return Array.from(seg?seg.segment(s):s).length}
+function ready(){return !!note.value.trim()&&lengthOf(note.value)<=60}
+function statusText(t,bad=false){
+ msg.textContent=t
+ msg.classList.toggle('bad',bad)
+}
+function edit(reason){
+ version++
+ clearTimeout(timer)
+ approved=null
+ send.disabled=true
+ check.textContent='检查邮资'
+ check.disabled=!ready()
+ const n=lengthOf(note.value)
+ count.textContent=n+' / 60 字'
+ count.classList.toggle('bad',n>60)
+ statusText(n>60?'请删去 '+(n-60)+' 个字':!ready()?'请写下至少一个字':reason,check.disabled)
+}
+note.oninput=()=>edit('短笺已改动，请重新检查邮资')
+stamps.forEach(b=>b.onclick=()=>{
+ if(stamp===b)return
+ stamp.setAttribute('aria-pressed','false')
+ stamp=b
+ b.setAttribute('aria-pressed','true')
+ edit('邮票已换，请重新检查邮资')
+})
+const current=s=>s&&s.id===version&&s.note===note.value&&s.stamp===stamp
+check.onclick=()=>{
+ if(!ready()||check.disabled)return
+ const now={id:version,note:note.value,stamp}
+ check.disabled=true
+ check.textContent='检查中…'
+ statusText('正在核对邮资…')
+ timer=setTimeout(()=>{
+  if(now.id!==version)return
+  if(!current(now))return edit('请重新检查邮资')
+  if(first){
+   first=false
+   check.disabled=false
+   check.textContent='重新检查'
+   statusText('检查超时，请再试一次',true)
+  }else{
+   approved=now
+   check.textContent='已检查'
+   statusText('邮资充足，可以寄出')
+   send.disabled=false
+  }
+ },1200)
+}
+function setDate(){
+ const d=new Date()
+ $('#date').textContent=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('.')
+ d.setDate(d.getDate()+1)
+ document.querySelectorAll('time').forEach(t=>t.textContent=(d.getMonth()+1)+' 月 '+d.getDate()+' 日')
+}
+send.onclick=()=>{
+ if(!current(approved)||!ready())return edit('请重新检查邮资')
+ $('#copy').textContent=approved.note
+ $('#ticket').replaceChildren(...Array.from(stamp.childNodes,n=>n.cloneNode(true)))
+ setDate()
+ $('#desk').hidden=true
+ $('#receipt .letter').append(scene)
+ $('#receipt').hidden=false
+ $('#receipt .rule').focus({preventScroll:true})
+ window.scrollTo(0,0)
+}
+$('#back').onclick=()=>{
+ $('#receipt').hidden=true
+ $('#desk .letter').append(scene)
+ $('#desk').hidden=false
+ edit('原稿已取回，请重新检查邮资')
+ note.focus()
+}
+lamp.onclick=()=>{
+ const on=scene.classList.toggle('lit')
+ lamp.setAttribute('aria-pressed',String(on))
+ lamp.textContent=on?'熄灭灯塔':'点亮灯塔'
+}
+const coast=$('.scene svg')
+coast.onpointermove=coast.onpointerdown=e=>{
+ if(!scene.classList.contains('lit'))return
+ const box=coast.getBoundingClientRect()
+ const angle=Math.atan2(box.top+box.width*39/560-e.clientY,Math.max(20,box.left+box.width*440/560-e.clientX))*180/Math.PI
+ $('#beam').setAttribute('transform','rotate('+Math.max(-37,Math.min(6,angle))+' 440 39)')
+}
+edit('邮资待检查')
+setDate()
+</script>
+</body>
+</html>

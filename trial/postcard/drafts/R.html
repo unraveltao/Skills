@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>晚风邮局 · 给明天的我</title>
+<style>
+*{box-sizing:border-box}
+body{position:relative;min-height:100vh;margin:0;--sky:#e79981;--low:#ffdf9f;--ink:#263747;--rust:#ad3929;--sea:#557484;--head:#412e34;color:var(--ink);font:16px system-ui,sans-serif;background:#142e42}
+body.night{--sky:#192846;--low:#738eb2;--head:#fff1cb;--sea:#304e72}
+#world,body:after{position:absolute;inset:0;pointer-events:none}
+body:after{content:"";position:fixed;opacity:.11;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='165' height='165'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.73' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath filter='url(%23n)' opacity='1' d='M0 0H165V165H0z'/%3E%3C/svg%3E")}
+#world{overflow:hidden;bottom:auto;height:100%;z-index:-1;background:linear-gradient(var(--sky),var(--low) var(--h),var(--sea) var(--h),#203f55 61%,#142e42)}
+body{--h:clamp(210px,28vh,320px)}
+#tide{position:absolute;top:var(--h);width:100%;height:530px}
+header,main{width:min(90%,890px);margin:auto;position:relative}
+header{height:var(--h);display:flex;flex-direction:column;justify-content:center;color:var(--head)}
+h1,h2,label,textarea,#copy,.mail{font-family:STKaiti,KaiTi,"Songti SC",SimSun,serif}
+h1{font-size:clamp(40px,5vw,64px);letter-spacing:.11em;margin:0 0 10px;line-height:1.2}
+header p{margin:0;letter-spacing:.15em}
+#view{position:absolute;right:-4%;width:58%;bottom:-4px;overflow:visible}
+header svg use{transition:opacity .6s,transform .8s}
+.moon,.night .sun{opacity:0;transform:translateY(14px)}
+.night .moon{opacity:1;transform:none}
+main{margin-top:clamp(32px,6vh,72px);background:#fff6e2;padding:42px 44px 34px;border-radius:6px;box-shadow:0 2px #cbbca5,0 22px 48px #06132680;overflow:hidden}
+main:before,main:after{position:absolute;content:"";left:0;right:0;top:0;height:8px;background:repeating-linear-gradient(125deg,#bb5040 0 20px,transparent 20px 33px,#49687d 33px 53px,transparent 53px 66px)}
+main:after{top:auto;bottom:0}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 304px;align-items:center}
+.write{padding-right:36px;border-right:1px solid #cdbda3}
+.row,.bar,.buttons,#picker{display:flex;justify-content:space-between;align-items:center}
+label,h2{font-size:24px;color:var(--rust);font-weight:bold;letter-spacing:.09em;margin:0}
+small,#count,footer{font-size:14px;color:#71604e}
+textarea,#copy{display:block;resize:none;width:100%;padding:0;margin:14px 0 0;border:none;background:repeating-linear-gradient(transparent 0 39px,#d9c9ae 39px 40px);font-size:20px;line-height:40px;letter-spacing:.05em;height:160px;color:inherit;overflow-wrap:anywhere}
+#copy{white-space:pre-wrap;min-height:160px;height:auto}
+button{background:none;color:inherit;border:none;font:inherit;cursor:pointer;padding:0;touch-action:manipulation}
+:focus-visible{outline:3px solid #166497;outline-offset:4px}
+aside{padding-left:34px;text-align:center}
+aside p{margin:0 0 15px;font-size:15px;letter-spacing:.07em}
+#picker{justify-content:space-around}
+.ticket{position:relative;letter-spacing:.1em;font-size:14px}
+.ticket svg,.print{display:block;width:110px;height:132px;margin:0 auto 9px;padding:8px;background:#fffdf0;mask:radial-gradient(circle at 5px 0,transparent 2px,#000 2.6px) 0 0/10px 100%,radial-gradient(circle at 5px 100%,transparent 2px,#000 2.6px) 0 0/10px 100%,radial-gradient(circle at 0 5.5px,transparent 2px,#000 2.6px) 0 0/100% 11px,radial-gradient(circle at 100% 5.5px,transparent 2px,#000 2.6px) 0 0/100% 11px;mask-composite:intersect}
+.ticket,.print{filter:drop-shadow(0 2px 2px #48200d42);transition:transform .25s}
+.ticket:hover{transform:translateY(-4px) rotate(2deg)}
+[aria-pressed=true]{font-weight:bold;color:var(--rust)}
+[aria-pressed=true]:after{position:absolute;content:"✓";font:700 17px/25px system-ui;background:var(--rust);border:2px solid #fff6e2;color:white;right:-6px;top:-7px;width:25px;border-radius:50%}
+.bar{margin-top:29px;padding-top:24px;border-top:1px dashed #bbaa90;gap:10px;font-size:15px}
+.buttons{gap:10px}
+.bar button{font-weight:600;letter-spacing:.05em;color:white;background:var(--rust);border-radius:6px;min-width:128px;min-height:46px;font-size:16px}
+.bar button:hover{background:#882819}
+.bar button:disabled,.bar button[aria-disabled=true]{color:#796b57;background:#ede3cc;cursor:default}
+.bad{color:var(--rust)}
+.ok{color:#276450}
+footer{text-align:center;color:#d5e0df;padding:22px 0 32px;letter-spacing:.1em}
+#mark{position:relative;text-align:center;padding-left:32px}
+.print{transform:rotate(6deg);width:130px;height:158px}
+#seal{position:absolute;top:23%;left:8%;width:145px;transform:rotate(-14deg);color:#a62e20;animation:ink .42s ease-out}
+@keyframes ink{from{scale:1.6;opacity:0}}
+[hidden]{display:none!important}
+@media(max-width:770px){
+body{--h:clamp(150px,21vh,210px)}
+header{width:90%}h1{font-size:clamp(29px,8vw,42px);letter-spacing:.04em}header p{font-size:13px;letter-spacing:0;max-width:40%;line-height:1.7}
+#view{width:66%;right:-5%;bottom:-2px}
+main{padding:25px 22px 23px;margin-top:24px;max-width:530px}
+.cols{display:block}.write{border:none;padding:0}label,h2{font-size:21px}
+textarea,#copy{font-size:17px;line-height:32px;background-size:auto 32px;background-image:linear-gradient(transparent 31px,#d9c9ae 31px);height:128px;margin-top:8px}
+#copy{height:auto;min-height:96px}
+aside{padding:0;margin-top:16px}aside p{margin:0 0 10px;font-size:14px}
+#picker{justify-content:center;gap:clamp(22px,9vw,48px)}
+.ticket svg,.print{width:90px;height:110px;margin-bottom:5px;padding:7px}
+.bar{margin-top:15px;padding-top:15px;display:grid;grid-template-columns:1fr;text-align:center;font-size:14px}
+.bar button{flex:1;min-width:0}
+#mark{padding:0;margin:20px 0 0}#seal{left:calc(50% - 110px);width:113px}
+footer{padding:15px 0;font-size:12px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<div id="world" aria-hidden="true">
+<svg id="tide" viewBox="0 0 1200 530" preserveAspectRatio="none">
+<defs>
+<linearGradient id="day" x2="0" y2="1"><stop stop-color="#dc7653"/><stop offset="1" stop-color="#ffd17b"/></linearGradient>
+<linearGradient id="dusk" x2="0" y2="1"><stop stop-color="#222945"/><stop offset="1" stop-color="#739ec0"/></linearGradient>
+<g id="cape">
+<circle cx="179" cy="118" r="65" fill="#fff0b4"/>
+<path fill="#ffdfaa" d="M32 116q39-7 76-6 28-13 54 1l40 3zm226-51q36-6 49-5 8-8 20-6 16-15 46-2l59 6zM0 157l102-7 82 4z"/>
+<path stroke="#542f39" fill="none" stroke-width="2.5" stroke-linecap="round" d="M55 80q13-3 19 6 3-10 18-13m5 20q9 0 13 7 2-7 11-9m16-38q12-1 16 6 4-9 15-9"/>
+<path fill="#845760" d="M0 205q27-15 65-15l37-11 70 14 36-7 40 19zm302-14 52-22 14 3 28-14 21 28 33 19H302"/>
+<path fill="#343548" d="M228 164l9-93h29l10 94z"/>
+<path fill="#fff1d2" d="M231 164l8-90h22l8 90z"/>
+<path fill="#b64031" d="M237 94h31l2 21h-36zm-4 40h40l2 24h-44z"/>
+<path fill="#332c3a" d="M230 70h43v6h-43zm6 0V50h31v20zm-5-20 19-14V25h2v11l20 14zM246 81h4v8h-4zm-3 40h5v9h-5z"/>
+<path fill="#ffdf70" d="M239 54h6v13h-6zm9 0h9v13h-9zm12 0h4v13h-4z"/>
+<path fill="#ffe3ac" d="M275 174v-29l19-15 19 15v29z"/>
+<path fill="#a5372a" d="M268 147l26-23 23 21h-10l-13-12-17 14z"/>
+<path fill="#303047" d="M308 145h34v23h-34zm-25 8h7v18h-7zm11 0h7v7h-7zm0-29h30l23 21h-30z"/>
+<path fill="#2a3547" d="M114 205l18-9 35-6 12-13 26-6 13-12 24-4 27 9 35-1 15-6 38 11 18 15 26 7 49 15"/>
+<path fill="#5a4351" d="M138 196l30-7 11-12 26-6 13-12 24-4-21 15 38-6-31 16-16-1-14 9-12-3z"/>
+</g>
+<g id="whale">
+<circle cx="204" cy="94" r="67" fill="#ffdd97"/>
+<path fill="#23385a" d="M94 133C94 88 160 74 219 100S308 139 341 94q-27-3-33-31 26 0 39 17 5-26 36-33-1 33-31 46C337 183 195 216 116 164q-22-14-22-31"/>
+<path fill="#f5d6a5" d="M97 146q61 27 139 13l-23 28q-84 4-116-41"/>
+<path stroke="#a47767" fill="none" d="M111 154q43 21 99 15m-87-7q40 17 82 15"/>
+<path fill="#365276" d="M185 146q41 2 71 49-47-3-71-49M99 124q32-35 90-24-65 8-90 24"/>
+<g fill="#fff2cc">
+<circle cx="142" cy="131" r="4"/><circle cx="172" cy="113" r="2"/><circle cx="182" cy="119" r="1.7"/><circle cx="164" cy="117" r="1"/>
+<path id="star" d="M0-10Q1 0 7 0 0 1 0 10-1 0-7 0 0-1 0-10"/>
+<use href="#star" x="57" y="123"/><use href="#star" x="119" y="44"/><use href="#star" x="285" y="55"/><use href="#star" x="234" y="131"/><use href="#star" x="351" y="161"/><use href="#star" x="405" y="108"/>
+</g></g>
+<g id="one"><rect width="94" height="116" fill="url(#day)"/><svg width="94" height="116" viewBox="130 3 198 244"><use href="#cape"/><path fill="#455777" d="M130 205h198v42H130z"/></svg></g>
+<g id="two"><rect width="94" height="116" fill="url(#dusk)"/><svg width="94" height="116" viewBox="57 -58 300 370"><use href="#whale"/></svg></g>
+<g id="value" font-family="serif" font-weight="bold" fill="ivory"><text x="5" y="17" font-size="16">80</text><text x="22" y="16" font-size="9">分</text><text x="6" y="110" font-size="9" letter-spacing="2">晚风邮局</text></g>
+</defs>
+</svg></div>
+<header>
+<h1>晚风邮局</h1><p>捎一句话，给明天的自己。</p>
+<svg id="view" viewBox="0 0 450 205" aria-hidden="true"><use class="sun" href="#cape"/><use class="moon" href="#whale"/></svg>
+</header>
+<main>
+<section id="edit">
+<div class="cols">
+<div class="write">
+<div class="row"><label for="note">致明天的我</label><small id="count"></small></div>
+<textarea id="note" aria-label="致明天的我，短笺" aria-describedby="count status" placeholder="写下 1 到 60 字…" spellcheck="false">明早去巷口吃碗小馄饨吧，记得多放一点紫菜。</textarea>
+</div>
+<aside>
+<p>换一枚邮票，看看天色</p>
+<div id="picker">
+<button class="ticket" aria-label="落日灯塔" id="stamp1" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 94 116"><use href="#one"/><use href="#value"/></svg>落日灯塔</button>
+<button class="ticket" aria-label="星海鲸" id="stamp2" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 94 116"><use href="#two"/><use href="#value"/></svg>星海鲸</button>
+</div>
+</aside>
+</div>
+<div class="bar"><div id="status" role="status"></div>
+<div class="buttons"><button id="check">检查邮资</button><button id="send" disabled>确认寄出</button></div>
+</div>
+</section>
+<section id="receipt" hidden aria-label="寄出回执">
+<div class="cols">
+<div class="write"><h2>致明天的我</h2><p id="copy"></p></div>
+<div id="mark"><svg class="print" viewBox="0 0 94 116" aria-hidden="true"><use id="used"/><use href="#value"/></svg><span id="name"></span>
+<svg id="seal" viewBox="0 0 150 104" aria-hidden="true">
+<g fill="none" stroke="currentColor" stroke-width="2">
+<circle cx="52" cy="52" r="49"/><circle cx="52" cy="52" r="44" stroke-width="1"/>
+<path d="M15 36h74M15 68h74M102 35q14 8 23 1t23 0M104 51q12 8 21 1t23 0M102 67q14 8 23 1t23 0"/></g>
+<g fill="currentColor" text-anchor="middle" font-size="12"><text x="52" y="29">晚风邮局</text><text x="52" y="59" font-size="20" font-weight="bold">已寄出</text><text x="52" y="84">★</text></g>
+</svg></div>
+</div>
+<div class="bar"><strong>明信片已模拟寄出，明天见。</strong><button id="back">返回修改</button></div>
+</section>
+</main>
+<footer>仅在本页模拟寄送 · 不会保存或外发</footer>
+<script>
+(()=>{
+const $=id=>document.getElementById(id)
+const note=$('note'),check=$('check'),send=$('send'),status=$('status'),receipt=$('receipt'),edit=$('edit'),tickets=[$('stamp1'),$('stamp2')]
+let seed=2009
+const rand=n=>(seed=seed*16807%2147483647)%n
+let water=''
+for(let i=0;i<210;i++){
+ let x=rand(1200),y=rand(200)
+ water+='<path fill="#ffefd1" opacity="'+(.04+rand(15)/100)+'" d="M'+x+' '+y+'l'+(5+rand(82))+' 0 -18 1z"/>'
+}
+$('tide').insertAdjacentHTML('beforeend',water)
+const parts=Intl.Segmenter?new Intl.Segmenter('zh'):null
+let revision=0,valid=-1,chosen=0,timer=null,timedOut=false,retry=false
+function size(){return Array.from(parts?parts.segment(note.value):note.value).length}
+function allowed(){return !!note.value.trim()&&size()<=60}
+function say(msg,style=''){status.textContent=msg;status.className=style}
+function render(){
+ const n=size(),ok=allowed(),busy=timer!==null,ready=valid===revision
+ $('count').textContent=n+' / 60 字'
+ $('count').className=ok?'':'bad'
+ note.setAttribute('aria-invalid',!ok)
+ send.disabled=!ok||!ready
+ check.disabled=!ok||ready
+ check.setAttribute('aria-disabled',busy||check.disabled)
+ check.textContent=busy?'检查中…':ready?'已检查':retry?'重试':'检查邮资'
+ if(!ok)say(n>60?'超过 60 字了，请删去 '+(n-60)+' 字。':'请写下 1 到 60 字，不能只有空白。','bad')
+ else if(busy)say('正在检查邮资，仍可改字换票。')
+ else if(retry)say('检查超时了，原稿还在。请重试。','bad')
+ else if(ready)say('邮资检查通过 · 80 分，可以寄出。','ok')
+ else say(revision?'请重新检查邮资。':'邮资 80 分 · 待检查')
+}
+function reset(){
+ clearTimeout(timer)
+ timer=null;valid=-1;revision++;retry=false
+ render()
+}
+note.oninput=reset
+tickets.forEach((t,i)=>t.onclick=()=>{
+ if(chosen===i)return
+ chosen=i
+ tickets.forEach((item,j)=>item.setAttribute('aria-pressed',j===i))
+ document.body.classList.toggle('night',i===1)
+ reset()
+})
+check.onclick=()=>{
+ if(timer!==null||!allowed()||valid===revision)return
+ const start=revision
+ retry=false
+ timer=setTimeout(()=>{
+  if(start!==revision)return
+  timer=null
+  const move=document.activeElement===check
+  if(!timedOut){timedOut=true;retry=true}
+  else valid=start
+  render()
+  if(move&&!send.disabled)send.focus()
+ },1200)
+ render()
+}
+send.onclick=()=>{
+ if(valid!==revision||!allowed())return
+ $('copy').textContent=note.value
+ $('used').setAttribute('href',chosen?'#two':'#one')
+ $('name').textContent=tickets[chosen].textContent
+ edit.hidden=true
+ receipt.hidden=false
+ $('back').focus()
+}
+$('back').onclick=()=>{
+ receipt.hidden=true
+ edit.hidden=false
+ reset()
+ note.focus()
+}
+render()
+})()
+</script></html>

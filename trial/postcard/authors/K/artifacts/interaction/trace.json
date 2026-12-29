@@ -1,0 +1,193 @@
+{
+  "revision": "R2",
+  "scope": "m2，另记 m3 焦点调用。用模拟元素与手动触发的回调执行页面脚本，未使用浏览器或真实键盘。",
+  "delays": [
+    1200,
+    1200,
+    1200,
+    1200,
+    1200,
+    1200
+  ],
+  "log": [
+    {
+      "event": "边界",
+      "text": "  ",
+      "stamp": "橘子晴天",
+      "status": "写下至少一个字吧",
+      "checkEnabled": false,
+      "sendEnabled": false,
+      "receipt": null
+    },
+    {
+      "event": "边界",
+      "text": "字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字",
+      "stamp": "橘子晴天",
+      "status": "短笺最多写 60 字",
+      "checkEnabled": false,
+      "sendEnabled": false,
+      "receipt": null
+    },
+    {
+      "event": "边界",
+      "text": "字",
+      "stamp": "橘子晴天",
+      "status": "已选 · 橘子晴天",
+      "checkEnabled": true,
+      "sendEnabled": false,
+      "receipt": null
+    },
+    {
+      "event": "边界",
+      "text": "字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字",
+      "stamp": "橘子晴天",
+      "status": "已选 · 橘子晴天",
+      "checkEnabled": true,
+      "sendEnabled": false,
+      "receipt": null
+    },
+    {
+      "event": "检查中",
+      "focus": "status",
+      "text": "沿海散步",
+      "stamp": "橘子晴天",
+      "status": "正在核对邮资…",
+      "checkEnabled": false,
+      "sendEnabled": false,
+      "receipt": null
+    },
+    {
+      "event": "换票再换回，强制回调",
+      "focus": "stamp1",
+      "text": "沿海散步",
+      "stamp": "橘子晴天",
+      "status": "已选 · 橘子晴天",
+      "checkEnabled": true,
+      "sendEnabled": false,
+      "receipt": null
+    },
+    {
+      "event": "检查中",
+      "focus": "status",
+      "text": "沿海散步",
+      "stamp": "橘子晴天",
+      "status": "正在核对邮资…",
+      "checkEnabled": false,
+      "sendEnabled": false,
+      "receipt": null
+    },
+    {
+      "event": "首次完整检查",
+      "focus": "check",
+      "text": "沿海散步",
+      "stamp": "橘子晴天",
+      "status": "检查超时，请再试一次",
+      "checkEnabled": true,
+      "sendEnabled": false,
+      "receipt": null
+    },
+    {
+      "event": "检查中",
+      "focus": "status",
+      "text": "沿海散步",
+      "stamp": "橘子晴天",
+      "status": "正在核对邮资…",
+      "checkEnabled": false,
+      "sendEnabled": false,
+      "receipt": null
+    },
+    {
+      "event": "重试通过",
+      "focus": "send",
+      "text": "沿海散步",
+      "stamp": "橘子晴天",
+      "status": "邮资已核对，可以寄出了",
+      "checkEnabled": false,
+      "sendEnabled": true,
+      "receipt": null
+    },
+    {
+      "event": "改字再改回",
+      "focus": "note",
+      "text": "沿海散步",
+      "stamp": "橘子晴天",
+      "status": "已选 · 橘子晴天",
+      "checkEnabled": true,
+      "sendEnabled": false,
+      "receipt": null
+    },
+    {
+      "event": "检查中",
+      "focus": "status",
+      "text": "去车站",
+      "stamp": "雪峰初日",
+      "status": "正在核对邮资…",
+      "checkEnabled": false,
+      "sendEnabled": false,
+      "receipt": null
+    },
+    {
+      "event": "寄出",
+      "focus": "result",
+      "text": "去车站",
+      "stamp": "雪峰初日",
+      "status": "邮资已核对，可以寄出了",
+      "checkEnabled": false,
+      "sendEnabled": false,
+      "receipt": {
+        "text": "去车站",
+        "stamp": "雪峰初日"
+      }
+    },
+    {
+      "event": "返回",
+      "focus": "note",
+      "text": "去车站",
+      "stamp": "雪峰初日",
+      "status": "已选 · 雪峰初日",
+      "checkEnabled": true,
+      "sendEnabled": false,
+      "receipt": null
+    },
+    {
+      "event": "检查中",
+      "focus": "status",
+      "text": "去车站",
+      "stamp": "雪峰初日",
+      "status": "正在核对邮资…",
+      "checkEnabled": false,
+      "sendEnabled": false,
+      "receipt": null
+    },
+    {
+      "event": "检查中",
+      "focus": "status",
+      "text": "去车站",
+      "stamp": "雪峰初日",
+      "status": "正在核对邮资…",
+      "checkEnabled": false,
+      "sendEnabled": false,
+      "receipt": null
+    },
+    {
+      "event": "上一轮回调晚到",
+      "focus": "status",
+      "text": "去车站",
+      "stamp": "雪峰初日",
+      "status": "正在核对邮资…",
+      "checkEnabled": false,
+      "sendEnabled": false,
+      "receipt": null
+    },
+    {
+      "event": "焦点已离开检查区，检查完成",
+      "focus": "note",
+      "text": "去车站",
+      "stamp": "雪峰初日",
+      "status": "邮资已核对，可以寄出了",
+      "checkEnabled": false,
+      "sendEnabled": true,
+      "receipt": null
+    }
+  ]
+}
