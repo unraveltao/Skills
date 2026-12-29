@@ -1,0 +1,207 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Daywalk — Weekend walks</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;width:88%;max-width:1240px;background:#faf7ee;color:#123d3d;font:16px Arial,sans-serif}
+button,input{background:none;color:inherit;font:inherit;cursor:pointer;border:0;padding:0;min-height:46px}
+:focus-visible{outline:3px solid #b54917;outline-offset:3px}
+header,.brand,button,label,.title,h1,dl,dt{display:flex;align-items:center;gap:10px}
+header{padding:30px 0;border-bottom:1px solid;gap:16px}
+.brand{font:bold 38px Georgia;letter-spacing:-2px;margin-right:auto}
+label,#filter{border:1px solid #abb7ae;border-radius:28px;padding:0 18px}
+label{cursor:text;background:#fffdf6;width:min(30vw,345px)}
+input{width:100%;min-width:0;cursor:text}
+svg{display:block;flex:none;overflow:hidden}
+button{font-size:15px;font-weight:bold;justify-content:center}
+#filter:hover,#filter[aria-pressed=true],#save,#reset{color:white;background:#123d3d}
+[aria-pressed=true] .mark,.kept{fill:currentColor}
+main>*{min-width:0}main{display:grid;grid-template-columns:36% 1fr;gap:6%;padding:40px 0}
+h1,h2{margin:0;font:normal 44px/1.05 Georgia;letter-spacing:-.045em}
+h1{padding-bottom:22px;justify-content:space-between}
+small,dt{font:600 12px Arial;letter-spacing:.1em;text-transform:uppercase}
+small{letter-spacing:0}
+.row{width:100%;text-align:left;border-top:1px solid #c7cec2;padding:19px 12px;gap:4%;font-weight:400}
+.row:last-child{border-bottom:1px solid #c7cec2}
+.row:hover{background:#efeddf}
+.row[aria-current=true]{background:#e0ebdf;box-shadow:inset 4px 0}
+.row span{flex:1;min-width:0}
+b{display:block;overflow-wrap:anywhere;font: bold 23px/1.1 Georgia;letter-spacing:-.03em;margin-bottom:8px}
+i{font:14px Arial;color:#435b56;display:flex;gap:6px;flex-wrap:wrap}
+.art{width:100%;border-radius:5px;aspect-ratio:2/1}
+.row .art{width:23%;aspect-ratio:1.28;min-width:0}
+.title{justify-content:space-between;margin:26px 0 21px}
+h2{font-size:clamp(48px,5vw,75px)}
+h2.long{font-size:42px;overflow-wrap:anywhere}
+#save,#reset{border-radius:30px;flex:none;padding:0 24px;min-height:51px;font-size:16px}
+#save:hover,#reset:hover{background:#225e56}
+#save[aria-pressed=true]{background:#a34221}
+dl{border-block:1px solid #abb7ae;margin:0;padding:20px 0;gap:0}
+dl div{flex:1}
+dl div+div{border-left:1px solid #ccd0c6;padding-left:5%}
+dd{margin:7px 0 0;font:26px Georgia}
+p{font:21px/1.45 Georgia;margin:18px 0;color:#34514d;max-width:61ch}
+#empty{grid-column:1/-1;text-align:center;padding:7vh 0}
+#empty>*{margin:22px auto}
+[hidden]{display:none}
+@media(max-width:1150px){
+body{width:93%}main{grid-template-columns:41% 1fr;gap:4%}
+h1{font-size:34px}b{font-size:20px}.row{padding:14px 10px}i{font-size:12px;gap:4px}
+}
+@media(max-width:890px){
+body{max-width:620px;width:91%}header{flex-wrap:wrap;padding:15px 0;border:0;gap:11px}
+.brand{font-size:29px;gap:6px}.brand svg{width:38px}label{order:3;width:100%}
+#filter,#save{font-size:14px;gap:6px;padding:0 13px;min-height:44px}
+main{display:flex;flex-direction:column-reverse;padding:0 0 24px;gap:28px}
+.title{margin:16px 0}h2{font-size:clamp(30px,11vw,54px)}h2.long{font-size:28px}
+dl{padding:13px 0}dt{font-size:10px;gap:5px;letter-spacing:.04em}dd{font-size:19px;margin-top:4px}
+dl div+div{padding-left:3%}p{font-size:16px;margin:13px 0 0}
+h1{font-size:30px;padding-bottom:14px}.row{gap:10px}.row .art{width:21%}
+}
+</style>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs><filter id="grain"><feTurbulence baseFrequency=".65" numOctaves="3" stitchTiles="stitch"/></filter></defs></svg><header><div class=brand><svg width=50 height=46 viewBox="0 0 50 46" aria-hidden=true><circle cx="28" cy="16" r="13" fill="#ed743a"/><path fill="#123d3d" stroke="#faf7ee" stroke-width="2" d="M0 38 18 8 27 22 33 14 50 38Z"/><path fill="#faf7ee" d="M9 39Q41 31 17 23Q35 25 20 39"/></svg>Daywalk</div>
+<label><svg width=20 height=20 fill=none stroke=currentColor stroke-width=2 aria-hidden=true><circle cx="8" cy="8" r="6"/><path d="m13 13 6 6"/></svg><input type=search id=q data-testid=search aria-label="Search walks" placeholder="Search walks" autocomplete=off></label>
+<button id=filter data-testid=saved aria-pressed=false aria-label="Saved only"></button></header>
+<main><section id=index><h1>Weekend walks <small id=count role=status></small></h1><div id=list></div></section>
+<article id=detail data-testid=detail><div id=scene></div><div class=title><h2 id=nameplate aria-live=polite></h2><button id=save data-testid=save aria-pressed=false></button></div><dl id=stats></dl><p id=note></p></article>
+<section id=empty hidden><h2 role=status id=msg></h2><p id=hint></p><button id=reset data-testid=reset>Show all walks</button></section></main>
+<script>
+const walks=[
+['Pine Ridge','6.4 km','2h 10m','Moderate','Climb through the pines to an open ridge, then follow the crest for wide views across the valley.'],
+['Lake Loop','3.2 km','55m','Easy','Follow the waterline past the reed beds and round the headland on a level lakeside path.'],
+['Cloud Pass','11.8 km','4h 20m','Hard','A steep climb over broken rock brings you above the tree line to a narrow saddle between two peaks.'],
+['Cedar Falls','4.5 km','1h 30m','Easy','Wind between old cedars along the creek to the foot of a double waterfall.'],
+['The Old Observatory via North Terrace','8.1 km','3h 05m','Moderate','Take the stone steps to North Terrace, then follow the winding path up to the old copper dome.']]
+const art=walks.map((_,k)=>{
+let seed=41+k*17,r=()=> (seed=seed*16807%2147483647)/2147483647
+let [sky,sun,far,mid,near,grass,ink]=[
+['#ffdf9b','#f36b35','#df9665','#73958a','#296760','#e6a546','#093b3b'],
+['#bfdfdc','#fff0ad','#809da2','#397784','#226267','#f6c054','#103747'],
+['#98b8c6','#ffd48a','#7891a5','#4a697e','#274462','#be7262','#182a46'],
+['#ffdeac','#ff9950','#9aa981','#58816c','#205248','#8cb863','#103537'],
+['#bbacd2','#fff1be','#a97e93','#805780','#43395f','#d67458','#26213d']
+][k],white='#fff2cc',s='<svg aria-hidden="true" viewBox="0 0 800 400" class="art" preserveAspectRatio="xMidYMid slice">'
+function path(c,d){s+='<path fill="'+c+'" d="M'+d+'Z"/>'}
+function pine(x,y,h,c){
+let d='0 0'
+for(let a of [-1,1]){
+let p=''
+for(let i=1;i<=13;i++){
+let w=(6+i*2)*a,t=i*13
+p+='L'+w+' '+(t+4)+' '+w*.55+' '+(t+2)+' '+w*.78+' '+(t+7)+' '+w*.31+' '+(t+3)
+}
+d+=p+'L'+4*a+' 165 '+3*a+' 202 0 202 0 0'
+}
+s+='<path fill="'+c+'" transform="translate('+x+' '+(y-h)+') scale('+h/200+')" d="M'+d+'Z"/>'
+}
+path(sky,'0 0H800V400H0')
+let x=[480,335,590,268,343][k]
+s+='<circle fill="'+sun+'" cx="'+x+'" cy="119" r="84"/>'
+for(let j=0;j<5;j++){
+let y=34+r()*92
+path(white,(r()*760-150)+' '+y+'q31 -1 44 -8q28 -9 39 -4q25 -3 33 7l90 5')
+}
+for(let i=0;i<3;i++)path(ink,(290+31*i)+' '+(58+Math.abs(1-i)*13)+'q7 0 12 4q7 -8 15 -7q-9 2 -15 12q-5 -6 -12 -9')
+function ridge(y,c,amp,tree){
+let d=''
+for(let x=0;x<=800;x+=4){
+let t=Math.floor(y[Math.floor(x/100)]*(1-x%100/100)+(y[Math.floor(x/100)+1]||0)*(x%100/100)+amp*(Math.sin(x/13)+r()*2))
+d+=x+' '+t+' '
+if(tree)d+=x+2+' '+Math.round(t-tree*r())+' '
+}
+path(c,d+'L800 400H0')
+}
+ridge(k===2?[177,199,120,47,139,192,160,212,141]:[199,158,174,117,167,211,147,171,88],far,4)
+if(k===2)path(white,'201 124 301 46 399 142 323 97 338 122 293 84 244 132 271 91')
+ridge([129,193,219,188,234,196,208,156,181],mid,4,7)
+ridge([181,213,261,247,274,237,224,181,124],near,4,21)
+if(k===1||k===3){
+path('#69abb0','0 257H800V400H0')
+for(let i=0;i<62;i++){
+let a=80+r()*640
+path(Math.abs(a-x)<85?white:mid,a+' '+(259+125*r())+'l'+(15+r()*95)+' 1 -42 2')
+}
+if(k===3){
+path(near,'176 261 254 171 389 157 475 174 566 272')
+path(white,'319 167H417L402 174 423 255 460 268 282 268 316 247 339 174')
+path(mid,'349 175 371 161 387 230 368 216 355 257 352 189 333 237')
+}
+}else{
+path(grass,'0 240Q238 356 449 271T800 213V400H0')
+if(k===4){
+path(ink,'490 269V184H502A68 68 0 0 1 638 184H650V269')
+path(grass,'509 184Q511 128 569 117Q542 150 546 184M490 192H650V202H490')
+path(white,'519 218h10v16h-10M544 218h10v16h-10M569 218h10v16h-10')
+}
+path(white,'169 400C294 320 559 358 482 309S469 269 559 243C455 278 461 275 526 306S423 350 340 400')
+path(near,'0 267L369 313 205 341 57 395H0M800 254Q669 261 569 331L676 302 576 400H800')
+}
+for(let i=0;i<31;i++){
+let a=r()*235
+pine(i%2?a:800-a,344+r()*20,60+r()*Math.max(55,209-a),near)
+}
+path(ink,'0 258 199 325 293 358 183 400H0M800 256L617 332 504 400H800')
+for(let [x,y,h] of [[25,367,292],[111,343,355],[191,372,210],[237,365,110],[632,382,132],[706,333,262],[778,340,380]])pine(x,y,h,ink)
+for(let i=0;i<92;i++){
+let a=r()*300
+path(ink,(i%2?a:800-a)+' '+(348+r()*73)+'l-6 -32 11 29 7 -21 -2 25')
+}
+if(k===0||k===2){
+path(ink,'391 351 403 322 402 303 419 305 419 326 427 348 417 348 411 329 399 352M432 351 435 311 437 311 435 351')
+path('#d74621','397 319 399 297 408 290 418 293 427 310 436 309 435 314 423 315 417 308 417 319')
+path(ink,'405 291 403 283 399 282 405 280 408 274 416 275 419 281 425 283 418 284 415 292M395 296 406 294 408 312 395 314')
+}
+return s+'<rect width="800" height="400" opacity=".22" filter="url(#grain)" style="mix-blend-mode:multiply"/></svg>'
+})
+const el=id=>document.getElementById(id),[q,filter,save,reset,index,detail,empty,list]=['q','filter','save','reset','index','detail','empty','list'].map(el)
+const icon=(d,c='')=>'<svg aria-hidden="true" class="'+c+'" width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linejoin="round"><path d="'+d+'"/></svg>'
+const mark=icon('M5 3H19V22L12 17L5 22Z','mark'),saved=new Set()
+let only=false,id=0
+function show(){
+let term=q.value.trim().toLowerCase(),ids=walks.map((_,k)=>k).filter(k=>(!only||saved.has(k))&&walks[k][0].toLowerCase().includes(term))
+if(!ids.includes(id))id=ids[0]
+filter.innerHTML=mark+'Saved only ('+saved.size+')'
+filter.setAttribute('aria-pressed',only)
+list.replaceChildren()
+index.hidden=detail.hidden=!ids.length
+empty.hidden=!!ids.length
+el('count').textContent=ids.length+' of 5'
+if(!ids.length){
+el("nameplate").textContent=el("stats").textContent=el("note").textContent=el("scene").textContent=""
+let none=only&&!saved.size
+el('msg').textContent=none?'No saved walks yet':'No matching walks'
+el('hint').textContent=none?'Pick a walk and tap Save to find it here.':'Try another name or show all five walks.'
+save.setAttribute('aria-pressed',false)
+return
+}
+for(let k of ids){
+let [title,d,t,g]=walks[k],btn=document.createElement('button')
+btn.className='row'
+btn.dataset.testid='route'
+btn.setAttribute('aria-current',k===id)
+btn.setAttribute('aria-label',walks[k].slice(0,4).join(', ')+(saved.has(k)?', saved':''))
+btn.innerHTML=art[k]+'<span><b>'+title+'</b><i>'+d+' · '+t+' · '+g+'</i></span>'+(saved.has(k)?mark.replace('mark','kept'):k===id?icon('M3 12H21M13 4L21 12L13 20'):'')
+btn.onclick=()=>{id=k;show();save.focus({preventScroll:true});detail.scrollIntoView({block:'nearest'})}
+list.append(btn)
+}
+let [n,d,t,g,note]=walks[id]
+el('scene').innerHTML=art[id]
+el('nameplate').textContent=n
+el('nameplate').className=n.length>14?'long':''
+el('stats').innerHTML=[['Distance',d,'M6 14a4 4 0 1 0 .01 0M10 18H16a6 6 0 0 0 0-12H9a3.5 3.5 0 1 0 0 .01'],['Duration',t,'M12 2a10 10 0 1 0 .01 0M12 6V12L17 15'],['Difficulty',g,'M2 20L9 7L13 13L17 5L23 20Z']].map(([l,v,p])=>'<div><dt>'+icon(p)+l+'</dt><dd>'+v+'</dd></div>').join('')
+el('note').textContent=note
+save.innerHTML=mark+(saved.has(id)?'Saved':'Save')
+save.setAttribute('aria-pressed',saved.has(id))
+save.setAttribute('aria-label','Save '+n)
+}
+q.oninput=show
+filter.onclick=()=>{only=!only;show()}
+save.onclick=()=>{
+if(id===undefined)return
+let gone=id
+if(saved.has(id))saved.delete(id);else saved.add(id)
+show()
+if(id===undefined)reset.focus()
+else if(id!==gone)filter.focus()
+}
+reset.onclick=()=>{q.value='';only=false;show();q.focus()}
+show()
+</script></html>
