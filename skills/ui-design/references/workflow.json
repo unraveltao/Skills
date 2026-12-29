@@ -1,0 +1,378 @@
+{
+  "name": "ui-design",
+  "profile": "two-gates-A",
+  "format": 1,
+  "approvalTransferred": false,
+  "nodes": [
+    {
+      "id": "node-brief",
+      "title": "Brief",
+      "source": "Notion",
+      "kind": "tool",
+      "icon": "notion",
+      "body": "Specify one user task and one unacceptable outcome. Record the scope and assumptions.",
+      "x": 112,
+      "y": 204
+    },
+    {
+      "id": "node-questions",
+      "title": "Questions",
+      "source": "Grill Me",
+      "kind": "skill",
+      "icon": "chat",
+      "body": "Resolve what changes and what must stay fixed. Escalate ambiguous, irreversible or costly choices.",
+      "x": 112,
+      "y": 456
+    },
+    {
+      "id": "node-wireframe",
+      "title": "Wireframe",
+      "source": "Layout",
+      "kind": "skill",
+      "icon": "screen",
+      "body": "Map entry, normal, loading, empty, failure and recovery states. Align comparable values.",
+      "x": 349,
+      "y": 330
+    },
+    {
+      "id": "node-prototype",
+      "title": "Prototype",
+      "source": "HTML / Figma",
+      "kind": "tool",
+      "icon": "figma",
+      "body": "Prototype the critical interaction with unequal test data, focus and undo or retry. Label synthetic data.",
+      "x": 580,
+      "y": 158
+    },
+    {
+      "id": "node-spec",
+      "title": "DESIGN.md",
+      "source": "Specification",
+      "kind": "skill",
+      "icon": "doc",
+      "body": "Specify state ownership, stale result invalidation, expected examples and the exact revision to approve.",
+      "x": 580,
+      "y": 330
+    },
+    {
+      "id": "node-build",
+      "title": "Build",
+      "source": "Codex",
+      "kind": "tool",
+      "icon": "openai",
+      "body": "Implement only the approved revision. Check the authoritative data when the operation commits.",
+      "x": 930,
+      "y": 330
+    },
+    {
+      "id": "node-tests",
+      "title": "UI tests",
+      "source": "GitHub Actions",
+      "kind": "tool",
+      "icon": "github-actions",
+      "body": "Exercise the full user path. Compare visible feedback, requests and persisted state to pre-written expectations.",
+      "x": 1167,
+      "y": 111
+    },
+    {
+      "id": "node-compare",
+      "title": "Compare",
+      "source": "Visual diff",
+      "kind": "skill",
+      "icon": "diff",
+      "body": "Match viewport, zoom, theme, content and state. Record deviations from the approved baseline.",
+      "x": 1167,
+      "y": 257
+    },
+    {
+      "id": "node-review",
+      "title": "AI review",
+      "source": "Independent",
+      "kind": "skill",
+      "icon": "spark",
+      "body": "Have an independent reviewer derive expected results from the approved design before seeing actual outcomes.",
+      "x": 1167,
+      "y": 403
+    },
+    {
+      "id": "node-release",
+      "title": "Handoff",
+      "source": "Owner review",
+      "kind": "tool",
+      "icon": "github",
+      "body": "Present evidence for owner review. Approval never implies permission to publish.",
+      "x": 1532,
+      "y": 330
+    },
+    {
+      "id": "node-keyboard",
+      "title": "Keyboard",
+      "kind": "skill",
+      "icon": "key",
+      "source": "Focus path",
+      "body": "Reach the main action by keyboard, activate it and verify focus after state changes.",
+      "x": 580,
+      "y": 502
+    },
+    {
+      "id": "node-recovery",
+      "title": "Recovery",
+      "kind": "skill",
+      "icon": "reset",
+      "source": "Failure & retry",
+      "body": "Force a failed check. Preserve the draft, reject stale results, allow retry and verify the resulting state.",
+      "x": 1167,
+      "y": 549
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-0",
+      "from": "node-brief",
+      "to": "node-wireframe"
+    },
+    {
+      "id": "edge-1",
+      "from": "node-questions",
+      "to": "node-wireframe"
+    },
+    {
+      "id": "edge-2",
+      "from": "node-wireframe",
+      "to": "node-prototype"
+    },
+    {
+      "id": "edge-3",
+      "from": "node-wireframe",
+      "to": "node-spec"
+    },
+    {
+      "id": "edge-4",
+      "from": "node-prototype",
+      "to": "g1"
+    },
+    {
+      "id": "edge-5",
+      "from": "node-spec",
+      "to": "g1"
+    },
+    {
+      "id": "edge-6",
+      "from": "g1",
+      "to": "node-build"
+    },
+    {
+      "id": "edge-7",
+      "from": "node-build",
+      "to": "node-tests"
+    },
+    {
+      "id": "edge-8",
+      "from": "node-build",
+      "to": "node-compare"
+    },
+    {
+      "id": "edge-9",
+      "from": "node-build",
+      "to": "node-review"
+    },
+    {
+      "id": "edge-10",
+      "from": "node-tests",
+      "to": "g2"
+    },
+    {
+      "id": "edge-11",
+      "from": "node-compare",
+      "to": "g2"
+    },
+    {
+      "id": "edge-12",
+      "from": "node-review",
+      "to": "g2"
+    },
+    {
+      "id": "edge-13",
+      "from": "g2",
+      "to": "node-release"
+    },
+    {
+      "id": "edge-14",
+      "from": "node-wireframe",
+      "to": "node-keyboard"
+    },
+    {
+      "id": "edge-15",
+      "from": "node-keyboard",
+      "to": "g1"
+    },
+    {
+      "id": "edge-16",
+      "from": "node-build",
+      "to": "node-recovery"
+    },
+    {
+      "id": "edge-17",
+      "from": "node-recovery",
+      "to": "g2"
+    }
+  ],
+  "annotations": [
+    {
+      "id": "note-swap",
+      "targetId": "node-wireframe",
+      "type": "comment",
+      "text": "Check what changes\nand what stays."
+    }
+  ],
+  "gates": [
+    {
+      "id": "g1",
+      "name": "Design approval",
+      "requireOwner": true,
+      "required": [
+        "m1"
+      ],
+      "group": {
+        "match": "all",
+        "ids": [
+          "m2",
+          "m3"
+        ]
+      },
+      "advisory": [
+        "m4"
+      ],
+      "onFail": "design",
+      "order": [
+        "m1",
+        "m2",
+        "m3",
+        "m4"
+      ]
+    },
+    {
+      "id": "g2",
+      "name": "Delivery approval",
+      "requireOwner": true,
+      "required": [
+        "m5",
+        "m9"
+      ],
+      "group": {
+        "match": "all",
+        "ids": [
+          "m6",
+          "m7"
+        ]
+      },
+      "advisory": [],
+      "onFail": "implementation",
+      "order": [
+        "m5",
+        "m6",
+        "m7",
+        "m9"
+      ]
+    }
+  ],
+  "modules": [
+    {
+      "id": "m1",
+      "name": "Design spec",
+      "body": "Record the approved scope, state rules, expected results, viewport, assets and revision in DESIGN.md.",
+      "icon": "doc",
+      "gate": 0,
+      "kind": "must",
+      "p": 0,
+      "after": "",
+      "source": "UI Design",
+      "origin": "local"
+    },
+    {
+      "id": "m2",
+      "name": "Interactive prototype",
+      "body": "Demonstrate an interactive happy path and a negative case with distinguishable input values.",
+      "icon": "screen",
+      "gate": 0,
+      "kind": "group",
+      "p": 1,
+      "after": "m1",
+      "source": "UI Design",
+      "origin": "local"
+    },
+    {
+      "id": "m3",
+      "name": "Keyboard path",
+      "body": "Reach the main action by keyboard, activate it and verify focus after state changes.",
+      "icon": "key",
+      "gate": 0,
+      "kind": "group",
+      "p": 1,
+      "after": "m1",
+      "source": "UI/UX Pro Max",
+      "origin": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/main/.claude/skills/ui-ux-pro-max/SKILL.md"
+    },
+    {
+      "id": "m4",
+      "name": "Visual hierarchy",
+      "body": "Check legibility under long labels, narrow viewports and uneven content.",
+      "icon": "eye",
+      "gate": 0,
+      "kind": "soft",
+      "p": 2,
+      "after": "",
+      "source": "Frontend Design",
+      "origin": "https://github.com/anthropics/skills/blob/main/skills/frontend-design/SKILL.md"
+    },
+    {
+      "id": "m5",
+      "name": "UI test suite",
+      "body": "Run the approved interaction cases against this build. Require successful results for every required case.",
+      "icon": "github-actions",
+      "gate": 1,
+      "kind": "must",
+      "p": 0,
+      "after": "",
+      "source": "UI Design",
+      "origin": "local"
+    },
+    {
+      "id": "m6",
+      "name": "Screenshot comparison",
+      "body": "Compare a fresh capture and the approved reference at identical viewport, content, zoom, theme and UI state.",
+      "icon": "diff",
+      "gate": 1,
+      "kind": "group",
+      "p": 1,
+      "after": "m5",
+      "source": "UI Design",
+      "origin": "local"
+    },
+    {
+      "id": "m7",
+      "name": "Independent AI review",
+      "body": "Have a separate reviewer compare the candidate to the accepted design. Record differences with the exact UI state.",
+      "icon": "spark",
+      "gate": 1,
+      "kind": "group",
+      "p": 1,
+      "after": "m5",
+      "source": "UI Design",
+      "origin": "local"
+    },
+    {
+      "id": "m9",
+      "name": "Error recovery",
+      "body": "Force a failed check. Preserve the draft, reject stale results, allow retry and verify the resulting state.",
+      "icon": "reset",
+      "gate": 1,
+      "kind": "must",
+      "p": 1,
+      "after": "m5",
+      "source": "UI/UX Pro Max",
+      "origin": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/main/.claude/skills/ui-ux-pro-max/SKILL.md"
+    }
+  ],
+  "externalTools": "Notion, Figma, GitHub and Actions are optional integrations. Use files, SVG, HTML and local tests when appropriate. Require separate authorization for external writes. Never fabricate an independent review."
+}
