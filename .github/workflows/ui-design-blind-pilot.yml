@@ -63,7 +63,9 @@ jobs:
           await click('blend');
           await page.locator('#mixReset').click();
           await page.locator('#mixApply').click();
-          await click('blend');await snap('composer');
+          await click('blend');await page.waitForTimeout(2400);
+          check(await page.evaluate(()=>[...document.querySelectorAll('#blend .mixPiece')].every(el=>el.clientHeight>=132&&el.scrollHeight<=el.clientHeight+1)&&document.querySelector('#blend .mixHead').getBoundingClientRect().top>0),'mix labels and controls fit');
+          await snap('composer');
           await page.locator('#closeMix').click();
           await pkg('sample/ui-design-mix.zip');
           await page.evaluate(()=>{get('m6').kind='soft'});
@@ -71,6 +73,61 @@ jobs:
           await page.reload();await page.evaluate(()=>{graph.links=graph.links.filter(e=>e.to!=='node-recovery')});
           await click('packageSkill');check(await page.evaluate(()=>!$('box').open),'disconnected recovery blocked');
           check(!errors.length,'no canvas errors');
+          const order=["oak","ash"],folder='docs/workflow-design/pilot/';
+          const html=read(folder+'blind.html').replace('PAYLOAD',JSON.stringify(order.map(x=>data(folder+x+'.html')))).replace('SOLUTION',Buffer.from(order.map((x,i)=> (i?'B':'A')+' '+(x==='ash'?'组合版':'原版三份并用')).join('　/　')).toString('base64'));
+          fs.writeFileSync('sample/blind.html',html);
+          const observation={};
+          const cdp=await page.context().newCDPSession(page);
+          await cdp.send('Accessibility.enable');
+          for (const [i,study] of order.entries()){
+           const tag=i?'B':'A',url=pathToFileURL(folder+study+'.html').href;
+           const open=async(w,h)=>{await page.setViewportSize({width:w,height:h});await page.goto(url);await page.evaluate(()=>document.fonts.ready);await page.waitForTimeout(400)};
+           const control=id=>page.getByTestId(id),rows=control('route');
+           const box=control('search'),save=control('save'),saved=control('saved'),detail=control('detail');
+           const notes=observation[tag]=[];
+           const note=(k,ok)=>{notes.push([k,ok]);console.log('OBS',tag,k,ok)};
+           const attempt=async (k,fn)=>{try{await fn()}catch(e){note(k+' '+String(e.message).split('\n')[0],false)}};
+           page.setDefaultTimeout(2800);
+           await open(1440,900);await snap(tag);
+           const ax=(await cdp.send('Accessibility.getFullAXTree')).nodes.filter(n=>!n.ignored&&['button','textbox','searchbox','link','checkbox'].includes(n.role?.value));
+           note('accessible names on initial controls',ax.length>=8&&ax.every(n=>n.name?.value?.trim()));
+           notes.push(['initial accessible names',ax.map(n=>n.name?.value)]);
+           note('initial five routes',await rows.count()===5);
+           note('initial selection',/pine ridge/i.test(await detail.innerText()));
+           note('desktop width',await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+           await attempt('search & save',async()=>{
+           await box.fill('Lake');await page.waitForTimeout(360);note('search',await rows.count()===1&&/lake loop/i.test(await rows.first().innerText()));
+           await rows.first().click();note('select',/lake loop/i.test(await detail.innerText()));
+           await save.click();note('favorite',await save.getAttribute('aria-pressed')==='true');
+           await box.fill('');await page.waitForTimeout(360);await saved.click();await page.waitForTimeout(240);
+           note('saved filter',await rows.count()===1&&/Lake Loop/i.test(await rows.first().innerText()));
+           await box.fill('zzqq');await page.waitForTimeout(360);note('empty',await rows.count()===0);
+           await control('reset').first().click();await page.waitForTimeout(360);note('reset',await rows.count()===5&&await box.inputValue()==='');
+           });
+           await open(390,844);await page.screenshot({path:'sample/'+tag+'-mobile.png',fullPage:true});
+           note('mobile width',await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+           await attempt('mobile search',async()=>{await box.fill('Observatory');await page.waitForTimeout(360);await rows.first().click();note('mobile long title',/North Terrace/i.test(await detail.innerText())&&await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))});
+           await open(1440,900);
+           await attempt('keyboard',async()=>{
+           let did=false;
+           for(let k=0;k<32;k++){await page.keyboard.press('Tab');if(await save.evaluate(el=>el===document.activeElement)){await page.keyboard.press('Enter');did=await save.getAttribute('aria-pressed')==='true';break}}
+           note('keyboard save',did);
+           });
+          }
+          await page.goto(pathToFileURL('sample/blind.html').href);
+          check(await page.locator('iframe').count()===2&&await page.isDisabled('#reveal')&&!(await page.locator('output').textContent()),'anonymous opening');
+          for(const [i,b] of ['first','second'].entries()){
+           await page.locator('#'+b).click();await page.waitForTimeout(350);
+           const f=page.frameLocator('iframe').nth(i);
+           check(await f.getByTestId('route').count()===5,'anonymous design '+i+' loaded');
+           await f.getByTestId('search').fill('Lake');await page.waitForTimeout(400);
+           check(await f.getByTestId('route').count()===1,'interactive filtered frame');
+          }
+          await page.locator('#width').click();check((await page.locator('iframe').nth(1).boundingBox()).width===390,'mobile preview');
+          await page.locator('.vote').first().click();check(!await page.locator('output').textContent(),'secret until reveal');
+          await page.locator('#reveal').click();check((await page.locator('output').textContent()).includes('组合版'),'reveals on request');
+          check(!errors.length,'no browser exceptions');
+          fs.writeFileSync('sample/browser-checks.json',JSON.stringify(observation,null,2));
           await browser.close();
           JS
       - name: Check both policies and discover the exported skill
@@ -162,6 +219,6 @@ jobs:
           PY
       - uses: actions/upload-artifact@v4
         with:
-          name: UI-Mix-Rules
+          name: Daywalk-Blind-Pilot
           path: sample/
           retention-days: 30
