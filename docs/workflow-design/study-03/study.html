@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UI Design · Skill Composer</title>
+<style>
+*{box-sizing:border-box}
+:root{font:14px/1.4 system-ui,sans-serif;color:#262931;--blue:#245cca;--line:#dedfdf;--muted:#646973;--float:0 2px 4px #24293508,0 6px 17px #24293508}
+body{margin:0;display:grid;grid-template-columns:clamp(216px,17vw,258px) minmax(0,1fr);min-height:100vh;background:#fafaf8 radial-gradient(#d9dad9 .87px,transparent 1px) 0 0/18px 18px}
+h1,h2,p{margin:0}
+h1,h2{font-size:16px;letter-spacing:-.4px;font-weight:650}
+button,input,select{color:inherit;font:inherit;border:none;background:none;padding:0}
+button,select{cursor:pointer}
+button,.line,.title,.row,header,label,strong,.pair{display:flex;align-items:center;gap:9px}
+button{font-weight:530;border-radius:7px}
+button:hover{background:#f2f3f5}
+:focus-visible{outline:3px solid #2468e4;outline-offset:3px}
+[hidden]{display:none!important}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round;flex:none}
+small,section>p,#feedback{font-size:12px;color:var(--muted)}
+aside{background:white;padding:0 15px 20px;border-right:1px solid var(--line)}
+header{height:79px;font-size:17px;font-weight:680;letter-spacing:-.55px;border-bottom:1px solid #eee}
+header svg{width:29px;height:29px;color:white;padding:4px;background:#242830;border-radius:8px}
+aside h2{margin:23px 4px 13px;font-size:14px}
+label{border:1px solid #d9dcdf;border-radius:8px;height:38px;padding:0 10px;color:var(--muted)}
+label:focus-within{outline:2px solid var(--blue)}
+input{width:100%;min-width:0;color:#262931;font-size:13px}
+input:focus-visible{outline:0}
+section>p{margin:22px 7px 7px;font-weight:550}
+section button{width:100%;padding:0 9px;height:39px;text-align:left;font-size:13px}
+section button svg{color:#555c67}
+section button[aria-current=true]{color:#194ba7;background:#edf3ff}
+section button[aria-current=true] svg{color:inherit}
+#add{border:1px solid #d6d9de;height:44px;background:white;box-shadow:0 2px 3px #20293808;cursor:grab}
+#add:hover{border-color:var(--blue);color:var(--blue)}
+#add svg:last-child{margin-left:auto;color:var(--blue)}
+#empty{padding:15px 4px;font-size:13px}
+#empty button{color:var(--blue);min-height:44px}
+main{position:relative;min-width:0;--mid:clamp(343px,44vh,560px)}
+nav{position:absolute;inset:22px 23px auto;display:flex;justify-content:space-between;align-items:center;z-index:2;pointer-events:none}
+.title,.pair,article{background:white;border:1px solid var(--line);box-shadow:var(--float);border-radius:12px}
+.title,.pair{height:48px;pointer-events:auto}
+.title{padding:0 15px}
+.title small{border-left:1px solid var(--line);padding-left:10px;margin-left:2px}
+.title svg{color:var(--blue)}
+.pair{padding:5px;gap:4px}
+.pair button{height:36px;padding:0 12px;font-size:13px}
+#save{background:#252831;color:white}
+#save:hover{background:#414651}
+#canvas{overflow:auto;scroll-padding:12px}
+#canvas.over{box-shadow:inset 0 0 0 3px #89a9e5}
+#paper{min-width:1020px;height:calc(var(--mid) + 155px);position:relative}
+#edges{position:absolute;inset:0;stroke:#949ba4;stroke-width:1;width:100%;height:100%;pointer-events:none}
+.node,.gate{position:absolute;top:calc(var(--mid) + var(--off,0px));left:var(--x);transform:translate(-50%,-50%)}
+.node{border:1px solid #d4d7da;border-radius:10px;background:white;box-shadow:0 2px 4px #1d242a0a;min-height:62px;display:flex;align-items:center;gap:9px;padding:10px 12px;white-space:nowrap;font-size:13px;font-weight:620}
+.node small{display:block;font-size:11.5px;font-weight:420;margin-top:3px}
+.node svg{color:var(--tint,#515a66);width:20px;height:20px}
+.node:before,.node:after,#fork{content:"";position:absolute;width:6px;height:6px;border:1px solid #939ba6;background:white;border-radius:50%;top:50%;transform:translateY(-50%)}
+.node:before{left:-5px}
+.node:after{right:-5px}
+#brief:before,#handoff:after,#key:after{display:none}
+#key:before,#fork{left:50%;top:-1px;transform:translate(-50%,-50%)}
+#fork{top:100%}
+#key{border-color:#7595d7;--tint:var(--blue);padding-right:20px}
+#out{position:absolute;border-radius:50%;right:-23px;width:46px;height:46px;justify-content:center}
+#out:hover{background:#245cca16}
+#out svg{background:var(--blue);border:3px solid white;border-radius:50%;width:29px;height:29px;color:white;padding:3px;box-shadow:0 0 0 1px #9ab4e8}
+#out:disabled{cursor:default;width:16px;height:16px;right:-8px}
+#out[aria-pressed=true] svg{box-shadow:0 0 0 5px #c4d7ff}
+#add[draggable=false]{cursor:pointer}
+#design[data-stop=true] small:after{content:" · BLOCKED"}
+#design[data-stop=true]{border-color:currentColor;background:#fff4f1}
+#design[data-armed=true]{box-shadow:0 0 0 7px #bcd3ff}
+#key[hidden]{display:none}
+#library button:focus-visible{outline-offset:-2px}
+#out:disabled svg{stroke:none}
+@media(max-width:1235px){body .ink-edit menu button{min-height:44px}input[type=search]{height:44px}aside label{height:46px}}
+#out:disabled svg{width:14px;height:14px;padding:0}
+.gate{width:46px;height:46px;border-radius:50%;justify-content:center;background:#fff;border:1px solid #c4c9d0;color:#565f6b}
+.gate:before{content:"";position:absolute;bottom:45px;height:calc(var(--mid) - 203px);pointer-events:none;border-left:1px dashed currentColor}
+.gate:after{content:"";position:absolute;top:45px;height:132px;pointer-events:none;border-left:1px dashed currentColor}
+.gate span{position:absolute;bottom:calc(var(--mid) - 156px);white-space:nowrap;font-size:13px;font-weight:620}
+.gate small{display:block;color:inherit;letter-spacing:1.4px;font-size:10px;margin-bottom:4px}
+.gate[aria-pressed=true]{border-color:currentColor;box-shadow:0 0 0 4px #245cca15;color:var(--blue);background:#f5f8ff}
+.gate[data-stop=true],#blocked{color:#a83424}
+.gate:hover,.node:focus{box-shadow:0 0 0 4px #245cca24}
+#feedback{text-align:center;min-height:20px;color:#204c9b;font-weight:550}
+article{position:relative;margin-left:clamp(9px,calc(var(--pos,43%) - 258px),100% - 535px);width:516px;padding:12px 19px;margin-bottom:8px}
+.line{padding-bottom:9px;border-bottom:1px solid #e6e7e9}
+.line svg{color:var(--blue)}
+.line small,.row small{margin-left:auto}
+.row{font-size:13px;min-height:30px}
+.row svg{width:16px;color:#636a73}
+.row em{font-size:12px;color:var(--muted);font-style:normal}
+select{font-size:12px;border:1px solid #ced3d9;padding:4px 7px;border-radius:6px;margin-left:auto}
+#blocked{font-size:12px;line-height:16px;margin:4px 0}
+#owner{border-top:1px solid #e6e7e9;padding-top:7px;margin-top:4px}
+#owner small{color:#82570a;display:flex;align-items:center;gap:6px}
+#owner small:before{content:"";background:#cd8b15;border-radius:50%;width:6px;height:6px}
+@media(max-width:1235px){
+ body{display:block}
+ aside{border-bottom:1px solid var(--line);padding:8px 12px}
+ header{height:40px;border:none;font-size:15px}
+ header svg{width:25px;height:25px}
+ aside h2,section>p{display:none}
+ label{margin:6px 0}
+ #library,section{display:flex;gap:5px}
+ #library{overflow:auto;padding:5px}
+ section button{flex:none;width:max-content;height:44px}
+ #empty{display:flex;align-items:center;padding:0}
+ #empty button{margin-left:10px}
+ main{--mid:335px}
+ article{margin:0 auto 14px;width:min(96%,516px);padding:12px}
+ nav{inset:10px 9px auto}
+ .title,.pair{height:48px;padding:2px}
+ .title{padding:0 9px}
+ .title small{display:none}
+ .pair button{height:44px;padding:0 8px}
+ .row{flex-wrap:wrap}
+ select,.ink-edit menu button{min-height:44px}
+ #feedback{padding:0 10px 8px}
+}
+@media(max-width:365px){.pair svg,.title svg{display:none}}
+</style>
+<body>
+<aside>
+<header>Skill Composer</header>
+<h2>Components</h2>
+<label><input id="q" type="search" data-testid="search" placeholder="Search components" aria-label="Search components"></label>
+<div id="library"></div>
+<div id="empty" hidden>No matches<button>Clear search</button></div>
+</aside>
+<main>
+<nav aria-label="Draft">
+<div class="title"><h1>UI Design</h1><small>Draft</small></div>
+<div class="pair"><button id="reset" data-testid="reset">Reset</button><button id="save" data-testid="export">Export JSON</button></div>
+</nav>
+<div id="canvas" data-testid="canvas" role="region" aria-label="Workflow canvas" tabindex="0">
+<div id="paper">
+<svg id="edges" aria-hidden="true"></svg>
+<div id="key" role="group" aria-label="Keyboard path" hidden class="node" data-testid="keyboard-node" style="--x:26%"><button id="out" data-testid="keyboard-out" aria-label="Connect Keyboard path output"></button></div>
+<button id="design" class="gate" style="--x:43%" data-testid="gate-design"><span><small>GATE 01</small>Design approval</span></button>
+<button id="delivery" class="gate" style="--x:82%" data-testid="gate-delivery"><span><small>GATE 02</small>Delivery approval</span></button>
+</div>
+</div>
+<div id="feedback" role="status"></div>
+<article aria-label="Gate settings" aria-live="polite">
+<div class="line"><h2 id="heading"></h2><small>Gate settings</small></div>
+<div id="checks"></div>
+<div class="row" id="rule" hidden>Keyboard path<em>No evidence</em>
+<select id="mode" aria-label="Keyboard path rule" data-testid="mode"><option value="advisory">Advisory</option><option value="required">Required</option></select></div>
+<div id="warning" role="alert"></div>
+<div class="row" id="owner">Owner sign-off<em>Required</em><small>Pending</small></div>
+</article>
+</main>
+<script>/*PENCIL_MODULE*/</script>
+<script>
+const $=s=>document.querySelector(s)
+const [paper,canvas,design,delivery,key,out,q,rule,mode,feedback]=
+['paper','canvas','design','delivery','key','out','q','rule','mode','feedback'].map(id=>$('#'+id))
+const paths={
+logo:'M3 5h6v6H3zM15 13h6v6h-6zM9 8h5q4 0 4 4v1M6 11v3q0 3 3 3h6',
+search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6',
+brief:'M5 4h14v17H5zM9 4V2h6v2H9zm0 6h6m-6 5h4',
+prototype:'M3 4h18v13H3zM8 21h8m-4-4v4M10 8l4 2.5-4 2.5z',
+doc:'M5 2h9l5 5v15H5zM14 2v6h5M8 12h8m-8 4h5',
+build:'M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5m-9 5v10M8 4l9 5',
+tests:'M3 5h18v14H3zM3 9h18M9 14l2 2 4-4',
+handoff:'M5 21V3m0 1q4-3 8 0t7 0v10q-3 3-7 0t-8 0',
+lock:'M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3m-4 5v2',
+key:'M2 5h20v14H2zM6 9h.2m3.7 0h.2m3.7 0h.2m3.7 0h.2M6 12h.2m3.7 0h.2m3.7 0h.2m3.7 0h.2M8 15h8',
+eye:'M2 12Q12-3 22 12 12 27 2 12ZM15 12a3 3 0 1 0-6 0 3 3 0 0 0 6 0',
+plus:'M12 5v14M5 12h14',arrow:'M5 12h14m-6-6 6 6-6 6',
+reset:'M4 4v6h6M4 10a8.5 8.5 0 1 1 1 7',
+save:'M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5',
+flow:'M3 3h6v6H3zM15 3h6v6h-6zM9 15h6v6H9zM6 9v3h12V9m-6 3v3',
+settings:'M3 7h4m5 0h9M3 17h9m5 0h4M7 5h5v4H7zm5 10h5v4h-5z',
+tick:'M5 12l5 5 9-10'}
+const icon=id=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[id]+'"/></svg>'
+for(const [sel,id] of Object.entries({header:'logo',label:'search','.title':'flow','#save':'save','#reset':'reset','.gate':'lock','.line':'settings','#rule':'key','#owner':'lock','#out':'arrow'}))
+ document.querySelectorAll(sel).forEach(e=>e.insertAdjacentHTML('afterbegin',icon(id)))
+const nodes=[
+['brief','Brief','Task & scope',8,0,'#916620'],
+['prototype','Prototype','Web preview',26,-102,'#3262bd'],
+['doc','DESIGN.md','Specification',26,102,'#6964ac'],
+['build','Build','App bundle',55,0,'#855591'],
+['tests','UI tests','Test suite',70,0,'#237365'],
+['handoff','Handoff','Review files',92,0,'#456888']]
+const card=(id,n,sub)=>icon(id)+'<div>'+n+'<small>'+sub+'</small></div>'
+for(const [id,n,sub,x,y,c] of nodes){
+ paper.insertAdjacentHTML('beforeend','<div id="'+id+'" data-node-id="'+id+'" class="node" tabindex="-1" style="--x:'+x+'%;--off:'+y+'px;--tint:'+c+'">'+card(id,n,sub)+'</div>')
+}
+const proto=$('#prototype')
+proto.insertAdjacentHTML('beforeend','<i id="fork" hidden></i>')
+key.insertAdjacentHTML('afterbegin',card('key','Keyboard path','No evidence'))
+const keyboard='Keyboard path',visual='Visual hierarchy',first='Design approval',last='Delivery approval'
+const groups=[
+ ['Available checks',['key',keyboard]],
+ ['In this draft',...nodes.slice(0,3),['eye',visual],...nodes.slice(3)],
+ ['Approvals',['design',first],['delivery',last]]]
+for(const [title,...items] of groups){
+ $('#library').insertAdjacentHTML('beforeend','<section><p>'+title+'</p>'+items.map(([id,n])=>'<button data-ref="'+id+'" '+(id==='key'?'id="add" data-testid="library-keyboard" draggable="true"':'')+'>'+icon(['design','delivery'].includes(id)?'lock':id)+n+(id==='key'?icon('plus'):'')+'</button>').join('')+'</section>')
+}
+const add=$('#add'),initial='Check what changes\nand what stays.'
+const note={id:'scope',targetId:'prototype',type:'comment',text:initial}
+let added,connected,armed,gate
+function draft(){
+ return {name:'UI Design',keyboard:{added,connected,mode:mode.value},blockedByKeyboard:connected&&mode.value==='required',approved:false,annotations:[{...note}]}
+}
+function draw(){
+ const origin=paper.getBoundingClientRect()
+ function pt(id,side){
+  const r=$('#'+id).getBoundingClientRect()
+  return [(side==='l'?r.left:side==='r'?r.right:r.left+r.width/2)-origin.left,(side==='b'?r.bottom:side==='t'?r.top:r.top+r.height/2)-origin.top]
+ }
+ function line(a,b,side='r',end='l',color='#949ba4'){
+  const [x,y]=pt(a,side),[u0,v0]=pt(b,end)
+  const branch=(a==='prototype'||a==='doc')&&b==='design'
+  const u=u0+(branch?3:0),v=v0+(branch?(a==='prototype'?-11:11):0),m=(x+u)/2
+  return '<path d="M'+x+' '+y+' C'+m+' '+y+' '+m+' '+v+' '+u+' '+v+'" stroke="'+color+'"/>'
+ }
+ $('#edges').innerHTML=line('brief','prototype')+line('brief','doc')+line('prototype','design')+line('doc','design')+line('design','build')+line('build','tests')+line('tests','delivery')+line('delivery','handoff')+
+ (added?line('prototype','key','b','t','#446eb9'):'')+
+ (connected?line('key','design','r','l',draft().blockedByKeyboard?'#b93c2a':'#245cca'):'')
+}
+function render(msg=''){
+ const d=gate===design,blocked=draft().blockedByKeyboard
+ key.hidden=$('#fork').hidden=!added
+ add.draggable=!added
+ add.setAttribute('aria-label',added?'Show Keyboard path':'Add Keyboard path')
+ add.lastElementChild.outerHTML=icon(added?'tick':'plus')
+ out.disabled=connected
+ out.setAttribute('aria-pressed',armed)
+ out.title=connected?'Connected to Design approval':armed?'Cancel connection':'Connect to Design approval'
+ for(const el of [design,delivery]){
+  el.setAttribute('aria-pressed',el===gate)
+  $('[data-ref="'+el.id+'"]').setAttribute('aria-current',el===gate)
+ }
+ design.dataset.stop=blocked
+ design.dataset.armed=armed
+ $('section p').textContent=added?'Added check':'Available checks'
+ design.setAttribute('aria-label',first+(blocked?', blocked':', owner pending'))
+ delivery.setAttribute('aria-label',last+', owner pending')
+ $('main').style.setProperty('--pos',d?'43%':'82%')
+ $('#heading').textContent=d?first:last
+ $('#checks').innerHTML=(d?[nodes[1],nodes[2],['eye',visual]]:[nodes[4]]).map(([id,n])=>'<div class="row">'+icon(id)+n+'<small>'+(id==='eye'?'Advisory':'Required')+'</small></div>').join('')
+ if(d)$('#checks .row:last-child').tabIndex=-1
+ rule.hidden=!d||!connected
+ $('#warning').innerHTML=d&&blocked?'<p id="blocked" data-testid="blocked">Blocked · Keyboard path has no evidence. Run the keyboard check and attach its result to the design review.</p>':''
+ feedback.textContent=msg
+ PencilNote.mount(proto,note)
+ draw()
+}
+function focusOn(el){
+ el.focus({preventScroll:true})
+ el.scrollIntoView({block:'nearest',inline:'center'})
+}
+function insert(){
+ if(added&&connected){gate=design;render();focusOn(mode);return}
+ added=true;gate=design;armed=false
+ render('Select the blue output to connect Keyboard path.')
+ focusOn(out)
+}
+function choose(el){
+ if(armed&&el===delivery){
+  render('Keyboard path checks the prototype. Select Design approval or press Esc.')
+  focusOn(design);return
+ }
+ gate=el
+ if(armed){
+  connected=true;armed=false
+  render('Keyboard path connected. Owner sign-off is still required.')
+  focusOn(mode)
+ }else{render();focusOn(el)}
+}
+design.onclick=()=>choose(design)
+delivery.onclick=()=>choose(delivery)
+out.onclick=()=>{
+ armed=!armed;gate=design
+ render(armed?'Select Design approval to connect. Esc cancels.':'Connection canceled. Select the output to retry.')
+ focusOn(armed?design:out)
+}
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&armed&&!$('dialog'))out.click()
+})
+mode.onchange=()=>render(mode.value==='required'?'Design approval blocked.':'Advisory check. Owner sign-off is still required.')
+add.ondragstart=e=>{
+ e.dataTransfer.setData('text/plain','Keyboard path')
+ e.dataTransfer.effectAllowed='copy'
+}
+canvas.ondragover=e=>{e.preventDefault();e.dataTransfer.dropEffect='copy';canvas.classList.add('over')}
+canvas.ondragleave=()=>canvas.classList.remove('over')
+canvas.ondrop=e=>{
+ e.preventDefault();canvas.classList.remove('over')
+ if(e.dataTransfer.getData('text/plain')===keyboard&&!added)insert()
+}
+$('#library').onclick=e=>{
+ const id=e.target.closest('button')?.dataset.ref
+ if(!id)return
+ if(id==='key')insert()
+ else if(id==='eye'){armed=false;choose(design);focusOn($('#checks .row:last-child'))}
+ else if(id==='design')choose(design)
+ else if(id==='delivery')choose(delivery)
+ else focusOn($('#'+id))
+}
+q.oninput=()=>{
+ let count=0
+ document.querySelectorAll('section').forEach(s=>{
+  let hits=0
+  s.querySelectorAll('button').forEach(b=>{
+   b.hidden=!b.textContent.toLowerCase().includes(q.value.trim().toLowerCase())
+   if(!b.hidden)hits++
+  })
+  s.hidden=!hits;count+=hits
+ })
+ $('#empty').hidden=!!count
+}
+$('#empty button').onclick=()=>{q.value='';q.oninput();q.focus()}
+$('#save').onclick=()=>{
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(draft(),null,2)],{type:'application/json'}))
+ a.download='UI Design.json';document.body.append(a);a.click();a.remove()
+ setTimeout(()=>URL.revokeObjectURL(a.href),10000)
+}
+function reset(){
+ added=connected=armed=false;gate=design;mode.value='advisory';note.text=initial
+ q.value='';q.oninput();canvas.scrollLeft=0;$('#library').scrollLeft=0;render()
+}
+$('#reset').onclick=reset
+reset()
+new ResizeObserver(draw).observe(paper)
+</script>
+</body>
+</html>
