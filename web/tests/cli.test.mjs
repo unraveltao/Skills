@@ -1,0 +1,127 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import path from 'node:path'
+import { tmpdir } from 'node:os'
+import fs from 'node:fs'
+import {createHash} from 'node:crypto'
+import {fileURLToPath} from 'node:url'
+import {spawn,spawnSync} from 'node:child_process'
+import {createWorkflow,serialize,activeChecks} from '../src/compose/index.ts'
+
+const entry=fileURLToPath(new URL('../cli/uskill.ts',import.meta.url))
+const cwd=fs.mkdtempSync(path.join(tmpdir(),'uskill 验收 '))
+const read=file=>fs.readFileSync(path.join(cwd,file))
+const write=(file,data)=>fs.writeFileSync(path.join(cwd,file),typeof data==='string'?data:JSON.stringify(data))
+const hash=bytes=>createHash('sha256').update(bytes).digest('hex')
+function run(expected,...args){
+  const p=spawnSync(process.execPath,[entry,...args],{cwd,encoding:'utf8',timeout:15000})
+  assert.equal(p.status,expected,[args,p.stdout,p.stderr].join('\n'))
+  const json=JSON.parse(p.stdout)
+  assert.equal(json.status,['PASS','FAIL','ERROR','UNKNOWN','BLOCKED'][expected])
+  return json
+}
+function applyAsync(...args){
+  return new Promise((resolve,reject)=>{
+    const p=spawn(process.execPath,[entry,'apply',...args],{cwd,timeout:12000})
+    let text=''
+    p.stdout.on('data',x=>text+=x)
+    p.on('error',reject)
+    p.on('close',code=>{try {resolve({code,...JSON.parse(text)})} catch(e) {reject(e)}})
+  })
+}
+
+test('read, machine diagnostics, refusal to edit a lock, in-place compare-and-swap, restore',async()=>{
+  const a=createWorkflow()
+  a.annotations[0].locked=true
+  write('A 中文.json',serialize(a))
+  run(0,'read','A 中文.json','--out','B copy.json')
+  assert.equal(run(0,'validate','B copy.json').revision,0)
+  write('bad.json',[{op:'note',...a.annotations[0],text:'Unwanted change'}])
+  assert.equal(run(1,'apply','B copy.json','--base','0','--patch','bad.json').code,'LOCKED')
+  assert.deepEqual(read('B copy.json'),read('A 中文.json'))
+  write('c.json',[{op:'title',value:'First writer'}])
+  write('d.json',[{op:'title',value:'Second writer'}])
+  const saves=await Promise.all(['c.json','d.json'].map(f=>applyAsync('B copy.json','--base','0','--patch',f)))
+  assert.deepEqual(saves.map(s=>s.code).sort(),[0,'CONFLICT'])
+  const b=run(0,'read','B copy.json').workflow
+  assert.equal(b.revision,1)
+  assert.ok(['First writer','Second writer'].includes(b.title))
+  assert.deepEqual(b.annotations,a.annotations)
+  assert.deepEqual(b.graph,a.graph)
+  assert.equal(run(1,'apply','B copy.json','--base','0','--patch','d.json').code,'CONFLICT')
+  assert.equal(run(0,'restore','B copy.json','--base','1','--from','A 中文.json').revision,2)
+  assert.equal(run(0,'read','B copy.json').workflow.title,a.title)
+  run(2,'read','absent.json')
+  write('broken.json','{')
+  run(1,'validate','broken.json')
+  run(2,'unknown')
+})
+
+test('full and light packages verify against their specific revision, discovery alone is no approval',()=>{
+  run(0,'new','--template','ui-design','--out','sample.json')
+  for (const mode of ['full','light']) {
+    const archive=mode+'.zip'
+    const r=run(0,'export','sample.json','--mode',mode,'--out',archive)
+    assert.equal(r.sha256,hash(read(archive)))
+    assert.equal(run(0,'verify',archive,'--workflow','sample.json','--mode',mode).authorized,false)
+    const changed=read(archive)
+    changed[82]^=1
+    fs.writeFileSync(path.join(cwd,'damaged.zip'),changed)
+    run(1,'verify','damaged.zip','--workflow','sample.json','--mode',mode)
+    if(mode==='full'){
+      run(0,'verify',archive)
+      assert.deepEqual(run(0,'read',archive).workflow,JSON.parse(read('sample.json')))
+    }
+  }
+})
+
+test('missing, fabricated, outdated and mismatched evidence cannot authorize work',()=>{
+  const w=createWorkflow()
+  write('e.json',w)
+  const exported=run(0,'export','e.json','--out','e.zip')
+  const manifest={schema:'unravel-evidence/1',revision:0,workflowId:w.id,policyVersion:w.policyVersion,
+    packageSHA256:exported.sha256,gate:'design',checks:{}}
+  const check=(want,value)=>{
+    write('evidence.json',value)
+    const r=run(want,'evidence','e.json','--manifest','evidence.json')
+    assert.equal(r.authorized,false)
+    return r
+  }
+  assert(check(3,manifest).missing.includes('names'))
+  check(1,{...manifest,revision:5})
+  check(1,{...manifest,approvals:['design']})
+  check(1,{...manifest,packageSHA256:'0'.repeat(64)})
+  const stage=run(0,'plan','e.json','--stage','1')
+  assert.deepEqual(stage.toolCalls,[])
+  assert.equal(stage.mode,'configuration')
+  assert(stage.checks.some(r=>r.id==='narrow'))
+  assert(!stage.checks.some(r=>r.id==='m9'))
+  const f='synthetic.txt'
+  write(f,'SYNTHETIC TEST RECORD')
+  for(const check of activeChecks(w).filter(r=>r.level==='required' && w.graph.nodes.find(n=>n.id===r.target).stage===1)){
+    const file=check.id+'.txt'
+    write(file,'SYNTHETIC TEST RECORD '+check.id)
+    manifest.checks[check.id]={file,sha256:hash(read(file)),revision:0,status:'pass'}
+  }
+  check(0,manifest)
+  manifest.checks.m1.status='fail'
+  const failed=check(1,manifest)
+  assert(failed.failed.includes('m1'))
+  assert(failed.blocked.includes('m2'))
+  manifest.checks.m1.status='pass'
+  manifest.checks.m1.revision=4
+  check(1,manifest)
+  manifest.checks.m1.revision=0
+  manifest.checks.m1.file='../outside.txt'
+  check(1,manifest)
+})
+
+test('legacy migration writes the original bytes and a report without updating the input',()=>{
+  const old=fs.readFileSync(new URL('../src/compose/templates/two-gates.json',import.meta.url))
+  fs.writeFileSync(path.join(cwd,'old.json'),old)
+  run(0,'migrate','old.json','--out','migration')
+  assert.deepEqual(read('migration/original.json'),old)
+  assert.equal(JSON.parse(read('migration/report.json')).mapping.g1,'design')
+  assert.equal(run(0,'validate','migration/workflow.json').revision,0)
+  assert.deepEqual(read('old.json'),old)
+})

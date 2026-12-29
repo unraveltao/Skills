@@ -54,6 +54,10 @@ function acyclic(ids:string[],edges:Edge[]) {
 
 export function edgeKey([a,b]:Edge){return a+'>'+b}
 
+export function protectedEdge(profile:Profile,edge:Edge) {
+  return profile!=='blank' && profiles[profile].graph.edges.some(e=>edgeKey(e)===edgeKey(edge))
+}
+
 /** Validate an edge even while an editor is constructing a not-yet-connected draft. */
 export function checkEdges(graph:Workflow['graph']) {
   const nodes=new Map(graph.nodes.map(n=>[n.id,n]))

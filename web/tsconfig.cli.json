@@ -1,0 +1,15 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "outDir": ".cli-build",
+    "noEmit": false,
+    "target": "ES2023",
+    "rewriteRelativeImportExtensions": true,
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "types": ["node"]
+  },
+  "include": ["src/compose/**/*.ts", "cli/**/*.ts"],
+  "exclude": [".cli-build", "node_modules", "dist"]
+}

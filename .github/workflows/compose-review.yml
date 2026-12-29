@@ -34,7 +34,7 @@ jobs:
           python3 -u tools/compose/trial.py fixtures review tools/compose/node_modules/.bin/codex
       - name: Verify the shared workflow protocol
         working-directory: web
-        run: node --test tests/protocol.test.mjs
+        run: node --test tests/*.test.mjs
       - name: Check catalog, docs and old links
         working-directory: web
         env:
@@ -43,5 +43,7 @@ jobs:
           npm install --ignore-scripts --no-fund --no-audit --fetch-retries=1
           npm run check:data
           npm exec -- tsc --noEmit
+          npm exec -- tsc -p tsconfig.cli.json
+          node .cli-build/cli/uskill.js --help
           npm run build
           node scripts/check-compat.mjs
