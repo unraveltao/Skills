@@ -163,7 +163,8 @@ document.addEventListener('change',e=>{
  const el=e.target,k=el.dataset.param;if(!k||!graph.loop)return;
  const p=structuredClone(graph.loop.policy),v=el.type==='number'?el.valueAsNumber:el.value;
  if(k==='contrast')p.validators.contrast=v;else p[k]=v;
- if(!loopValid({...graph.loop,policy:p},graph)){tell('Choose a valid setting'+(el.min?' ('+el.min+'–'+el.max+')':'')+'.');render(false);return}
- remember();graph.loop.policy=p;loopReset();recheck();render(false)
+ if(!loopValid({...graph.loop,policy:p},graph)){tell('Choose a valid setting'+(el.min?' ('+el.min+'–'+el.max+')':'')+'.');if(el.type==='number')el.value=graph.loop.policy[k];else render(false);return}
+ if(el.type==='number'&&v===graph.loop.policy[k])return;
+ remember();graph.loop.policy=p;loopReset();recheck();if(el.type==='number')refreshNumericPolicy();else render(false)
 })
 paths.repeat='M4 10V8a3 3 0 0 1 3-3h13m-4-4 4 4-4 4M20 14v2a3 3 0 0 1-3 3H4m4-4-4 4 4 4';
