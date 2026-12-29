@@ -1,0 +1,103 @@
+name: Offline review
+on:
+  push:
+    branches: ['preview/offline-review-99']
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            docs/workflow-design
+      - name: Check the offline HTML in Chrome
+        run: |
+          mkdir sample
+          cp docs/workflow-design/ui-gates.html sample/index.html
+          npm install --ignore-scripts --no-fund --no-audit --fetch-retries=1 fflate@0.8.2 playwright-core@1.55.0 @fontsource-variable/inter@5 @fontsource/caveat@5 lucide-static@0.468.0
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright-core';
+          import {pathToFileURL} from 'node:url';
+          import fs from 'node:fs';
+          const read=f=>fs.readFileSync(f,'utf8'),data=f=>fs.readFileSync(f).toString("base64");
+          let h=read('sample/index.html').replace('INTER_FONT',data('node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2')).replace('NOTE_FONT',data('node_modules/@fontsource/caveat/files/caveat-latin-500-normal.woff2'));
+          const lib={pin:'pin',grip:'grip-vertical',side:'panel-left',trash:'trash-2',search:'search',cursor:'mouse-pointer-2',hand:'hand',down:'chevron-down',note:'pencil-line',undo:'undo-2',redo:'redo-2',grid:'blocks',folder:'folder-open',fit:'scan',import:'file-up',download:'download',lock:'lock-keyhole',open:'lock-keyhole-open',chat:'messages-square',pen:'pencil',doc:'file-text',person:'user-round',diff:'split-square-horizontal',flow:'workflow',play:'play',screen:'panels-top-left',spark:'bot',settings:'sliders-horizontal',reset:'rotate-ccw',eye:'eye',key:'keyboard',layers:'layers',yes:'check',no:'x',back:'arrow-left',next:'arrow-right',alert:'triangle-alert'};
+          const out={};for(const [key,name] of Object.entries(lib)){const p='node_modules/lucide-static/icons/'+name+'.svg'; if(fs.existsSync(p))out[key]=read(p).split(/<svg[^>]*>/)[1].split('</svg>')[0];else console.log('Fallback icon',name)}
+          h=h.replace('/*LUCIDE*/{}',()=>JSON.stringify(out));
+          h=h.replace('/*ZIP_RUNTIME*/',()=>read('node_modules/fflate/umd/index.js')+'\n');
+          fs.writeFileSync('sample/index.html',h);
+          for(const name of ['@fontsource-variable/inter','@fontsource/caveat','lucide-static','fflate']){
+            const dir='node_modules/'+name+'/',license=fs.readdirSync(dir).find(f=>/^LICENSE|^OFL/i.test(f));if(license)fs.copyFileSync(dir+license,'sample/'+name.split('/').at(-1)+'-license.txt');
+          }
+          const dir='docs/workflow-design/';
+          fs.copyFileSync(dir+'study-02/Skill-Composer-Blind-02.html','sample/02-Composer-Blind.html');
+          fs.copyFileSync(dir+'Daywalk-Blind.html','sample/01-Daywalk-Blind.html');
+          fs.writeFileSync('sample/README.txt','先把 ZIP 全部解压。用浏览器打开 index.html 看原版手写批注画布，打开 02-Composer-Blind.html 看第二轮，打开 01-Daywalk-Blind.html 看第一轮。三个文件均可独立离线使用。');
+          for(const name of ['inter','caveat','lucide-static','fflate']){
+           const f='sample/'+name+'-license.txt';if(fs.existsSync(f))h+='\n<!-- '+name+'\n'+read(f).replaceAll('--','- -')+'\n-->';
+          }
+          fs.writeFileSync('sample/index.html',h);
+          const encoded=Buffer.from(h).toString('base64');
+          for(let i=0;i<encoded.length;i+=3300)console.log('BUILT '+encoded.slice(i,i+3300));
+          JS
+          (cd sample && zip -q ../review.zip ./*)
+          unzip -q review.zip -d verified
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright-core';
+          import {pathToFileURL} from 'node:url';
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          const browser=await chromium.launch({channel:'chrome',headless:true});
+          const page=await browser.newPage({viewport:{width:1672,height:955},offline:true});
+          page.setDefaultTimeout(6000);
+          const errors=[];
+          page.on('pageerror',e=>errors.push(e.message));
+          const show=async name=>{await page.goto(pathToFileURL('verified/'+name).href);await page.evaluate(()=>document.fonts.ready);await page.waitForTimeout(400)};
+          await show('index.html');
+          assert(await page.locator('.pencil').first().isVisible());
+          assert(await page.evaluate(()=>document.fonts.check("500 26px Caveat")&&!!window.fflate));
+          console.log('TEST sketch',await page.locator('.pencil').first().innerText());
+          const img=(await page.screenshot({type:'jpeg',quality:82})).toString('base64');
+          for(let i=0;i<img.length;i+=3200)console.log('CANVAS '+img.slice(i,i+3200));
+          await page.locator('[data-do="packageSkill"]').first().click();
+          await page.locator('#confirmFlow').check();
+          const [bundle]=await Promise.all([page.waitForEvent('download'),page.locator('#downloadSkill').click()]);
+          assert(fs.statSync(await bundle.path()).size>1000);
+          console.log('TEST export',bundle.suggestedFilename());
+          for(const [file,buttons,control] of [['01-Daywalk-Blind.html',['first','second'],'search'],['02-Composer-Blind.html',['a','b'],'library-keyboard']]){
+           await show(file);
+           for(const [i,id] of buttons.entries()){
+            await page.locator('#'+id).click();
+            const frame=page.frameLocator('iframe').nth(i);
+            await frame.getByTestId(control).waitFor({state:'visible'});
+            if(id==='first'||id==='second'){await frame.getByTestId(control).fill('Lake');await page.waitForTimeout(360);assert.equal(await frame.getByTestId('route').count(),1)}
+            else{await frame.getByTestId(control).click();await frame.getByTestId('keyboard-node').waitFor({state:'visible'})}
+            console.log('TEST offline',file,id);
+           }
+          }
+          assert.deepEqual(errors,[]);
+          await browser.close();
+          JS
+          python3 - <<'PY'
+          import urllib.request,concurrent.futures,pathlib
+          def probe(pair):
+              url,file=pair
+              try:
+                  with urllib.request.urlopen(url,timeout=10) as res:
+                      print("HTTP",url,res.status,res.headers.get('Content-Type'),res.headers.get('X-Content-Type-Options'),res.read()==pathlib.Path(file).read_bytes())
+              except Exception as e:print("PROBE",url,str(e)[:70])
+          pairs=[]
+          for source, file in [('1b5b5e28e8944ee69b99e3bb415021b5c04aee33/docs/workflow-design/study-02/Skill-Composer-Blind-02.html','sample/02-Composer-Blind.html'),('e164ededc4f6b64b8842f91ed185ef4f01c15b77/docs/workflow-design/Daywalk-Blind.html','sample/01-Daywalk-Blind.html')]:
+              for host in ['raw.githubusercontent.com','raw.githack.com']:
+                  pairs.append(('https://'+host+'/unraveltao/Skills/'+source,file))
+          with concurrent.futures.ThreadPoolExecutor(5) as ex:list(ex.map(probe,pairs))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Skill-Canvas-Offline
+          path: sample/
+          retention-days: 90
