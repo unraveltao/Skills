@@ -66,7 +66,7 @@ export function activeChecks(w:Workflow) {
 
 export function checkRules(w:Workflow) {
   shape(w.conditions,'scope','conditions')
-  requireThat(Object.hasOwn(scopes,w.conditions.scope),'Unknown scope')
+  requireThat(typeof w.conditions.scope==='string' && Object.hasOwn(scopes,w.conditions.scope),'Unknown scope')
   requireThat(Array.isArray(w.rules) && Array.isArray(w.modules),'Expected module and rule lists')
   if(w.profile!=='ui-design') {
     requireThat(w.conditions.scope==='full','Incompatible scope')
@@ -86,7 +86,8 @@ export function checkRules(w:Workflow) {
   requireThat(w.rules.length===expected.length,'Missing or duplicate rule')
   w.rules.forEach((r,i)=>{
     const rule=expected[i]
-    requireThat(r && Object.hasOwn(levels,r.level) && same({...r,level:rule.level},rule),'Invalid rule source, target, condition or version')
+    requireThat(r && typeof r.level==='string' && Object.hasOwn(levels,r.level) &&
+      same({...r,level:rule.level},rule),'Invalid rule source, target, condition, version or level')
     requireThat(rule.level!=='required' || r.level==='required','Locked required rule: '+rule.title)
   })
 }

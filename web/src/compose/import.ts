@@ -104,6 +104,10 @@ function fromLegacy(q:Record<string,unknown>,original:string):Imported {
     w.rules.push(check)
   }
   requireThat(same(q.gates,gates),'Ambiguous or weakened two-gate policy')
+  // Semantic gate IDs exist only after conversion. Reject references that did
+  // not exist in the source even if they happen to match a new ID.
+  const sourceSteps=new Set(legacy.nodes.map(node=>node.id))
+  const sourceIds=new Set([...sourceSteps,...legacy.gates.map(gate=>gate.id)])
   list(q.edges,'legacy edges',4096)
   const ids=new Set<string>()
   const edges=q.edges.map(e=>{
@@ -113,6 +117,7 @@ function fromLegacy(q:Record<string,unknown>,original:string):Imported {
     ids.add(e.id)
     identifier(e.from)
     identifier(e.to)
+    requireThat(sourceIds.has(e.from) && sourceIds.has(e.to),'Unknown legacy edge target')
     return {from:e.from,to:e.to}
   })
   w.graph.edges=mapLegacyEdges(edges)
@@ -120,6 +125,7 @@ function fromLegacy(q:Record<string,unknown>,original:string):Imported {
   w.annotations=q.annotations.map(n=>{
     shape(n,'id targetId type text','legacy note','locked')
     identifier(n.targetId)
+    requireThat(sourceSteps.has(n.targetId),'Unknown legacy note target')
     identifier(n.id)
     str(n.text,'note text',2000)
     requireThat(n.type==='comment' && (n.locked===undefined||typeof n.locked==='boolean'),'Invalid legacy lock or note')

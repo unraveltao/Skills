@@ -137,7 +137,9 @@ async function run(args:string[]):Promise<Record<string,unknown>> {
     const raw=bytes(file,maxArchiveBytes)
     const w=flags.has('workflow')?current(need('workflow')):readPackage(raw).workflow
     const files=verifyPackage(raw,w,mode)
-    return {files,revision:w.revision,mode,sha256:sha256(raw),scope:flags.has('workflow')?'exact workflow match':'internal consistency only'}
+    const scope=mode==='light'?'rendered instructions, workflow ID and revision':
+      flags.has('workflow')?'exact workflow match':'internal consistency only'
+    return {files,revision:w.revision,mode,sha256:sha256(raw),scope}
   }
   const w=current(file)
   const summary={id:w.id,revision:w.revision,policyVersion:w.policyVersion,profile:w.profile,

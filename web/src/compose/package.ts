@@ -30,7 +30,7 @@ function quote(text:string) {
   return text.replace(/\r\n?/g,'\n').split('\n').map(line=>'> '+line.replaceAll('<','&lt;').replaceAll('>','&gt;')).join('\n')
 }
 
-function flow(w:Workflow,compact=false) {
+function flow(w:Workflow) {
   const items:string[]=['# Execution graph','Follow the edges, not the order or location of cards. Every required predecessor must finish. A child returns to its owner. Only the bounded controller can request a retry.']
   for (const {board,name} of [{board:0,name:'Overview'},...w.subflows]) {
     items.push('## '+name)
@@ -39,7 +39,7 @@ function flow(w:Workflow,compact=false) {
       const nested=w.subflows.find(s=>s.owner===n.id)
       items.push('### '+n.id+' · '+n.name.replace(/[\r\n]/g,' '),
         (isGate(n.id)?'STOP until explicit owner approval. ':'')+n.detail+
-        (!compact&&n.out?'\n\nExpected output — '+n.out:'')+
+        (n.out?'\n\nExpected output — '+n.out:'')+
         (nested?'\n\nOpen the '+nested.name+' subflow with the same budget.':'')+
         '\n\nNext — '+(next.join(', ')||(board?'return or pause as instructed':'end of this path')))
       for(const note of w.annotations.filter(note=>note.target===n.id))
@@ -88,7 +88,7 @@ description: "Use for ${purpose}. Review the workflow and pause at each pending 
 
 Draft revision ${w.revision} · ${w.policyVersion} · ${mode} package
 
-${mode==='full'?'Read references/flow.md, references/rules.md and references/dependencies.md in the current phase. Use workflow.json for graph IDs and exact conditions.':'Use the graph, checks and dependency notes below. This copy contains no editable workflow.'}
+${mode==='full'?'Read references/flow.md, references/rules.md and references/dependencies.md in the current phase. Use workflow.json for graph IDs and exact conditions.':'Workflow ID — '+w.id+'\n\nUse the graph, checks and dependency notes below. This copy contains no editable workflow.'}
 
 ## Before acting
 
@@ -114,7 +114,7 @@ export function filesFor(w:Workflow,mode:PackageMode):Record<string,string> {
   requireThat(w.graph.nodes.some(n=>!isGate(n.id)),'An empty graph needs a task step before export')
   const base=slug(w)+'/'
   const files:Record<string,string>={}
-  const refs={'flow.md':flow(w,mode==='light'),'rules.md':ruleText(w),'dependencies.md':dependencies(w)}
+  const refs={'flow.md':flow(w),'rules.md':ruleText(w),'dependencies.md':dependencies(w)}
   files[base+'SKILL.md']=entry(w,mode)+(mode==='light'?'\n'+Object.values(refs).join('\n'):'')
   files[base+'LICENSE']=license
   if(mode==='full') {

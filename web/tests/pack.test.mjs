@@ -77,6 +77,21 @@ test('deterministic full and standalone light ZIPs, no implicit evidence or exec
   }
 })
 
+test('standalone instructions keep the source identity and expected step output',()=>{
+  const draft=example()
+  const step=draft.graph.nodes.find(n=>n.id==='step-review')
+  step.out='List the actual tab stops and the final focus position.'
+  const light=createPackage(draft,'light')
+  assert.throws(()=>verifyPackage(light,{...draft,id:'unrelated-copy'},'light'),/mismatch/i)
+  const entry=filesFor(draft,'light')['ui-design-composite/SKILL.md']
+  assert.ok(entry.includes(draft.id))
+  assert.ok(entry.includes(step.out))
+  const changed=structuredClone(draft)
+  changed.graph.nodes.find(n=>n.id==='step-review').out='Describe the dialog instead.'
+  assert.throws(()=>verifyPackage(light,changed,'light'),/mismatch/i)
+  assert.equal(verifyPackage(light,draft,'light').length,2)
+})
+
 test('untrusted inputs cannot create filesystem paths, approvals or queue tool use',()=>{
   const w=example()
   for(const locator of ['../x','../../outside','C:\\file','/root','data:text/html,hello','a/%2e%2e/x','https://user@example.org/abc']){

@@ -194,7 +194,7 @@ export function edit(w:Workflow, change:unknown) {
     case 'rules':
       shape(change,'op scope choices','rules')
       record(change.choices,'choices')
-      requireThat(['full','project','search'].includes(String(change.scope)) && typeof change.scope==='string','Invalid scope')
+      requireThat(typeof change.scope==='string' && ['full','project','search'].includes(change.scope),'Invalid scope')
       requireThat(Object.values(change.choices).every(v=>v==='required'||v==='advisory'||v==='omit'),'Invalid level')
       return setScope(w,change.scope as Scope,change.choices as Record<string,Level>)
     case 'budget':

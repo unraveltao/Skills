@@ -97,6 +97,34 @@ test('scope is calculated independently from user omission, counts exclude the b
   }
 })
 
+test('import rejects composite values that coerce to valid scope and rule names',()=>{
+  for (const scope of [['full'], ['search'], {toString:'project'}]) {
+    const w = fresh()
+    w.conditions.scope = scope
+    assert.throws(()=>source(w),/Unknown scope/)
+  }
+  for (const level of [['advisory'], ['required'], ['omit'], {toString:'required'}]) {
+    const w = fresh()
+    w.rules[0].level = level
+    assert.throws(()=>source(w),/Invalid rule/)
+  }
+  assert.deepEqual(tally(source(fresh()).workflow),[2,5,2,0])
+})
+
+test('legacy references must exist in the source before semantic gate mapping',()=>{
+  for (const alias of gateIds) {
+    const bad = copy(legacy)
+    bad.annotations[0].targetId = alias
+    assert.throws(()=>source(bad),/legacy note target/i)
+  }
+  const changed = copy(legacy)
+  changed.edges.find(e=>e.from==='node-brief' && e.to==='node-wireframe').to='requirements'
+  assert.throws(()=>source(changed),/legacy edge target/i)
+  const valid = copy(legacy)
+  valid.annotations[0].locked = true
+  assert.equal(source(valid).workflow.annotations[0].locked,true)
+})
+
 test('a locked annotation is immutable and a stale write cannot advance a revision',()=>{
   const original=fresh()
   const a=copy(original)
