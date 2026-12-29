@@ -106,3 +106,14 @@ test('one simulation budget, rollback precedes progress, unknown is never approv
   assert.equal(decide(budget,'better').action,'Pause')
   assert.throws(()=>decide(budget,'ok'),/ended|paused/i)
 })
+
+test('reconnecting a blank approval path preserves the original edge sequence',()=>{
+  const w=createWorkflow('blank')
+  const before=serialize(w)
+  const route=[['requirements','design'],['design','delivery']]
+  for(const [from,to] of route){
+    edit(w,{op:'disconnect',from,to})
+    edit(w,{op:'connect',from,to})
+    assert.equal(serialize(w),before)
+  }
+})

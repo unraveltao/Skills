@@ -1,6 +1,7 @@
 import {identifier,integer,list,record,Rejected,requireThat,shape,str} from './data.ts'
 import {checkBudget,checkEdges,checkLocator,point,revise,protectedEdge} from './validate.ts'
 import {setScope} from './rules.ts'
+import {gateIds,isGate} from './profiles.ts'
 import type {Edge, Level, Scope, Workflow} from './types.ts'
 
 function node(w:Workflow,id:unknown) {
@@ -93,7 +94,15 @@ export function edit(w:Workflow, change:unknown) {
       shape(change,'op from to','edge')
       const e:Edge=[node(w,change.from).id,node(w,change.to).id]
       const edges=w.graph.edges.slice()
-      if(change.op==='connect') edges.push(e)
+      if(change.op==='connect') {
+        // Keep the blank template's direct gate links first and in owner review order.
+        // Breaking and reinstating a shortcut then restores the original graph bytes.
+        const [from,to]=e
+        if(w.profile==='blank' && isGate(from) && isGate(to)){
+          const index=edges.findIndex(([a,b])=>!isGate(a)||!isGate(b)||gateIds.indexOf(a)>gateIds.indexOf(from))
+          edges.splice(index<0?edges.length:index,0,e)
+        } else edges.push(e)
+      }
       else {
         const i=edges.findIndex(([a,b])=>e[0]===a && e[1]===b)
         requireThat(i!==-1,'Unknown edge')

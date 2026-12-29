@@ -22,6 +22,7 @@ export function evidence(w:Workflow,file:string) {
   const missing:string[]=[], failed:string[]=[], blocked:string[]=[], passed:string[]=[]
   const dir=realpathSync(dirname(file))
   const seen=new Set<string>()
+  const contents=new Set<string>()
   for(const id of Object.keys(checks))
     requireThat(expected.some(c=>c.id===id),'Unexpected check: '+id)
   for (const {id,after} of expected) {
@@ -29,6 +30,7 @@ export function evidence(w:Workflow,file:string) {
     const c=checks[id]
     if(c===undefined) {missing.push(id);continue}
     shape(c,'status revision file sha256','check')
+    requireThat(c.status==='pass'||c.status==='fail'||c.status==='blocked','Unknown evidence status')
     requireThat(c.revision===w.revision && typeof c.sha256==='string' && /^[a-f0-9]{64}$/.test(c.sha256),'Wrong record revision or digest')
     requireThat(typeof c.file==='string' && /^[a-zA-Z0-9_-][a-zA-Z0-9_.-]{0,126}$/.test(c.file) && !c.file.endsWith('.') &&
       !/^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(c.file),'Unsafe evidence path')
@@ -39,7 +41,11 @@ export function evidence(w:Workflow,file:string) {
       const st=lstatSync(p)
       requireThat(st.isFile() && !st.isSymbolicLink() && st.nlink===1 && dirname(realpathSync(p))===dir,'Invalid evidence file')
       const data=bytes(p,16*1024*1024)
-      if(c.status==='pass' && data.length && sha256(data)===c.sha256) passed.push(id)
+      if(!data.length || sha256(data)!==c.sha256){failed.push(id);continue}
+      requireThat(!contents.has(c.sha256),'Duplicate evidence bytes under another name')
+      contents.add(c.sha256)
+      if(c.status==='pass') passed.push(id)
+      else if(c.status==='blocked') blocked.push(id)
       else failed.push(id)
     } catch(e) {
       if(matchesCode(e,'ENOENT')) missing.push(id)

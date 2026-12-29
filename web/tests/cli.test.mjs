@@ -104,6 +104,17 @@ test('missing, fabricated, outdated and mismatched evidence cannot authorize wor
     manifest.checks[check.id]={file,sha256:hash(read(file)),revision:0,status:'pass'}
   }
   check(0,manifest)
+  const reused=structuredClone(manifest)
+  write('copy.txt',read(manifest.checks.m1.file).toString())
+  reused.checks.m2={...manifest.checks.m1,file:'copy.txt'}
+  check(1,reused)
+  check(0,manifest)
+  const unavailable=structuredClone(manifest)
+  unavailable.checks.m1.status='blocked'
+  const pending=check(4,unavailable)
+  assert(pending.blocked.includes('m1') && pending.blocked.includes('m2'))
+  assert(!pending.passed.includes('m1'))
+  check(0,manifest)
   manifest.checks.m1.status='fail'
   const failed=check(1,manifest)
   assert(failed.failed.includes('m1'))

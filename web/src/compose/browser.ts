@@ -10,6 +10,33 @@ export function recentId() {
   try { return localStorage.getItem(recentKey) } catch { return null }
 }
 
+// Recency is a convenience only. A disabled localStorage must not undo a committed IndexedDB write.
+export function remember(id:string) {
+  try { localStorage.setItem(recentKey,id) } catch { return false }
+  return true
+}
+
+export async function listDrafts() {
+  const db=await database()
+  try {
+    return await new Promise<Array<Pick<Workflow,'id'|'title'|'revision'>>>((resolve,reject)=>{
+      const result:Array<Pick<Workflow,'id'|'title'|'revision'>>=[]
+      const request=db.transaction('workflows').objectStore('workflows').openCursor()
+      request.onsuccess=()=>{
+        const cursor=request.result
+        if(!cursor){resolve(result);return}
+        const w:unknown=cursor.value
+        try {
+          validate(w)
+          result.push({id:w.id,title:w.title,revision:w.revision})
+          cursor.continue()
+        } catch(error) {reject(error)}
+      }
+      request.onerror=()=>reject(request.error)
+    })
+  } finally {db.close()}
+}
+
 function database() {
   return new Promise<IDBDatabase>((resolve,reject)=>{
     const request=indexedDB.open('unravel-skills-workflows',1)
@@ -75,7 +102,7 @@ async function commit(id:string, choose:(head:Workflow|null)=>Workflow, migratio
         } catch(error) {tx.abort();reject(error)}
       }
     })
-    localStorage.setItem(recentKey,stored.id)
+    remember(stored.id)
     return stored
   } finally {db.close()}
 }

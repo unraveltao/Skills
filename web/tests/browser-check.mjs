@@ -50,6 +50,8 @@ export async function checkBrowser(chromium) {
     })
     assert.equal(saved.id,base.id)
     assert.equal(saved.revision,1)
+    const drafts=await pages[1].evaluate(async()=> (await import('/browser.js')).listDrafts())
+    assert.deepEqual(drafts,[{id:saved.id,title:saved.title,revision:1}])
     assert.equal(await pages[0].evaluate(async saved=>{
       const db=await import('/browser.js')
       saved.revision++
