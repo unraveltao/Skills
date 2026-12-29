@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#fff">
+<title>UI Design · Skill Composer</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#192f42;--slate:#516679;--teal:#006e64;--mist:#eff5f6;--edge:#dce5e8;--red:#ae244b;--pale:#e0f6ee}
+body,h1,h2,h3,p{margin:0}
+body{font:14px/1.45 "Segoe UI",system-ui,sans-serif;color:var(--ink);background:white;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+header,.row,button,.bar,footer,label,.item,.pair{display:flex;align-items:center;gap:10px}
+header{height:72px;padding:0 24px;border-bottom:1px solid var(--edge)}
+strong,h1,h2,h3,button,b{font-weight:650}
+strong{font-size:19px;letter-spacing:-.6px}
+h1,h2,h3{text-wrap:balance}
+h1{font-size:19px;padding-left:22px;margin-left:14px;border-left:1px solid #ccd6da}
+h2{font-size:18px;letter-spacing:-.45px}
+h3{font-size:14px;margin-bottom:12px}
+small,footer,.item,.note,.pair span:last-child{font-size:13px;color:var(--slate)}
+small{display:block}
+button,input,select{font:inherit;color:inherit;background:white;border:0;min-width:0}
+input,select{width:100%}
+button,select{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button{font-weight:600;border-radius:8px;justify-content:center}
+button:active{opacity:.83}
+:focus-visible,label:focus-within{outline:3px solid #256fc6;outline-offset:4px}
+label:focus-within input{outline:0}
+.skip{position:absolute;top:-200px;left:12px;background:white;color:var(--teal);padding:10px;z-index:3}
+.skip:focus{top:10px}
+#logo,.icon{display:grid;place-items:center;border-radius:8px;width:34px;height:34px;flex:none}
+#logo,#save{background:var(--ink);color:white}
+#logo svg{width:26px;height:26px;color:#92f1d4}
+.draft{font-size:12px;padding:3px 9px;border-radius:5px;color:var(--slate);background:var(--mist)}
+#save,#reset{height:44px;padding:0 16px}
+#reset,.item small,.pair span:last-child{margin-left:auto}
+#reset:hover{background:var(--mist)}
+#save:hover{background:var(--teal)}
+main{display:grid;grid-template-columns:clamp(224px,17vw,286px) minmax(0,1fr) clamp(308px,23vw,370px);min-height:calc(100svh - 72px)}
+aside{padding:24px 20px}
+label{padding:0 12px;border:1px solid #a4b5c0;border-radius:8px;color:var(--slate);margin:18px 0 26px}
+input{height:42px;color:var(--ink)}
+input::placeholder{color:var(--slate)}
+#add{width:100%;padding:10px;gap:8px;cursor:grab;border:1px solid #87c9bc;background:#f1fcf8;color:#005b51;user-select:none}
+#add:hover{border-color:var(--teal);background:var(--pale)}
+#plus{display:flex;margin-left:auto}
+#add:disabled{cursor:default;color:var(--slate);background:var(--mist);border-color:var(--edge)}
+#tip{margin:10px 0 0;text-wrap:pretty}
+hr{height:1px;border:0;background:var(--edge);margin:18px 0}
+.item{padding:4px 0;color:var(--ink);font-size:14px}
+.icon{width:30px;height:30px;color:var(--teal);background:var(--pale)}
+.work{background:#ebeffd;color:#434da3}
+.file{background:#e6eff9;color:#23598f}
+.gate{background:#fff0d1;color:#865104}
+#canvas{background:radial-gradient(#c6d5da .95px,transparent 1px) center / 18px 18px,var(--mist);border-inline:1px solid var(--edge);display:grid;grid-template-rows:auto 1fr auto;min-width:0;padding:20px 0 18px}
+.bar,footer{margin:0 22px;flex-wrap:wrap}
+.bar{font-weight:600;color:var(--slate)}
+.bar span{display:flex;gap:7px;align-items:center;font-size:12px;font-weight:500}
+.bar span:first-of-type{margin-left:auto}
+.bar i{width:23px;border-top:2px solid var(--teal)}
+.bar span:last-child i{border-top:2px dashed #728799}
+#view{overflow:auto;display:grid;min-width:0}
+#map{align-self:center;position:relative;min-width:690px;min-height:516px;height:min(100%,770px);width:min(100%,1100px);margin:auto}
+footer{border-radius:9px;padding:13px 16px;background:white;box-shadow:0 1px 4px #192f4217}
+footer svg{color:var(--teal)}
+.node,.wire,#bend{position:absolute}
+.node{width:158px;height:106px;transform:translate(-50%,-50%);background:white;border:1px solid #bfced5;border-radius:12px;box-shadow:0 3px 0 #263e4810,0 7px 16px #1b425109;display:flex;align-items:flex-start;justify-content:center;flex-direction:column;gap:1px;padding:14px;font-size:15px;letter-spacing:-.25px}
+.node .icon{margin-bottom:4px}
+.node small{font-weight:400;letter-spacing:0}
+button.node{width:212px;height:144px;gap:6px;padding:16px;font-size:17px;letter-spacing:-.5px;text-align:left}
+button.node .row{font-size:12px;font-weight:500;letter-spacing:0;color:var(--slate);gap:7px}
+button.node .icon{margin:0}
+button.node small{display:flex;align-items:center;gap:7px;width:100%;border-top:1px solid var(--edge);padding-top:9px;margin-top:2px}
+small svg{width:16px;height:16px}
+button.node:hover{border-color:var(--teal);box-shadow:0 0 0 4px #006e642b}
+button.node[aria-pressed=true]{background:#094e4d;color:white;border-color:white;box-shadow:0 0 0 3px var(--teal),0 8px 20px #0a4d4c26}
+button[aria-pressed=true] :is(.row,small){color:#d7f8ee;border-color:#ffffff45}
+button[aria-pressed=true] .icon{color:#094e4d;background:#a7f4d8}
+button.node[aria-pressed=true]:hover{background:#073c3b}
+button.node:focus-visible{outline-offset:7px}
+#design.stop{background:#fff2f6;border-color:var(--red);color:var(--red)}
+#design.stop[aria-pressed=true]{background:#882039;box-shadow:0 0 0 3px var(--red)}
+#design.stop :is(.icon,small,.row){color:inherit}
+#design.stop .icon{background:transparent}
+.wire,#bend{color:var(--teal);border-top:2px solid;transform:translateY(-1px);width:calc(33% - 158px)}
+.wire:before,.wire:after,#bend:after{position:absolute;content:""}
+.wire:before{width:8px;height:8px;top:-7px;left:-6px;border:2px solid;border-radius:50%;background:white}
+.wire:after,#bend:after{border:solid transparent;border-width:6px 0 6px 9px;border-left-color:currentColor;right:1px;top:-7px}
+.wire.down{border-top:0;border-left:2px solid;width:0;height:calc(34% - 106px);transform:translateX(-1px)}
+.down:after{right:auto;left:-5.5px;top:auto;bottom:1px;transform:rotate(90deg)}
+.wire.later{color:#617b8f;border-top-style:dashed}.wire.down.later{border-top:0;border-left-style:dashed}
+.back{transform:translateY(-1px) rotate(180deg)}
+#bend{width:calc(33% - 106px);height:calc(34% - 96px);top:calc(16% + 53px);right:17%;border:solid currentColor;border-width:0 2px 2px 0;border-radius:0 0 26px 0}
+#bend:after{left:0;top:auto;bottom:-7px;transform:rotate(180deg)}
+#bend.required{color:var(--red)}
+#key{border:2px solid var(--teal);padding:8px 12px 16px}
+#out{position:absolute;width:44px;height:44px;background:transparent;bottom:-23px;left:calc(50% - 22px)}
+#out svg{width:29px;height:29px;padding:4px;border-radius:50%;background:var(--teal);color:white;box-shadow:0 0 0 4px #c5eadf}
+#out:hover svg,#out[aria-pressed=true] svg{background:var(--ink)}
+#canvas.target,#canvas.wiring #design{outline:3px dashed var(--teal);outline-offset:-5px}
+#canvas.wiring #design{outline-color:#094e4d;outline-offset:9px}
+#panel{padding:22px}
+#panel h2{margin:24px 0 18px;font-size:23px}
+.pair{gap:8px;padding:7px 0}
+.pair span{font-weight:500}
+#lock{color:var(--slate);margin-left:auto}
+#effect{background:var(--mist);border-radius:10px;padding:16px;margin-top:18px}
+#effect p{margin-top:6px;font-size:14px;text-wrap:pretty}
+#effect.stop{background:#ffedf2;color:#94213c}
+#rule{display:grid;grid-template-columns:1fr auto;gap:0 6px;padding:8px 0;margin:0;border:0;color:var(--ink)}
+#rule small{grid-row:2}
+select{font-size:15px;border:1px solid #95adaf;height:44px;border-radius:6px;padding:0 6px;width:110px;grid-row:1/3;grid-column:2}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:no-preference){#key,#bend{animation:appear .18s ease-out}@keyframes appear{from{opacity:0}}}
+@media(max-width:1230px){main{grid-template-columns:222px minmax(0,1fr)}#panel{grid-column:1/-1;border-top:1px solid var(--edge)}#canvas{min-height:670px}}
+@media(max-width:920px){main{display:block}#inventory:not(.results){display:none}header{height:auto;flex-wrap:wrap;padding:14px;gap:8px}aside,#panel{padding:18px}#canvas{border:0}.bar{margin-bottom:10px}#save,#reset{padding:0 10px}input{font-size:16px}}
+@media(max-width:575px){strong{width:calc(100% - 50px)}h1{padding:0;margin:0;border:0;font-size:16px}.draft{display:none}.bar span{display:none}}
+</style>
+<body>
+<a href="#canvas" class="skip">Skip to workflow</a>
+<header>
+<div id="logo" data-art="mark"></div><strong translate="no">Skill Composer</strong>
+<h1>UI Design</h1><span class="draft">Draft</span>
+<button id="reset" data-testid="reset" data-art="reset">Reset</button>
+<button id="save" data-testid="export" data-art="save">Export JSON</button>
+</header>
+<main>
+<aside aria-label="Component library">
+<h2>Components</h2>
+<label data-art="search"><input type="search" name="components" id="search" data-testid="search" aria-label="Search components" placeholder="Search components…" autocomplete="off"></label>
+<div id="available">
+<h3>Verification</h3>
+<button id="add" data-testid="library-keyboard" draggable="true" data-art="keyboard" aria-describedby="tip">Keyboard path<span id="plus" data-art="plus"></span></button>
+<p id="tip" class="note"></p>
+</div>
+<div id="inventory"><hr><h3>In this workflow</h3><div id="list"></div></div>
+<p id="empty" role="status" hidden>No matches. Try “Keyboard” or clear the search.</p>
+</aside>
+<section id="canvas" data-testid="canvas" aria-label="Workflow" tabindex="-1">
+<div class="bar" data-art="flow">Workflow<span><i></i>Input</span><span><i></i>Waiting</span></div>
+<div id="view" tabindex="0" aria-label="Brief feeds Prototype and DESIGN.md. Both lead to Design approval, then Build, UI tests, Delivery approval and Handoff." role="region">
+<div id="map">
+<i class="wire" style="left:calc(17% + 79px);top:16%"></i>
+<i class="wire down" style="left:17%;top:calc(16% + 53px)"></i>
+<i class="wire down" style="left:50%;top:calc(16% + 53px);height:calc(34% - 125px)"></i>
+<i class="wire" style="left:calc(17% + 79px);top:50%;width:calc(33% - 185px)"></i>
+<i class="wire later" style="left:calc(50% + 106px);top:50%;width:calc(33% - 185px)"></i>
+<i class="wire down later" style="left:83%;top:calc(50% + 53px)"></i>
+<i class="wire back later" style="left:calc(50% + 106px);top:84%;width:calc(33% - 185px)"></i>
+<i class="wire back later" style="left:calc(17% + 79px);top:84%;width:calc(33% - 185px)"></i>
+<i id="feed" class="wire" style="left:calc(50% + 79px);top:16%" hidden></i>
+<i id="bend" hidden></i>
+<template id="newKey"><div id="key" data-testid="keyboard-node" class="node" style="left:83%;top:16%">
+<span class="icon" data-art="keyboard"></span><b>Keyboard path</b><small>No evidence</small>
+<button id="out" data-testid="keyboard-out" aria-label="Connect Keyboard path output" data-art="plus" aria-pressed="false"></button></div></template>
+<div id="slot"></div>
+<button class="node" id="design" data-testid="gate-design" style="left:50%;top:50%" aria-controls="panel"></button>
+<button class="node" id="delivery" data-testid="gate-delivery" style="left:50%;top:84%" aria-controls="panel"></button>
+</div>
+</div>
+<footer role="status" data-art="cursor"><span id="guide"></span></footer>
+</section>
+<aside id="panel" aria-labelledby="heading">
+<div class="bar" data-art="settings" style="margin:0">Gate settings</div>
+<h2 id="heading"></h2>
+<div class="row"><span class="icon gate" data-art="owner"></span><b>Owner sign-off</b><span id="lock" role="img" data-art="lock" aria-label="Fixed"></span></div>
+<small style="margin:7px 0 0 40px">Required · Pending</small>
+<hr>
+<h3>Checks</h3>
+<div id="checks"></div>
+<div id="extra"></div>
+<hr>
+<h3>Decision</h3>
+<div class="row" id="next"></div>
+<div id="effect" role="status"></div>
+</aside>
+</main>
+<script>
+const $=id=>document.getElementById(id)
+const paths={
+ mark:"M2 7h6l4 5h9m-19 5h6l4-5M17 8l4 4-4 4M3 5v4m0 6v4",
+ reset:"M4 10a8 8 0 1 1 1 7M4 4v6h6",save:"M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5",
+ search:"M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0zm-2 5 6 6",
+ keyboard:"M2 5h20v14H2zM6 9h.1m4 0h.1m4 0h.1m4 0h.1M6 12h.1m4 0h.1m4 0h.1m4 0h.1M8 15h8",
+ plus:"M5 12h14M12 5v14",flow:"M3 3h6v6H3zM15 15h6v6h-6zM9 6h6q3 0 3 3v6",
+ cursor:"M4 3l16 8-7 2-2 7zM14 14l6 6",
+ settings:"M3 7h4m5 0h9M3 17h10m5 0h3M7 5h5v4H7zm6 10h5v4h-5z",
+ owner:"M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21a8 6 0 0 1 16 0",
+ lock:"M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3m-4 4v3",
+ brief:"M6 5H4v16h16V5h-2M8 3h8v4H8zM8 12h8m-8 4h5",
+ prototype:"M3 4h18v16H3zM3 9h18M9 9v11m4-7h4",
+ file:"M5 2h9l5 5v15H5zM14 2v6h5M9 12h6m-6 4h4",
+ gate:"M12 2 22 12 12 22 2 12zM8 12l3 3 5-6",
+ build:"M12 2 3 7v10l9 5 9-5V7zM3 7l9 5 9-5m-9 5v10M7.5 4.5l9 5",
+ tests:"M4 4h16v16H4zM8 12l3 3 5-6",
+ handoff:"M4 22V4q4-3 8-1t8 0v11q-4 2-8 0t-8 1",
+ clock:"M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 7v5l3 2",
+ alert:"M12 3 2 21h20zM12 10v4m0 3v.1",check:"M4 12l5 5L20 6",
+ eye:"M2 12Q12-3 22 12 12 27 2 12zm13 0a3 3 0 1 1-6 0 3 3 0 1 1 6 0"
+}
+const art=k=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+paths[k]+'"/></svg>'
+function paint(el){el.querySelectorAll('[data-art]').forEach(n=>n.insertAdjacentHTML('afterbegin',art(n.dataset.art)))}
+paint(document)
+const nodes=[
+ ['Brief','brief','file','Input',17,16],
+ ['Prototype','prototype','work','Design',50,16],
+ ['DESIGN.md','file','file','Document',17,50],
+ ['Design approval','gate','gate'],
+ ['Build','build','work','Implementation',83,50],
+ ['UI tests','tests','','Verification',83,84],
+ ['Delivery approval','gate','gate'],
+ ['Handoff','handoff','file','Output',17,84],
+ ['Visual hierarchy','eye','']
+]
+const badge=i=>'<span class="icon '+nodes[i][2]+'">'+art(nodes[i][1])+'</span>'
+nodes.forEach(([name,,,type,x,y],i)=>{
+ $('list').insertAdjacentHTML('beforeend','<div class="item">'+badge(i)+name+'</div>')
+ if(type)$('map').insertAdjacentHTML('beforeend','<div class="node" style="left:'+x+'%;top:'+y+'%">'+badge(i)+'<b translate="no">'+name+'</b><small>'+type+'</small></div>')
+})
+let added,connected,mode,wiring,isDesign,dragging
+const blocked=()=>connected&&mode==='required'
+function update(){
+ const stop=blocked(),halt=isDesign&&stop
+ for(const id of ['design','delivery']){
+  const d=id==='design',bad=d&&stop,g=$(id)
+  g.classList.toggle('stop',bad)
+  g.setAttribute('aria-pressed',d===isDesign)
+  g.innerHTML='<span class="row">'+badge(3)+'Gate '+(d?1:2)+'</span>'+nodes[d?3:6][0]+'<small>'+art(bad?'alert':'clock')+(bad?'Blocked · No evidence':'Sign-off pending')+'</small>'
+ }
+ $('bend').className=mode
+ $('effect').classList.toggle('stop',halt)
+ $('effect').innerHTML=halt?'<div data-testid="blocked"><b>Build blocked</b><p>Keyboard path requires evidence, but none is available. Choose Advisory to remove this block.</p></div>':'<b>Waiting for sign-off</b><p>'+(isDesign&&connected?'Keyboard path is advisory. ':'')+'The owner must approve before '+(isDesign?'Build':'Handoff')+' can start.</p>'
+ $('canvas').classList.toggle('wiring',wiring)
+ $('guide').textContent=wiring?'Select Design approval to connect. Press Esc to cancel.':!added?'Add Keyboard path from Components to check the prototype.':!connected?'Select the + output on Keyboard path to connect it.':stop?'Keyboard path blocks Design approval. Owner sign-off is still pending.':'Keyboard path is advisory. It won’t block Design approval.'
+ if(added&&!connected)$('out').setAttribute('aria-pressed',wiring)
+}
+function show(d){
+ isDesign=d
+ $('heading').textContent=nodes[d?3:6][0]
+ $('checks').innerHTML=(d?[1,2,8]:[5]).map(i=>'<div class="pair">'+badge(i)+nodes[i][0]+'<span>'+(i===8?'Advisory':'Required')+'</span></div>').join('')
+ $('extra').innerHTML=''
+ if(d&&connected){
+  $('extra').innerHTML='<label id="rule"><b>Keyboard path</b><select data-testid="mode" name="mode" id="mode"><option value="advisory">Advisory</option><option value="required">Required</option></select><small>No evidence</small></label>'
+  $('mode').value=mode
+  $('mode').onchange=e=>{mode=e.target.value;update()}
+ }
+ $('next').innerHTML=art('flow')+'Continue to '+(d?'Build':'Handoff')
+ update()
+}
+$('design').onclick=()=>{
+ const link=wiring
+ if(link){
+  connected=true
+  wiring=false
+  $('out').remove()
+  $('bend').hidden=false
+ }
+ show(true)
+ if(link)$('mode').focus()
+ else if(matchMedia('(max-width:1230px)').matches)$('panel').scrollIntoView()
+}
+$('delivery').onclick=()=>{wiring=false;show(false);if(matchMedia('(max-width:1230px)').matches)$('panel').scrollIntoView()}
+function toggle(){
+ wiring=!wiring
+ update()
+ $(wiring?'design':'out').focus()
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&wiring)toggle()})
+function library(){
+ $('add').disabled=added
+ $('add').draggable=!added
+ $('plus').innerHTML=art(added?'check':'plus')
+ $('tip').textContent=added?'Added after Prototype.':'Drag to the canvas or click to add after Prototype.'
+ $('feed').hidden=!added
+}
+function add(){
+ if(added)return
+ added=true
+ $('slot').append($('newKey').content.cloneNode(true))
+ paint($('slot'))
+ $('out').onclick=toggle
+ library()
+ show(true)
+ $('out').focus()
+}
+$('add').onclick=add
+$('add').ondragstart=e=>{
+ dragging=true
+ e.dataTransfer.setData('text/plain','Keyboard path')
+ e.dataTransfer.effectAllowed='copy'
+ $('canvas').classList.add('target')
+}
+$('add').ondragend=()=>{dragging=false;$('canvas').classList.remove('target')}
+$('canvas').ondragover=e=>{if(dragging)e.preventDefault()}
+$('canvas').ondrop=e=>{
+ e.preventDefault()
+ if(dragging){$('add').ondragend();add()}
+}
+function filter(){
+ const q=$('search').value.trim().toLowerCase()
+ $('available').hidden=!'keyboard path'.includes(q)
+ const items=[...$('list').children]
+ items.forEach(n=>n.hidden=!n.textContent.toLowerCase().includes(q))
+ $('inventory').classList.toggle('results',!!q)
+ $('inventory').hidden=items.every(n=>n.hidden)
+ $('empty').hidden=!$('inventory').hidden||!$('available').hidden
+}
+$('search').oninput=filter
+$('reset').onclick=()=>{
+ added=connected=wiring=dragging=false
+ mode='advisory'
+ $('search').value=''
+ $('slot').innerHTML=''
+ $('bend').hidden=true
+ $('view').scrollLeft=0
+ library()
+ filter()
+ show(true)
+}
+$('save').onclick=()=>{
+ const draft={name:'UI Design',keyboard:{added,connected,mode},blockedByKeyboard:blocked(),approved:false}
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(draft,null,2)],{type:'application/json'}))
+ a.download='ui-design.json'
+ document.body.append(a)
+ a.click()
+ a.remove()
+ setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+}
+$('reset').onclick()
+</script>
+</body></html>
