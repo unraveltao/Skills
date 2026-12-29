@@ -1,0 +1,19 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Daywalk · Blind review</title><style>
+*{box-sizing:border-box}body{margin:0;font:14px system-ui;color:#eee;background:#1d2024}header,footer{min-height:62px;padding:10px 18px;display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap}header{border-bottom:1px solid #555}strong{margin-right:auto;letter-spacing:.02em}button{font:inherit;cursor:pointer;background:#2e333a;color:#fefefe;padding:8px 15px;border:1px solid #555b65;border-radius:7px}button[aria-pressed=true]{background:#fff;color:#111}button:focus-visible{outline:3px solid #91b1ff}main{background:#bbb;display:flex;justify-content:center}iframe{border:none;background:#fff;width:100%;height:calc(100dvh - 132px);min-height:480px}iframe[hidden]{display:none}main.narrow iframe{max-width:390px}footer{border-top:1px solid #555}footer span{color:#ddd}output{font-weight:bold}#reveal{background:#f8f8f8;color:#121212}#reveal:disabled{opacity:.4;cursor:default}@media(max-width:800px){header,footer{gap:6px;padding:6px}button{padding:7px 10px}strong{display:none}}
+</style><header><strong>Daywalk　/　盲测 01</strong><button id="first" aria-pressed="true">样片 A</button><button id="second" aria-pressed="false">样片 B</button><button id="width" aria-pressed="false">窄屏</button></header><main><iframe title="样片 A" sandbox="allow-scripts"></iframe><iframe title="样片 B" sandbox="allow-scripts" hidden></iframe></main>
+<footer><span id="task">试试搜索 Lake、收藏、只看收藏，然后清空结果。</span><button class="vote">选 A</button><button class="vote">选 B</button><button class="vote">平局</button><button id="reveal" disabled>揭晓</button><output aria-live="polite"></output></footer>
+<script>
+const q=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],views=all("iframe"),pages=PAYLOAD;
+views.forEach((v,i)=>v.srcdoc=new TextDecoder().decode(Uint8Array.from(atob(pages[i]),c=>c.charCodeAt(0))));
+let visited=false,choice='';
+for(const [i,b] of [q('#first'),q('#second')].entries())b.onclick=()=>{
+ for(const [j,t] of [q('#first'),q('#second')].entries()){t.setAttribute('aria-pressed',String(i===j));views[j].hidden=i!==j}
+ if(i===1)visited=true;
+};
+q('#width').onclick=function(){this.setAttribute('aria-pressed',String(q('main').classList.toggle('narrow')))};
+for(const b of all('.vote'))b.onclick=()=>{
+ if(!visited){q('output').textContent='先看完两版。';return}
+ q('output').textContent='';choice=b.textContent;for(const a of all('.vote'))a.setAttribute('aria-pressed',String(a===b));q('#reveal').disabled=false
+}
+q('#reveal').onclick=()=>{if(!choice||!visited)return;q('#task').hidden=true;all('.vote,#reveal').forEach(v=>v.hidden=true);q('output').textContent='本轮'+choice+'　·　'+new TextDecoder().decode(Uint8Array.from(atob('SOLUTION'),c=>c.charCodeAt(0)))+'　·　仅本页显示，未上传。'};
+</script></html>
