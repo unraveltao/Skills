@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Split — Model challenge</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#19231f;--line:#cdd3c9;--paper:#f5f6f0;--lime:#d5ff60}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 Arial,sans-serif}
+button,select,input{font:inherit;color:inherit}
+button,select{cursor:pointer}
+button{border:1px solid var(--ink);border-radius:8px;background:white;min-height:46px;padding:10px 19px;font-size:15px;font-weight:bold}
+button:hover:not(:disabled):not([aria-disabled=true]){background:#e6ebdf}
+button:disabled,button[aria-disabled=true]{opacity:.49;cursor:default}
+:focus-visible{outline:3px solid #5445dd;outline-offset:4px}
+[hidden]{display:none!important}
+nav{background:var(--ink);color:white}
+.bar,main{max-width:1080px;margin:auto;padding-inline:32px}
+.bar,.row,.heading,.status,.actions,.demo{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.bar{height:66px}
+.brand{display:flex;gap:12px;align-items:center;font-size:24px;font-weight:900;letter-spacing:-1px}
+.mark{width:30px;height:25px;background:repeating-linear-gradient(90deg,var(--lime) 0 7px,transparent 7px 11px);transform:skew(-24deg)}
+.mono,.label,.seat,.tools small{font:700 12px/1.5 Consolas,monospace;letter-spacing:1.3px;text-transform:uppercase}
+.bar .mono{color:var(--lime)}
+main{padding-top:42px;padding-bottom:32px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(35px,4.5vw,56px);line-height:1.08;letter-spacing:-2.4px}
+.heading{margin-bottom:26px;align-items:flex-end}
+.heading p{margin-top:11px;color:#526059}
+#swap{white-space:nowrap;background:var(--ink);color:white;display:flex;align-items:center;gap:12px}
+#swap:hover:not(:disabled){background:#374b40}
+#swap span{font-size:23px;line-height:1;color:var(--lime)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+article{background:white;border:1px solid var(--line);border-radius:15px;overflow:hidden}
+.banner{height:117px;background:#d7fa87;position:relative;overflow:hidden;padding:20px 24px}
+article+article .banner{background:#ffbd97}
+.banner svg{position:absolute;right:0;top:0;width:68%;height:100%}
+.seat{position:relative;font-size:13px}
+.letter{position:relative;font-size:62px;font-weight:900;line-height:1;letter-spacing:-4px}
+.body{padding:23px 24px 24px}
+.fields{display:grid;grid-template-columns:1.8fr 1fr;gap:14px}
+label{display:block;min-width:0}
+.label,.tools small{color:#59645d}
+select{width:100%;margin-top:7px;min-height:48px;background:#fff;border:1px solid #b9c2b9;border-radius:7px;padding:8px;font-weight:600}
+.tools{border-top:1px solid #dbe0d8;margin-top:23px;padding-top:17px}
+.tools small{display:flex;align-items:center;gap:7px}
+.tools svg{width:14px;height:14px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}
+.chips span{display:inline-flex;align-items:center;gap:8px;background:#eff2ec;border-radius:6px;padding:7px 12px;font-size:14px;font-weight:600}
+.chips b{font:700 14px Consolas,monospace;color:#41624f}
+.status{margin-top:20px;padding:22px 24px;border-radius:14px;background:white;border:1px solid var(--line)}
+.summary{display:flex;align-items:center;gap:15px;min-width:0}
+.signal{flex:none;border-radius:50%;display:grid;place-items:center;width:44px;height:44px;background:#eef1eb;font-size:22px;font-weight:bold}
+h2{font-size:18px;line-height:1.35;letter-spacing:-.4px}
+.summary p,.demo{font-size:14px;color:#53615a}
+.summary p{margin-top:4px}
+.actions{gap:10px;flex:none}
+#start,#back{background:var(--lime)}
+#start:disabled{background:#e4e7e0;border-color:#c6cec3;opacity:1;color:#687368}
+#start:hover:enabled,#back:hover{background:#c3ee4c}
+[data-state=error]{border-color:#ca745a;background:#fff8f4}
+[data-state=error] .signal{background:#ffe1d6;color:#9e3217}
+[data-state=error] h2{color:#972e15}
+[data-state=ready] .signal,[data-state=live] .signal{background:var(--lime)}
+[data-state=busy] .signal{animation:pulse .7s alternate infinite}
+@keyframes pulse{to{background:#dbfda0}}
+.demo{margin-top:24px;border-top:1px solid var(--line);padding-top:16px;flex-wrap:wrap}
+.demo label{display:flex;align-items:center;gap:8px;cursor:pointer}
+input{accent-color:#244c35;width:17px;height:17px;margin:0}
+.demo button{padding:4px 0;min-height:32px;border:none;background:none;text-decoration:underline;text-underline-offset:4px;font-size:14px}
+@media(max-width:900px){
+.status{align-items:stretch;flex-direction:column}
+.actions{justify-content:flex-end}
+.fields{grid-template-columns:1fr}
+}
+@media(max-width:680px){
+main,.bar{padding-inline:18px}
+main{padding-top:27px}
+.heading{display:block;margin-bottom:16px}
+#swap{margin-top:16px}
+.grid{grid-template-columns:1fr;gap:14px}
+.banner{height:76px;padding:12px 18px}
+.letter{font-size:36px}
+.body,.status{padding:16px}
+.fields{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:9px}
+.tools{margin-top:16px;padding-top:12px}
+.actions{display:grid;grid-template-columns:1fr 1fr}
+.actions button{white-space:normal;padding:9px 6px}
+#back{grid-column:1/-1}
+.summary{align-items:flex-start}
+.bar .mono{font-size:10px;letter-spacing:.6px}
+}
+@media(max-width:355px){.fields,.actions{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<nav aria-label="Product">
+<div class="bar">
+<div class="brand"><i class="mark"></i>Split</div>
+<span class="mono">Offline demo / D1</span>
+</div>
+</nav>
+<main>
+<header class="heading">
+<div>
+<h1>Set up a challenge</h1>
+<p>Swap models and versions. Tools stay with each seat.</p>
+</div>
+<button id="swap"><span aria-hidden="true">⇄</span>Swap models</button>
+</header>
+<div class="grid" id="grid"></div>
+<section class="status" id="status" aria-label="Challenge readiness">
+<div class="summary">
+<div class="signal" id="signal" aria-hidden="true"></div>
+<div role="status" aria-live="polite" aria-atomic="true">
+<h2 id="title"></h2><p id="detail"></p>
+</div>
+</div>
+<div class="actions">
+<button id="check">Check network</button>
+<button id="start" disabled>Start challenge →</button>
+<button id="back" hidden>Back to setup</button>
+</div>
+</section>
+<div class="demo">
+<label><input id="fail" type="checkbox" checked>Simulate a timeout on the next check</label>
+<span>Fictional models · No live requests</span>
+<button id="reset">Reset demo</button>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id)
+const catalog={
+  'Vega Pro':['v3.1','v3.0'],
+  'Lyra Mini':['v2.4','v2.2'],
+  'Orion Reasoning':['v1.8','v1.6']
+}
+const initial=()=>[
+  {name:'Vega Pro',version:'v3.1'},
+  {name:'Lyra Mini',version:'v2.4'}
+]
+let seats=initial()
+const tools=[
+  [['&lt;/&gt;','Python'],['&gt;_','Terminal']],
+  [['◎','Web search']]
+]
+const back=$('back')
+function art(i){
+  let lines=''
+  for(let n=0;n<32;n++){
+    lines+=i
+      ?`<ellipse cx="161" cy="58" rx="${96-n*1.6}" ry="${86-n*2}" transform="rotate(${n*4} 161 58)"/>`
+      :`<path d="M${-15+n*3} 138 Q${40+n*2} ${-76+n*3} ${116+n*2} ${58-n*2} T${315+n*2} -14"/>`
+  }
+  return `<svg viewBox="0 0 280 117" preserveAspectRatio="xMidYMid slice" aria-hidden="true" fill="none" stroke="#25362b" stroke-width="1.3">${lines}</svg>`
+}
+$('grid').innerHTML=['A','B'].map((s,i)=>`
+<article aria-label="Seat ${s}">
+  <div class="banner">${art(i)}<div class="seat">Seat</div><div class="letter">${s}</div></div>
+  <div class="body">
+    <div class="fields">
+      <label><span class="label">Model</span>
+        <select id="m${i}" aria-label="Seat ${s} model">
+          <option value="">Select model</option>
+          ${Object.keys(catalog).map(n=>`<option>${n}</option>`).join('')}
+        </select>
+      </label>
+      <label><span class="label">Version</span>
+        <select id="v${i}" aria-label="Seat ${s} version"></select>
+      </label>
+    </div>
+    <div class="tools">
+      <small><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="7" width="10" height="8" rx="2"/><path d="M5 7V5a3 3 0 016 0v2"/></svg>Seat tools · Fixed</small>
+      <div class="chips">${tools[i].map(([icon,name])=>`<span><b aria-hidden="true">${icon}</b>${name}</span>`).join('')}</div>
+    </div>
+  </div>
+</article>`).join('')
+function draw(){
+  seats.forEach(({name,version},i)=>{
+    $('m'+i).value=name
+    const v=$('v'+i)
+    v.innerHTML=(catalog[name]||['']).map(x=>`<option value="${x}">${x||'—'}</option>`).join('')
+    v.value=version
+  })
+}
+function valid(){
+  return seats.every(s=>catalog[s.name]?.includes(s.version))&&seats[0].name!==seats[1].name
+}
+let serial=0, phase='idle', fail=true
+function invalidate(){
+  serial++
+  phase='idle'
+}
+function check(){
+  if(phase==='busy'||phase==='live'||!valid())return
+  const id=++serial, timeout=fail
+  fail=false
+  phase='busy'
+  render()
+  setTimeout(()=>{
+    if(id!==serial)return
+    phase=timeout?'error':'ready'
+    render()
+  },1400)
+}
+function swap(){
+  if(phase==='live'||!valid())return
+  invalidate()
+  seats.reverse()
+  draw()
+  render('Models swapped. Tools stayed in place. ')
+}
+function start(){
+  if(phase!=='ready'||!valid())return
+  phase='live'
+  render()
+  back.focus()
+}
+function render(note=''){
+  const live=phase==='live', ok=valid()
+  const states={
+    idle:['↗','Network check required','Check both seats before starting.'],
+    busy:['…','Checking both seats…','Start unlocks when both connections pass.'],
+    error:['!','Network check timed out','Seat B did not respond. Your setup is saved for retry.'],
+    ready:['✓','Ready to start','Both seats passed the network check.'],
+    live:['▶','Challenge started · Demo','Both seats are running in simulation.']
+  }
+  const [icon,title,detail]=ok?states[phase]:['!','Incomplete matchup',
+    seats.every(s=>s.name)?'Choose two different models.':'Select a model for each seat.']
+  $('status').dataset.state=phase
+  $('signal').textContent=icon
+  $('title').textContent=title
+  $('detail').textContent=note+detail
+  $('swap').disabled=live||!ok
+  seats.forEach((s,i)=>{
+    $('m'+i).disabled=live
+    $('v'+i).disabled=live||!s.name
+  })
+  $('check').hidden=$('start').hidden=live
+  $('check').disabled=!ok
+  $('check').setAttribute('aria-disabled',String(phase==='busy'||!ok))
+  $('check').textContent=({busy:'Checking…',error:'Retry check',ready:'Check again'})[phase]||'Check network'
+  $('start').disabled=phase!=='ready'||!ok
+  back.hidden=!live
+  $('fail').checked=fail
+  $('fail').disabled=live||phase==='busy'
+}
+seats.forEach((_,i)=>{
+  $('m'+i).onchange=e=>{
+    invalidate()
+    const name=e.target.value
+    seats[i]={name,version:catalog[name]?.[0]||''}
+    draw()
+    render()
+  }
+  $('v'+i).onchange=e=>{
+    invalidate()
+    seats[i].version=e.target.value
+    render()
+  }
+})
+$('swap').onclick=swap
+$('check').onclick=check
+$('start').onclick=start
+$('fail').onchange=e=>fail=e.target.checked
+back.onclick=()=>{
+  invalidate()
+  render()
+  $('swap').focus()
+}
+$('reset').onclick=()=>{
+  invalidate()
+  seats=initial()
+  fail=true
+  draw()
+  render('Demo reset. ')
+  $('swap').focus()
+}
+draw()
+render()
+</script>
+</body>
+</html>
