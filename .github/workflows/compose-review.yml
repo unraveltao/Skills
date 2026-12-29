@@ -32,6 +32,9 @@ jobs:
           node --version
           npm install --prefix tools/compose --ignore-scripts --no-fund --no-audit --fetch-retries=1 playwright-core@1.55.0 @openai/codex@0.180.0
           python3 -u tools/compose/trial.py fixtures review tools/compose/node_modules/.bin/codex
+      - name: Verify the shared workflow protocol
+        working-directory: web
+        run: node --test tests/protocol.test.mjs
       - name: Check catalog, docs and old links
         working-directory: web
         env:

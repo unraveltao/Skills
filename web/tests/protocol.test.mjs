@@ -71,7 +71,11 @@ test('three distinct shortcuts, a lost dependency, orphan, cycle and bad referen
   reject(w=>w.graph.edges.splice(0,1),/dependency|orphan|connected/i)
   reject(w=>w.graph.edges.push(['a','guard']),/cycle/i)
   reject(w=>w.graph.edges.push(['ghost','spec']),/unknown|reference/i)
-  reject(w=>w.graph.nodes.push({...w.graph.nodes[0],id:'alone'}),/orphan|layout|connected/i)
+  reject(w=>w.graph.nodes.push({...w.graph.nodes[0],id:'alone'}),/node ID/i)
+  reject(w=>{
+    w.graph.nodes.push({...w.graph.nodes[0],id:'step-alone'})
+    w.layout['step-alone']={x:120,y:210}
+  },/orphan|disconnected/i)
   reject(w=>w.approvalPolicy[0].status='approved',/approval|policy/i)
   reject(w=>w.approved=true,/unexpected|approval/i)
   reject(w=>w.budget.rounds=9,/budget|rounds/i)
