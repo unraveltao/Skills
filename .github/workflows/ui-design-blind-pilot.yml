@@ -1,0 +1,167 @@
+name: UI Design blind pilot
+on:
+  push:
+    branches: ['preview/ui-design-blind-99']
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            docs/workflow-design
+            skills/ui-design-mix
+      - name: Check the offline HTML in Chrome
+        run: |
+          mkdir sample
+          cp docs/workflow-design/pilot/composer.html sample/index.html
+          npm install --ignore-scripts --no-fund --no-audit --fetch-retries=1 fflate@0.8.2 @openai/codex@0.180.0 playwright-core@1.55.0 @fontsource-variable/inter@5 @fontsource/caveat@5 lucide-static@0.468.0
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright-core';
+          import {pathToFileURL} from 'node:url';
+          import fs from 'node:fs';
+          const read=f=>fs.readFileSync(f,'utf8'),data=f=>fs.readFileSync(f).toString("base64");
+          let h=read('sample/index.html').replace('INTER_FONT',data('node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2')).replace('NOTE_FONT',data('node_modules/@fontsource/caveat/files/caveat-latin-500-normal.woff2'));
+          const lib={pin:'pin',grip:'grip-vertical',side:'panel-left',trash:'trash-2',search:'search',cursor:'mouse-pointer-2',hand:'hand',down:'chevron-down',note:'pencil-line',undo:'undo-2',redo:'redo-2',grid:'blocks',folder:'folder-open',fit:'scan',import:'file-up',download:'download',lock:'lock-keyhole',open:'lock-keyhole-open',chat:'messages-square',pen:'pencil',doc:'file-text',person:'user-round',diff:'split-square-horizontal',flow:'workflow',play:'play',screen:'panels-top-left',spark:'bot',settings:'sliders-horizontal',reset:'rotate-ccw',eye:'eye',key:'keyboard',layers:'layers',yes:'check',no:'x',back:'arrow-left',next:'arrow-right',alert:'triangle-alert'};
+          const out={};for(const [key,name] of Object.entries(lib)){const p='node_modules/lucide-static/icons/'+name+'.svg'; if(fs.existsSync(p))out[key]=read(p).split(/<svg[^>]*>/)[1].split('</svg>')[0];else console.log('Fallback icon',name)}
+          h=h.replace('/*LUCIDE*/{}',()=>JSON.stringify(out));
+          h=h.replace('/*ZIP_RUNTIME*/',()=>read('node_modules/fflate/umd/index.js')+'\n');
+          fs.writeFileSync('sample/index.html',h);
+          for(const name of ['@fontsource-variable/inter','@fontsource/caveat','lucide-static','fflate']){
+            const dir='node_modules/'+name+'/',license=fs.readdirSync(dir).find(f=>/^LICENSE|^OFL/i.test(f));if(license)fs.copyFileSync(dir+license,'sample/'+name.split('/').at(-1)+'-license.txt');
+          }
+          const browser=await chromium.launch({channel:'chrome',headless:true});
+          const page=await browser.newPage({viewport:{width:1672,height:955}});
+          const errors=[];page.on('pageerror',e=>{console.log('PAGE_ERR',e.message);errors.push(e.message)});
+          page.setDefaultTimeout(5500);
+          const l=k=>page.locator('[data-do="'+k+'"]').first(),click=k=>l(k).click(),check=(v,s)=>{if(!v)throw Error(s);console.log('CHECK',s)},select=(k,v)=>page.locator('[data-select="'+k+'"]').selectOption(v);
+          const snap=async (name,show=true)=>{
+            if(!['drag','wire','reuse'].includes(name))await page.mouse.move(0,0);
+            await page.waitForTimeout(200);
+            await page.screenshot({path:'sample/'+name+'.png'});
+            if(show){const b=(await page.screenshot({type:'jpeg',quality:85})).toString('base64');for(let i=0;i<b.length;i+=3000) console.log('SNAP_'+name+' '+b.slice(i,i+3000))}
+          };
+          await page.goto(pathToFileURL('sample/index.html').href);
+          await page.evaluate(()=>document.fonts.ready);
+          const pkg=async(filename)=>{
+           await click('packageSkill');
+           check(await l('downloadSkill').isDisabled(),'requires workflow confirmation');
+           await page.locator('#confirmFlow').check();
+           const [bundle]=await Promise.all([page.waitForEvent('download'),click('downloadSkill')]);
+           fs.copyFileSync(await bundle.path(),filename);
+          };
+          await click('blend');
+          await page.locator('#mix5').selectOption('soft');
+          await page.locator('#mix3').selectOption('must');
+          await page.locator('#mix7').selectOption('off');
+          await page.locator('#mixApply').click();
+          await pkg('alternative.zip');
+          await click('blend');
+          await page.locator('#mixReset').click();
+          await page.locator('#mixApply').click();
+          await click('blend');await snap('composer');
+          await page.locator('#closeMix').click();
+          await pkg('sample/ui-design-mix.zip');
+          await page.evaluate(()=>{get('m6').kind='soft'});
+          await click('packageSkill');check(await page.evaluate(()=>!$('box').open),'screenshot downgrade blocked');
+          await page.reload();await page.evaluate(()=>{graph.links=graph.links.filter(e=>e.to!=='node-recovery')});
+          await click('packageSkill');check(await page.evaluate(()=>!$('box').open),'disconnected recovery blocked');
+          check(!errors.length,'no canvas errors');
+          await browser.close();
+          JS
+      - name: Check both policies and discover the exported skill
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, tempfile, subprocess, sys, zipfile, os, shutil, time, threading, queue
+          from pathlib import Path
+          archive=Path('sample/ui-design-mix.zip').resolve()
+          print("CHECK package SHA256",hashlib.sha256(archive.read_bytes()).hexdigest())
+          with tempfile.TemporaryDirectory() as td:
+              tmp=Path(td)
+              wd=tmp/'project'
+              wd.mkdir()
+              subprocess.run(['git','init','-q'],cwd=wd,check=True)
+              place=wd/'.agents/skills'
+              with zipfile.ZipFile(archive) as z:
+                  assert set(z.namelist())=={'ui-design-mix/'+s for s in ['SKILL.md','references/workflow.json','references/evidence.md','scripts/check.py']}
+                  for n in z.namelist():
+                      assert z.read(n)==(Path('skills')/n).read_bytes(),n
+                  z.extractall(place)
+              print("CHECK default ZIP matches the tested skill")
+              base=place/'ui-design-mix'
+              shutil.copytree(base,Path('sample/ui-design-mix'))
+              with zipfile.ZipFile('alternative.zip') as z:
+                  z.extractall(tmp/'alternate')
+              alt=tmp/'alternate/ui-design-mix'
+              state=[]
+              for folder,demo in [(base,False),(alt,True)]:
+                  plan=json.loads((folder/'references/workflow.json').read_text())
+                  gate=plan['gates'][0]
+                  assert plan['approvalTransferred'] is False
+                  assert set(gate['required'])==({'m1','mix3'} if demo else {'m1','mix5','mix7'})
+                  assert ('mix5' in gate['advisory'])==demo
+                  assert any(m['id']=='mix7' for m in plan['modules'])!=demo
+                  assert len(set(m['source'] for m in plan['modules'] if m['id'].startswith('mix')))==3
+                  assert gate['requireOwner'] and plan['gates'][1]['requireOwner']
+                  def run(keys,want):
+                      checks={}
+                      for k in keys:
+                          f=tmp/(k+'.txt')
+                          f.write_text("Synthetic fixture for "+k)
+                          checks[k]=dict(status='pass',file=f.name,revision='T1',sha256=hashlib.sha256(f.read_bytes()).hexdigest())
+                      mf=tmp/'manifest.json'
+                      mf.write_text(json.dumps(dict(gate=1,revision='T1',checks=checks)))
+                      p=subprocess.run([sys.executable,str(folder/'scripts/check.py'),str(mf)],capture_output=True,text=True)
+                      got=json.loads(p.stdout)
+                      assert p.returncode==int(bool(want)) and got['blocked']==want and not got['approved'],got
+                      state.append(dict(alternate=demo,**got))
+                      print('CHECK actual checker with synthetic records',demo,got)
+                  run(['m1','m2','m3'],['mix3'] if demo else ['mix5','mix7'])
+                  run(gate['required']+['m2','m3'],[])
+                  run(gate['required']+['m3'],['m2','m3'] if demo else ['m2','m3','mix5','mix7'])
+              Path('sample/rule-tests.json').write_text(json.dumps({'synthetic':True,'runs':state},indent=2))
+              env={**os.environ,'CODEX_HOME':str(tmp/'isolated-home')}
+              Path(env['CODEX_HOME']).mkdir()
+              exe=str(Path('node_modules/.bin/codex').resolve())
+              version=subprocess.check_output([exe,'--version'],text=True,env=env).strip()
+              print('CODEX',version)
+              child=subprocess.Popen([exe,'app-server'],cwd=wd,env=env,text=True,stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL)
+              q=queue.Queue()
+              def pump():
+                  for line in child.stdout:q.put(line)
+              threading.Thread(target=pump,daemon=True).start()
+              def rpc(method,seq,params):
+                  child.stdin.write(json.dumps(dict(method=method,params=params,**({'id':seq} if seq else {})))+'\n')
+                  child.stdin.flush()
+                  if not seq:return
+                  until=time.time()+28
+                  while time.time()<until:
+                      reply=json.loads(q.get(timeout=28))
+                      if reply.get('id')==seq:
+                          assert 'result' in reply,str(reply.get('error'))[:300]
+                          return reply['result']
+                  raise TimeoutError(method)
+              try:
+                  rpc('initialize',1,{'clientInfo':{'name':'ui_design_probe','title':'UI Design','version':'1.0.0'},'capabilities':{'experimentalApi':True}})
+                  rpc('initialized',None,{})
+                  found=rpc('skills/list',2,{'cwds':[str(wd)],'forceReload':True})
+                  hits=[s for e in found['data'] for s in e.get('skills',[]) if s.get('name')=='ui-design-mix']
+                  print("DISCOVERY",[(s['name'],s.get('enabled'),s.get('scope')) for s in hits],[(str(e.get('errors',[]))[:220]) for e in found['data']])
+                  assert any(s.get('enabled') and Path(s['path']).resolve()==(base/'SKILL.md').resolve() for s in hits), 'missing enabled skill'
+                  report=dict(version=version,skill='ui-design-mix',enabled=True,source='.agents/skills/ui-design-mix/SKILL.md',archiveSHA256=hashlib.sha256(archive.read_bytes()).hexdigest(),modelRequest=False)
+                  print('CHECK official Codex discovered ui-design-mix from ZIP in isolated repository')
+                  Path('sample/codex-discovery.json').write_text(json.dumps(report,indent=2))
+              finally:
+                  child.terminate()
+          
+          
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: UI-Mix-Rules
+          path: sample/
+          retention-days: 30
