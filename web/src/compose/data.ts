@@ -3,6 +3,13 @@ export const maxBytes = 2 * 1024 * 1024
 const unsafeKeys = new Set(['__proto__','constructor','prototype'])
 export const utf8 = new TextEncoder()
 
+export async function digestBytes(data:Uint8Array) {
+  const hash=await crypto.subtle.digest('SHA-256',new Uint8Array(data))
+  return Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,'0')).join('')
+}
+
+export const digestText=(text:string)=>digestBytes(utf8.encode(text))
+
 export class Rejected extends Error {
   code: string
   constructor(message: string, code = 'INVALID') {

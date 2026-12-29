@@ -32,6 +32,24 @@ All new output paths must be unused. Read the new revision before each write. A 
 
 In the portable review build, `uskill.cmd open --home` serves the home page and `uskill.cmd open` opens the canvas. Use `--no-browser` to print a loopback URL without opening a browser and `--port 0` for a free port. Stop the server with Ctrl+C. Only the built site is served. Import the JSON or full package explicitly. Do not expect a local service to keep running after exit. A source checkout needs the associated static build beside the CLI. The public protocol branch deliberately excludes private review artwork. It does not by itself provide the private browser candidate.
 
+## Stages, temporary components and pinned references
+
+```powershell
+.\uskill.cmd modules A.json --out checks
+.\uskill.cmd stage A.json --stage 1 --modules checks --out design.json
+.\uskill.cmd stage A.json --stage 2 --out build.json
+```
+
+Stage numbers follow the owner gates. 0 prepares requirements, 1 prepares design, 2 prepares build and test, and 3 prepares handoff. These stages differ from the four canvas boards. All stages inherit one budget, pending owner reviews, required check IDs and locked notes and references. An export of context is never permission to proceed.
+
+`plan` lists configuration. `modules` writes one canonical JSON file per available check. A reusable file stores the ID, title, source, version and body. Targets, conditions, scope and level remain in the workflow. `stage` validates the complete workflow, evaluates conditions and assembles only the selected bodies. With `--modules` it opens only matching module files, checks each against the exact pinned bytes and records their SHA-256 values. A missing selected file blocks output. A mismatch fails. Use a new directory after an interrupted module export. Without that option, the selected bodies come from the already parsed workflow. No file or network lookup is inferred from a label.
+
+Each context records per-check decisions, read origins and hashes, pending proposals, workflow revision and digest, and separate tool and model call arrays. No tools or models are invoked on behalf of the workflow. A host must independently validate evidence and approvals before it executes anything. Never rely on a context file to unlock a gate.
+
+Use a `dependency` edit with id, target, source, version, license, permissions, alternative and state `proposed`. Continue independent work and ask the owner before taking any external action. To decline, resubmit the same proposal with state `declined`. Only declined proposals may be detached using `remove-dependency` and the ID. An approval cannot be imported. A trusted host is responsible for the owner's affirmative decision and any authorized installation.
+
+A resource may use `sha256:` followed by 64 lowercase hexadecimal digits for its version. Run `verify-resource A.json --resource REF_ID --file selected.png` with an explicitly chosen file up to 8 MiB. The CLI verifies bytes, never opens the locator or establishes license rights. The ZIP records metadata only. Keep the source file separately.
+
 ## Migration and verification
 
 Use [read-only Skill review](review.md) to preserve a Markdown source, compare external suggestions and track unmapped passages. Review files have their own schema. They cannot activate a dependency or grant approval.

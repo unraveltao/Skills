@@ -166,3 +166,34 @@ test('read-only Skill comparison reopens exactly and rejects invented approval o
   assert(!fs.existsSync(path.join(cwd,'unexpected.json')))
   assert.equal(read('SKILL.md').toString(),text)
 })
+
+test('real files for just one stage work, absent or mismatched selected inputs stop without output',()=>{
+  const w=createWorkflow()
+  write('stages.json',w)
+  assert.equal(run(0,'modules','stages.json','--out','catalog').files.length,17)
+  fs.mkdirSync(path.join(cwd,'partial'))
+  const options=['stage','stages.json','--modules','partial','--stage']
+  for(const id of ['m5','m6','m7','m9'])fs.copyFileSync(path.join(cwd,'catalog',id+'.json'),path.join(cwd,'partial',id+'.json'))
+  const success=run(0,...options,'2','--out','selected.json')
+  assert.equal(success.sha256,hash(read('selected.json')))
+  assert.equal(success.reads.length,4)
+  for(const r of success.reads){
+    assert.equal(r.origin,'file')
+    assert.equal(r.sha256,hash(read('partial/'+r.id+'.json')))
+  }
+  assert.equal(run(4,...options,'1','--out','no-context.json').code,'MISSING_MODULE')
+  write('partial/m1.json','wrong')
+  assert.equal(run(1,...options,'1','--out','no-context.json').code,'MODULE_MISMATCH')
+  assert(!fs.existsSync(path.join(cwd,'no-context.json')))
+  const result=run(0,'stage','stages.json','--modules','catalog','--stage','1','--out','recovered.json')
+  assert.equal(result.reads.length,11)
+  assert.deepEqual(result.modelCalls,[])
+  assert.deepEqual(result.toolCalls,[])
+  assert.deepEqual(run(0,...options,'2','--out','reused.json'),success)
+  w.resources.push({id:'art',target:'spec',locator:'never-read.png',version:'sha256:'+hash('fixture'),license:'test',locked:true})
+  write('resource.json',w)
+  write('file.txt','fixture')
+  const verify=['verify-resource','resource.json','--resource','art','--file']
+  assert.equal(run(1,...verify,'stages.json').code,'RESOURCE_MISMATCH')
+  assert.equal(run(0,...verify,'file.txt').sha256,hash('fixture'))
+})

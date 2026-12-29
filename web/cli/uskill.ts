@@ -1,9 +1,10 @@
-import {mkdirSync} from 'node:fs'
+import {lstatSync,mkdirSync} from 'node:fs'
 import {join} from 'node:path'
 import {applyCorrections,attachProposal,effectiveRules,readReview,reviewMarkdown} from '../src/compose/review.ts'
 import {applyChanges, canonical, createPackage, createWorkflow, decode, importWorkflow, maxArchiveBytes,
   parseJSON, planStage, readPackage, Rejected, requireThat, revise, serialize, tally, verifyPackage} from '../src/compose/index.ts'
-import {bytes,sha256,update,workflowFile,writeNew} from './io.ts'
+import {bytes,matchesCode,sha256,update,workflowFile,writeNew} from './io.ts'
+import {maxResourceBytes,moduleDocuments,stageContext,verifyResource} from '../src/compose/stage.ts'
 import {preview} from './server.ts'
 import {evidence} from './evidence.ts'
 
@@ -18,6 +19,9 @@ Usage
   uskill apply FILE --base REVISION --patch EDITS.json
   uskill restore FILE --base REVISION --from SNAPSHOT.json
   uskill plan WORKFLOW --stage 0|1|2|3
+  uskill modules WORKFLOW --out NEW-DIRECTORY
+  uskill stage WORKFLOW --stage 0|1|2|3 [--modules DIRECTORY] --out NEW.json
+  uskill verify-resource WORKFLOW --resource ID --file FILE
   uskill export WORKFLOW --mode full|light|json --out NEW-FILE
   uskill verify ZIP [--workflow WORKFLOW] [--mode full|light]
   uskill evidence WORKFLOW --manifest RECORDS.json
@@ -29,6 +33,8 @@ and atomically replace only the selected working copy. Keep an original copy.
 Edits are a JSON array, for example [{"op":"title","value":"Review copy"}].
 Verify a light package with its source workflow. No command grants approval.
 Review reads inert Markdown or rechecks a saved review. It never follows links.
+Plan lists configuration. Stage prepares context without running a model or tool.
+Use a modules directory to read only the selected files and verify their digests.
 Open starts a local static server. Ctrl+C stops it. Use --port 0 for a free port.
 All commands except help produce JSON. No model call or third-party install.
 Exit 0 PASS, 1 FAIL, 2 ERROR, 3 UNKNOWN, 4 BLOCKED.`
@@ -36,6 +42,7 @@ class Usage extends Error {}
 const exitCodes:Record<string,number>={PASS:0,FAIL:1,ERROR:2,UNKNOWN:3,BLOCKED:4}
 const specs:Record<string,string[]>={new:['template','out'],read:['out'],validate:[],migrate:['out'],
   review:['source','source-version','license','proposal','corrections','out'],
+  modules:['out'],stage:['stage','modules','out'],'verify-resource':['resource','file'],
   apply:['base','patch'],restore:['base','from'],plan:['stage'],export:['mode','out'],
   verify:['mode','workflow'],evidence:['manifest'],open:['port','home','no-browser']}
 
@@ -137,6 +144,37 @@ async function run(args:string[]):Promise<Record<string,unknown>> {
     return {...summary,workflow:w}
   }
   if(cmd==='plan')return planStage(w,integer('stage',3))
+  if(cmd==='modules') {
+    const folder=need('out'),documents=moduleDocuments(w)
+    mkdirSync(folder)
+    const files=[]
+    for(const [id,body] of documents){
+      const name=id+'.json'
+      writeNew(join(folder,name),body)
+      files.push({name,sha256:sha256(body)})
+    }
+    return {...summary,files}
+  }
+  if(cmd==='stage'){
+    const out=need('out'),folder=flags.get('modules'),stage=integer('stage',3)
+    const readModule=(id:string)=>{
+      if(!folder)return undefined
+      try{
+        const stat=lstatSync(folder)
+        requireThat(stat.isDirectory()&&!stat.isSymbolicLink(),'Expected a regular module directory')
+        return decode(bytes(join(folder,id+'.json')))
+      }catch(error){
+        if(matchesCode(error,'ENOENT'))return undefined
+        throw error
+      }
+    }
+    const context=await stageContext(w,stage,folder?readModule:undefined)
+    const data=canonical(context)
+    writeNew(out,data)
+    return {...summary,stage,mode:context.mode,reads:context.reads,pending:context.pending,
+      toolCalls:context.toolCalls,modelCalls:context.modelCalls,sha256:sha256(data)}
+  }
+  if(cmd==='verify-resource')return verifyResource(w,need('resource'),bytes(need('file'),maxResourceBytes))
   if(cmd==='evidence')return evidence(w,need('manifest'))
   if(cmd==='export') {
     if(mode!=='json' && mode!=='full' && mode!=='light')throw new Usage('Use full, light or json')
@@ -158,7 +196,7 @@ if(args.length===0 || ['--help','-h','help'].includes(args[0]))console.log(help)
 else {
   try {result(await run(args))}
   catch(error) {
-    if(error instanceof Rejected) result({status:'FAIL',code:error.code,message:error.message})
+    if(error instanceof Rejected) result({status:error.code==='MISSING_MODULE'?'BLOCKED':'FAIL',code:error.code,message:error.message})
     else if(error instanceof Usage) result({status:'ERROR',code:'USAGE',message:error.message})
     else {
       const code=error instanceof Error && 'code' in error?String(error.code):'EXECUTION'

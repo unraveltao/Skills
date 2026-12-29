@@ -1,4 +1,4 @@
-import { canonical, identifier, list, maxBytes, parseJSON, requireThat, same, shape, str, utf8 } from './data.ts'
+import { canonical, digestText, identifier, list, maxBytes, parseJSON, requireThat, same, shape, str, utf8 } from './data.ts'
 import { checkLocator } from './validate.ts'
 
 type Provenance = {locator:string,version:string,license:string}
@@ -19,10 +19,7 @@ export type SkillReview = {
   authorized:false
 }
 
-export async function digestText(text:string) {
-  const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text))
-  return Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,'0')).join('')
-}
+export {digestText} from './data.ts'
 
 function candidate(raw:unknown,parts:Set<string>,explicitPart?:string):Candidate {
   shape(raw,explicitPart?'id title body':'id title body parts','rule')

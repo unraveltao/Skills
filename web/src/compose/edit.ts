@@ -153,6 +153,14 @@ export function edit(w:Workflow, change:unknown) {
       records.splice(i,1)
       return
     }
+    case 'remove-dependency': {
+      shape(change,'op id','remove dependency')
+      identifier(change.id)
+      const index=w.dependencies.findIndex(d=>d.id===change.id)
+      requireThat(index>=0 && w.dependencies[index].state==='declined','Only declined proposals can be removed')
+      w.dependencies.splice(index,1)
+      return
+    }
     case 'dependency': {
       shape(change,'op id target source version license permissions alternative state','dependency')
       const {id,target,source,version,license,permissions,alternative,state}=change
