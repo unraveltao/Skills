@@ -1,0 +1,14 @@
+/* Shared for iteration rules and imported Lab parameters. */
+.numStep{display:grid;grid-template-columns:31px minmax(0,1fr) 31px;align-items:stretch;width:112px;height:32px;flex:none;border:1px solid #d9dde3;background:white;border-radius:7px;transition:border-color .12s,box-shadow .12s}
+.numStep:hover{border-color:#bfc6cf}
+.numStep:focus-within{border-color:#7094dd;box-shadow:0 0 0 3px #4979dc1c}
+.numStep:has(input:invalid){border-color:#bc554b}
+.inspector .numStep input[type=number]{appearance:textfield;-moz-appearance:textfield;display:block;min-width:0;width:100%;max-width:none;height:100%;border:0;color:#272c34;outline:0;box-shadow:none;margin:0;padding:0;text-align:center;font-size:13px;font-weight:480;font-variant-numeric:tabular-nums;background:none}
+.numStep input[type=number]::-webkit-inner-spin-button,.numStep input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0;display:none}
+.numStep button{display:grid;place-items:center;min-width:0;height:auto;min-height:0;padding:0;border:none;background:transparent;box-shadow:none;color:#76808c;border-radius:5px;cursor:pointer}
+.numStep button:hover:not(:disabled),.numStep button:focus-visible{color:#355fae;background:#edf3ff;outline-offset:-2px}
+.numStep button:active:not(:disabled){background:#dfe9ff}
+.numStep button:disabled{color:#cbd0d7;opacity:1;cursor:default}
+.loopRow>label,.labfield>label{cursor:text}
+@media(pointer:coarse),(max-width:740px){.numStep{height:40px;width:132px;grid-template-columns:40px minmax(0,1fr) 40px}.loopPanel .loopRow,.labfield:has(.numStep){min-height:48px}.inspector .numStep input[type=number]{font-size:16px}}
+@media(forced-colors:active){.numStep:focus-within{outline:2px solid Highlight}}
