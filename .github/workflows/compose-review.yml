@@ -45,5 +45,11 @@ jobs:
           npm exec -- tsc --noEmit
           npm exec -- tsc -p tsconfig.cli.json
           node .cli-build/cli/uskill.js --help
+          node --input-type=module <<'JS'
+          import { createRequire } from 'node:module'
+          import { checkBrowser } from './tests/browser-check.mjs'
+          const {chromium}=createRequire(new URL('../tools/compose/probe.mjs',import.meta.url))('playwright-core')
+          await checkBrowser(chromium)
+          JS
           npm run build
           node scripts/check-compat.mjs
