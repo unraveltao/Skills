@@ -474,7 +474,7 @@ function trialCell(state){
 }
 function impactBody(){
  const [was,now]=comparison(trial,signed);
- const danger=!was.ready&&now.ready;
+ const danger=trial==='Fail'&&!was.ready&&now.ready;
  const title=danger?'A failed screenshot check would no longer block delivery.':trial==='Pending'?'Delivery could proceed without a screenshot result.':'Both versions accept a passing screenshot check.';
  const row=(icon,t,v)=>'<div class="trialRow">'+emblem(icon,17)+'<span>'+t+'</span><small class="'+(v==='Pass'?'granted':'stuck')+'">'+v+'</small></div>';
  const card=(proposed,decision)=>'<div class="ruleCard '+(proposed?'proposal':'')+'"><div class="ruleVersion">'+(proposed?'Shared v'+policy.version:'Current v'+policy.old)+'</div><strong>'+ic(proposed?'alert':'lock',18)+(proposed?'Advisory':'Required')+'</strong><p>'+(proposed?'Show a warning and allow sign-off.':'All checks in this group must pass.')+'</p>'+trialCell(decision)+'</div>';
@@ -499,12 +499,12 @@ function recordRule(action,note=''){
 }
 function handleRule(k,x){
  const dlg=$('gateDialog');
- if(k==='policy'&&policyLive()){
+ if(k==='policy'&&policyLive()){$('toast').hidden=true;
  gateView=policyAction()==='pending'?'impact':'history';trial='Fail';signed=false;paintGate();dlg.showModal();return true
  }
  if(!dlg.open)return false;
- if(k==='later'){dlg.close();return true}
- if(k==='inspectGate'){dlg.close();showGate(1);return true}
+ if(k==='later'){dlg.close();if($('reviewBox').open&&review)paintReview();return true}
+ if(k==='inspectGate'){dlg.close();if($('reviewBox').open){$('reviewBox').close();review=null}showGate(1);return true}
  if(!policyValid())return true;
  if(k==='trial'){trial=x}
  else if(k==='sign'){signed=!signed}
@@ -516,6 +516,7 @@ function handleRule(k,x){
  else return true;
  paintGate();return true
 }
+$('gateDialog').addEventListener('cancel',()=>{if($('reviewBox').open&&review)paintReview()});
 $('gateDialog').addEventListener('change',e=>{if(e.target.id==='consent')$('approveDown').disabled=!e.target.checked});
 function readAudit(j,records,gs){
  const p=readPolicy(j.release),events=j.gateDecisions||[];
@@ -679,7 +680,7 @@ function remember(){saveLayout(snapshot())}
 function saveLayout(z){receipt=null;moveLog.push(z);if(moveLog.length>60)moveLog.shift();future=[]}
 function resetSelection(){clearClick();multi=[];selected=focusNote=pending=edgePick='';sel=-1;view='props';tool='cursor'}
 function recheck(){if(!insideSkill)dirty(0)}
-function restoreLayout(z){receipt=null;let incoming=graph.release;graph=structuredClone(z);if(incoming)graph.release=incoming;recheck();resetSelection()}
+function restoreLayout(z,opening=false){receipt=null;let incoming=opening?null:graph.release;graph=structuredClone(z);if(incoming)graph.release=incoming;recheck();resetSelection()}
 function setNode(id,mode='props',noteId=''){resetSelection();selected=id;view=mode;focusNote=noteId;render()}
 function libraryData(){
  const p=mods.map(m=>({title:m.name,icon:m.icon,source:src[m.source],body:m.body,ref:m.id,kind:'skill',file:m.file||'',lines:m.lines||''}));
@@ -934,7 +935,7 @@ $('jsonfile').onchange=async e=>{
  }catch{tell('Could not load this draft. Check its format and prerequisites.')}
 };
 function applyPlan(){
- const {records,gatesNew,sources,layout,rule}=proposed;policy=rule.p;audit=rule.events;for(let entry of proposed.library)if(!book.some(t=>t.key===entry.key)&&book.length<60)book.push(entry);restoreLayout(layout);moveLog=[];future=[];
+ const {records,gatesNew,sources,layout,rule}=proposed;policy=rule.p;audit=rule.events;for(let entry of proposed.library)if(!book.some(t=>t.key===entry.key)&&book.length<60)book.push(entry);restoreLayout(layout,true);moveLog=[];future=[];
  src.splice(0,src.length,...sources);mods=[...records,...seed.filter(m=>!records.some(n=>m.id===n.id)).map(m=>({...m,after:'',active:false,sample:'Pending'}))];
  gates=gatesNew;seq=Math.max(9,...records.map(m=>Number(m.id.slice(1))));owner=[false,false];rev=[1,1];filter=-1;picked=mods[0].id;sel=-1;origin=-1;page='canvas';$('box').close();render();tell('Draft opened. Evidence and approvals cleared.')
 }
@@ -1070,7 +1071,8 @@ document.onpointerup=e=>{
 };
 document.onpointercancel=()=>{if(press?.moved){graph=press.original;endDrag();render(false)}press=null};
 document.addEventListener('wheel',e=>{if(e.target.closest('#canvas')&&!e.ctrlKey){e.preventDefault();changeZoom(Math.exp(-e.deltaY*.001))}},{passive:false});
-window.onresize=fit;window.onkeydown=e=>{if($('gateDialog').open||$('reviewBox').open)return;
+let narrow=innerWidth<=740;
+window.onresize=()=>{let now=innerWidth<=740;if(now!==narrow){narrow=now;if(now&&sidebar&&page==='canvas'){sidebar=false;render();return}}fit()};window.onkeydown=e=>{if($('gateDialog').open||$('reviewBox').open)return;
  if(e.key==='Enter'&&$('box').open&&$('packname')){e.preventDefault();$('dlg').querySelector('button[data-do]').click();return}if($('box').open||e.target.closest('input,select,textarea'))return;
  if(e.key==='Enter'&&$('box').open&&$('packname')){e.preventDefault();$('dlg').querySelector('button[data-do]').click();return}if(e.key==='Escape'){if($('menu')&&!$('menu').hidden){$('menu').hidden=true;return}if(page==='canvas')resetSelection();else edit=false;render();return}
  if(page!=='canvas')return;
