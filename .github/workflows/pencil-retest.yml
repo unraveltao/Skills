@@ -1,0 +1,178 @@
+name: Pencil study
+on:
+  push:
+    branches: ['preview/ink-module-99']
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            docs/workflow-design
+            skills/ui-design-mix
+      - name: Check the offline HTML in Chrome
+        run: |
+          mkdir sample
+          cp docs/workflow-design/ui-gates.html sample/index.html
+          npm install --ignore-scripts --no-fund --no-audit --fetch-retries=1 fflate@0.8.2 playwright-core@1.55.0 @fontsource-variable/inter@5 @fontsource/caveat@5 lucide-static@0.468.0
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright-core';
+          import {pathToFileURL} from 'node:url';
+          import fs from 'node:fs';
+          const read=f=>fs.readFileSync(f,'utf8'),data=f=>fs.readFileSync(f).toString("base64");
+          let h=read('sample/index.html').replace('INTER_FONT',data('node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2')).replace('NOTE_FONT',data('node_modules/@fontsource/caveat/files/caveat-latin-500-normal.woff2'));
+          const lib={pin:'pin',grip:'grip-vertical',side:'panel-left',trash:'trash-2',search:'search',cursor:'mouse-pointer-2',hand:'hand',down:'chevron-down',note:'pencil-line',undo:'undo-2',redo:'redo-2',grid:'blocks',folder:'folder-open',fit:'scan',import:'file-up',download:'download',lock:'lock-keyhole',open:'lock-keyhole-open',chat:'messages-square',pen:'pencil',doc:'file-text',person:'user-round',diff:'split-square-horizontal',flow:'workflow',play:'play',screen:'panels-top-left',spark:'bot',settings:'sliders-horizontal',reset:'rotate-ccw',eye:'eye',key:'keyboard',layers:'layers',yes:'check',no:'x',back:'arrow-left',next:'arrow-right',alert:'triangle-alert'};
+          const out={};for(const [key,name] of Object.entries(lib)){const p='node_modules/lucide-static/icons/'+name+'.svg'; if(fs.existsSync(p))out[key]=read(p).split(/<svg[^>]*>/)[1].split('</svg>')[0];else console.log('Fallback icon',name)}
+          h=h.replace('/*LUCIDE*/{}',()=>JSON.stringify(out));
+          h=h.replace('/*ZIP_RUNTIME*/',()=>read('node_modules/fflate/umd/index.js')+'\n');
+          fs.writeFileSync('sample/index.html',h);
+          for(const name of ['@fontsource-variable/inter','@fontsource/caveat','lucide-static','fflate']){
+            const dir='node_modules/'+name+'/',license=fs.readdirSync(dir).find(f=>/^LICENSE|^OFL/i.test(f));if(license)fs.copyFileSync(dir+license,'sample/'+name.split('/').at(-1)+'-license.txt');
+          }
+          const dir='docs/workflow-design/';
+          fs.copyFileSync(dir+'study-02/Skill-Composer-Blind-02.html','sample/02-Composer-Blind.html');
+          fs.copyFileSync(dir+'Daywalk-Blind.html','sample/01-Daywalk-Blind.html');
+          fs.writeFileSync('sample/README.txt','先把 ZIP 全部解压。用浏览器打开 index.html 看原版手写批注画布，打开 02-Composer-Blind.html 看第二轮，打开 01-Daywalk-Blind.html 看第一轮。三个文件均可独立离线使用。');
+          for(const name of ['inter','caveat','lucide-static','fflate']){
+           const f='sample/'+name+'-license.txt';if(fs.existsSync(f))h+='\n<!-- '+name+'\n'+read(f).replaceAll('--','- -')+'\n-->';
+          }
+          fs.writeFileSync('sample/index.html',h);
+          const font=data('node_modules/@fontsource/caveat/files/caveat-latin-500-normal.woff2');
+          const src=read(dir+'study-03/study.html'),ink=read('skills/ui-design-mix/assets/pencil.js');
+          if(!src.includes('/*PENCIL_MODULE*/'))throw Error('missing module hook');
+          const selfContained=ink.replace('css.textContent=`',()=>'css.textContent=`@font-face{font-family:Caveat;src:url(data:font/woff2;base64,'+font+') format("woff2");font-weight:500;font-display:swap} ')+ '\n/* '+read('sample/caveat-license.txt').replaceAll('*/','* /')+' */';
+          const ready=src.replace('/*PENCIL_MODULE*/',()=>selfContained);
+          fs.writeFileSync('sample/03-Pencil.html',ready);
+          fs.writeFileSync('sample/README.txt',`请先解压整个压缩包。可直接在浏览器里离线打开以下文件。
+          03-Pencil.html    新会话按原题重新生成的样片。点击手写字，修改后保存。拖入 Keyboard path，点输出端口与 Design approval，再选择 Required。导出 JSON 可以查看 annotations 中的 targetId。草稿仅保留在当前页面。
+          index.html    上一版原画布，含完整工具栏，Export Skill 对应原版。
+          02-Composer-Blind.html    第二轮原稿
+          01-Daywalk-Blind.html    第一轮原稿
+          
+          ui-design-mix/    已组合批注模块的新 Skill。把整个文件夹放进目标项目的 .agents/skills/，新会话显式使用 $ui-design-mix。references/workflow.json 的 styleModule.enabled 只控制风格模块，关掉不影响验收。检查器使用 Python 3.10+。
+          这个压缩包已将字体与授权一起放入组件。复用组件请看 ui-design-mix/references/pencil.md，JS 文件是 assets/pencil.js。独立复用不需要联网，内置 Caveat 西文字体，中文笔迹因设备不同而有差异。审批需要负责人决定。
+          `);
+          fs.cpSync('skills/ui-design-mix','sample/ui-design-mix',{recursive:true});
+          fs.writeFileSync('sample/ui-design-mix/assets/pencil.js',selfContained);
+          JS
+          (cd sample && zip -qr ../review.zip .)
+          unzip -q review.zip -d verified
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright-core';
+          import {pathToFileURL} from 'node:url';
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          const browser=await chromium.launch({channel:'chrome',headless:true});
+          const page=await browser.newPage({viewport:{width:1672,height:955},offline:true});
+          page.setDefaultTimeout(11000);
+          const errors=[];
+          page.on('pageerror',e=>errors.push(e.message));
+          const show=async name=>{await page.goto(pathToFileURL('verified/'+name).href);await page.evaluate(()=>document.fonts.ready);await page.waitForTimeout(400)};
+          await show('index.html');
+          assert(await page.locator('.pencil').first().isVisible());
+          assert(await page.evaluate(()=>document.fonts.check("500 26px Caveat")&&!!window.fflate));
+          console.log('TEST sketch',await page.locator('.pencil').first().innerText());
+          await page.locator('[data-do="packageSkill"]').first().click();
+          await page.locator('#confirmFlow').check();
+          const [bundle]=await Promise.all([page.waitForEvent('download'),page.locator('#downloadSkill').click()]);
+          assert(fs.statSync(await bundle.path()).size>1000);
+          console.log('TEST export',bundle.suggestedFilename());
+          for(const [file,buttons,control] of [['01-Daywalk-Blind.html',['first','second'],'search'],['02-Composer-Blind.html',['a','b'],'library-keyboard']]){
+           await show(file);
+           for(const [i,id] of buttons.entries()){
+            await page.locator('#'+id).click();
+            const frame=page.frameLocator('iframe').nth(i);
+            await frame.getByTestId(control).waitFor({state:'visible'});
+            if(id==='first'||id==='second'){await frame.getByTestId(control).fill('Lake');await page.waitForTimeout(360);assert.equal(await frame.getByTestId('route').count(),1)}
+            else{await frame.getByTestId(control).click();await frame.getByTestId('keyboard-node').waitFor({state:'visible'})}
+            console.log('TEST offline',file,id);
+           }
+          }
+          const target=page.getByTestId.bind(page);
+          const ink=page.locator('.ink-note'),edit=page.locator('.ink-edit textarea'),proto=page.locator('[data-node-id="prototype"]');
+          await page.setViewportSize({width:1440,height:900});await show('03-Pencil.html');
+          const output=(key,val)=>{const str=val.toString('base64');for(let i=0;i<str.length;i+=3200)console.log('DATA_'+key+' '+str.slice(i,i+3200))};
+          const capture=async name=>{await page.mouse.move(1,1);await page.waitForTimeout(360);output(name,await page.screenshot({type:'jpeg',quality:87}))};
+          await capture('after');
+          const inspect=async()=>{
+           const bounds=await ink.boundingBox(),p=await proto.boundingBox();
+           assert(bounds&&p&&bounds.y>=0&&Math.abs(bounds.x+bounds.width/2-p.x-p.width/2)<24,'Target offset');
+           assert(await ink.getAttribute('data-target-id')==='prototype');
+           assert(await page.evaluate(()=>document.fonts.check('500 23px Caveat')));
+           console.log('TEST anchor',bounds,p)
+          };
+          await inspect();
+          const reused=await page.evaluate(()=>{
+           const host=document.createElement('div');host.dataset.nodeId='wireframe-x';host.style.cssText='position:absolute;left:335px;top:315px;width:150px;height:45px';document.body.append(host);
+           const rec={id:'other',targetId:'wireframe-x',type:'comment',text:'Compare states'};
+           const first=PencilNote.mount(host,rec);let start=first.getBoundingClientRect();host.style.left='410px';const end=first.getBoundingClientRect();
+           PencilNote.mount(host,rec);
+           let refused=false;
+           try{PencilNote.mount(host,{...rec,targetId:'wrong'})}catch{refused=true}
+           const ok=Math.abs(end.left-start.left-75)<1&&host.querySelectorAll('.ink-note').length===1&&refused;
+           host.remove();return ok
+          });
+          assert(reused);console.log('TEST handwriting module on new host followed 75px, did not duplicate, rejected mismatch');
+          const old=await ink.innerText();await ink.click();await edit.fill('Draft only');await page.locator('.ink-edit button').first().click();assert.equal(await ink.innerText(),old);
+          await ink.click();await edit.fill('注释 · <b>Try Tab first</b>');await page.locator('.ink-edit button').last().click();assert.equal(await ink.locator('b').count(),0);
+          assert((await ink.textContent()).includes('注释'));
+          const exportDraft=async()=>{
+           const [d]=await Promise.all([page.waitForEvent('download'),target('export').click()]);
+           const state=JSON.parse(fs.readFileSync(await d.path(),'utf8'));assert.equal(state.approved,false);return state
+          };
+          const annotated=await exportDraft();
+          assert(annotated.annotations.some(n=>n.targetId==='prototype'&&n.id==='scope'&&n.text.includes('注释')));
+          console.log('TEST edit, cancel, literal unicode and target in JSON');
+          await ink.click();await edit.fill('Try the Tab key\nbefore approval.');await page.locator('.ink-edit button').last().click();
+          await target('search').fill('keyboard');
+          const rect=await target('canvas').boundingBox();
+          await target('library-keyboard').dragTo(target('canvas'),{targetPosition:{x:Math.round(rect.width*.32),y:Math.round(rect.height*.78)}});
+          await target('keyboard-node').waitFor();await target('search').fill('');
+          const wire=async()=>{await target('keyboard-out').click();await target('gate-design').click()};
+          await wire();assert.equal(await target('mode').inputValue(),'advisory');
+          await target('mode').selectOption('required');await target('blocked').waitFor();
+          await target('mode').evaluate(e=>e.blur());await capture('gate');await inspect();
+          const stopped=await exportDraft();
+          assert(stopped.blockedByKeyboard&&stopped.keyboard.mode==='required'&&stopped.keyboard.added&&stopped.keyboard.connected);
+          assert(stopped.annotations.some(n=>n.targetId==='prototype'&&n.text.includes('Tab key')));
+          await target('gate-delivery').click();await target('gate-design').click();
+          assert.equal(await target('mode').inputValue(),'required');
+          await target('mode').selectOption('advisory');
+          assert(!(await exportDraft()).blockedByKeyboard);
+          await target('reset').click();
+          assert(!(await target('keyboard-node').isVisible()));assert.equal(await ink.innerText(),old);
+          console.log('TEST drag, wire, required and advisory, gate switch, export and reset');
+          await page.setViewportSize({width:1280,height:780});await page.waitForTimeout(300);await inspect();
+          await target('library-keyboard').focus();await page.keyboard.press('Enter');await wire();await target('mode').selectOption('required');await target('blocked').waitFor();
+          console.log('TEST keyboard alternative at 1280');
+          await page.setViewportSize({width:390,height:844});await show('03-Pencil.html');
+          console.log('TEST narrow width',await page.evaluate(()=>document.documentElement.scrollWidth));
+          await target('library-keyboard').click();await wire();await target('mode').selectOption('required');await target('blocked').waitFor();
+          console.log('TEST narrow path');
+          assert.deepEqual(errors,[]);await browser.close();
+          JS
+      - name: Package offline deliverables
+        if: success()
+        run: |
+          python3 - <<'PY'
+          import base64, pathlib, hashlib, subprocess, json
+          pathlib.Path('missing.json').write_text(json.dumps({'gate':1,'revision':'exercise','checks':{}}))
+          gate=subprocess.run(['python3','verified/ui-design-mix/scripts/check.py','missing.json'],capture_output=True,text=True)
+          assert gate.returncode==1 and json.loads(gate.stdout)['approved'] is False and json.loads(gate.stdout)['state']=='blocked'
+          print('TEST No evidence still blocks',gate.stdout.strip())
+          for filename,tag in [('review.zip','zip'),('verified/03-Pencil.html','html')]:
+              data=pathlib.Path(filename).read_bytes()
+              print('DIGEST',tag,len(data),hashlib.sha256(data).hexdigest())
+              s=base64.b64encode(data).decode()
+              for offset in range(0,len(s),3000):print('DATA_'+tag,s[offset:offset+3000])
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Pencil-Review
+          path: sample/
+          retention-days: 30
