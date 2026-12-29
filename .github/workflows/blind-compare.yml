@@ -1,0 +1,31 @@
+name: Blind trial comparison
+on:
+  push:
+    branches: ['trial/skill-use-108']
+    paths: ['trial/round/**','.github/workflows/blind-compare.yml']
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            trial/round
+      - name: Open the offline ballot and exercise each entry
+        working-directory: trial/round
+        run: |
+          mkdir review
+          npm install --ignore-scripts --no-fund --no-audit --fetch-retries=1 playwright-core@1.55.0
+          cp Ring-Blind-01.html review/
+          node check.mjs
+          sha256sum review/Ring-Blind-01.html
+      - uses: actions/upload-artifact@v6
+        with:
+          name: Ring-Blind-01
+          path: trial/round/review/
+          if-no-files-found: error
+          retention-days: 30

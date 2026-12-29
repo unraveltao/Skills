@@ -1,0 +1,10 @@
+{
+  "entries": [
+    "54b890892cca575e2a7dfd0095fa40212df56e42",
+    "9bf6df38e23871bb87d947432393d638e7a6e22a"
+  ],
+  "input": "545e5a4f933b0d3e309302d9cda4f47c0e7f9da3",
+  "artifact": 18139612354,
+  "order": "ascending submission commit id, assigned after both submissions",
+  "independent": true
+}
