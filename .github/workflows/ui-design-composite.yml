@@ -1,0 +1,27 @@
+name: UI Design composite review
+on:
+  push:
+    branches: ['preview/ui-design-composite-01']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          sparse-checkout: trial/ui-design-composite
+      - name: Check browser and offline CLI
+        working-directory: trial/ui-design-composite
+        run: |
+          sudo apt-get install -y --no-install-recommends fonts-noto-cjk || (sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends fonts-noto-cjk)
+          npm install --ignore-scripts --no-fund --no-audit --fetch-retries=1 playwright-core@1.55.0 @fontsource/caveat@5.2.5 @fontsource-variable/inter@5.2.5
+          mkdir out
+          node verify.mjs
+      - uses: actions/upload-artifact@v6
+        with:
+          path: trial/ui-design-composite/out/
+          name: UI-Design-Composite
+          retention-days: 30
