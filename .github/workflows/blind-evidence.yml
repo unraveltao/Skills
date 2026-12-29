@@ -1,0 +1,45 @@
+name: Blind author evidence
+on:
+  push:
+    branches: ['trial/skill-use-108']
+    paths: ['.github/workflows/blind-evidence.yml']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52509238256
+          name: ui-design-headless-review
+          path: incoming
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          path: submitted
+          sparse-checkout: |
+            trial/evidence
+      - name: Inspect only the records supplied by the authors
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+          import json,hashlib,subprocess,sys
+          p=Path('incoming/ui-design.zip')
+          assert hashlib.sha256(p.read_bytes()).hexdigest()=='31d2c98467e7eb137aabad344489025ef88c7a51afa293ff415f69f475277e06'
+          with ZipFile(p) as z: z.extractall('portable')
+          for d in sorted(Path('submitted/trial/evidence').iterdir()):
+              m=d/'manifest.json'
+              if not m.exists():
+                  print(d.name,'No author manifest')
+                  continue
+              result=subprocess.run([sys.executable,'-I','portable/ui-design/scripts/check.py',str(m)],capture_output=True,text=True)
+              print(d.name,result.stdout)
+              report=json.loads(result.stdout)
+              assert not report['approved']
+              assert result.returncode == 1 and report['state']=='blocked'
+          PY

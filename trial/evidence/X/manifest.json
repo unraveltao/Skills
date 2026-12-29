@@ -1,0 +1,42 @@
+{
+  "gate": 1,
+  "revision": "JH-01",
+  "checks": {
+    "m1": {
+      "status": "pass",
+      "revision": "JH-01",
+      "file": "design/DESIGN.md",
+      "sha256": "83f324a5cb10d634f2c44c0548899780f74fddfa5c4886d2373f689e080947b4"
+    },
+    "m2": {
+      "status": "pending",
+      "revision": "JH-01",
+      "file": "artifacts/interaction/state.json",
+      "sha256": "8586f64295da58f106d741a2e802a2453ddd56d15da01d02089d15b7a07671a2"
+    },
+    "m3": {
+      "status": "pending",
+      "revision": "JH-01",
+      "file": "review.md",
+      "sha256": "d6f2c1da87d796b55f867bb28acd0095e209291be346e2e5cca29519136eec2c"
+    },
+    "m4": {
+      "status": "pending",
+      "revision": "JH-01",
+      "file": "review.md",
+      "sha256": "d6f2c1da87d796b55f867bb28acd0095e209291be346e2e5cca29519136eec2c"
+    },
+    "mix5": {
+      "status": "pending",
+      "revision": "JH-01",
+      "file": "review.md",
+      "sha256": "d6f2c1da87d796b55f867bb28acd0095e209291be346e2e5cca29519136eec2c"
+    },
+    "mix7": {
+      "status": "pending",
+      "revision": "JH-01",
+      "file": "review.md",
+      "sha256": "d6f2c1da87d796b55f867bb28acd0095e209291be346e2e5cca29519136eec2c"
+    }
+  }
+}

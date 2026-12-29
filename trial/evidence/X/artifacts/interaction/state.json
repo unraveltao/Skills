@@ -1,0 +1,98 @@
+[
+  {
+    "step": "初始",
+    "state": "idle",
+    "rev": 0,
+    "verified": -1,
+    "first": true,
+    "a": "苍鹭 Pro",
+    "b": "山雀 Mini",
+    "blocked": true,
+    "focus": "",
+    "label": "待检查连接"
+  },
+  {
+    "step": "检查中交换，强制执行旧回调",
+    "state": "idle",
+    "rev": 1,
+    "verified": -1,
+    "first": true,
+    "a": "山雀 Mini",
+    "b": "苍鹭 Pro",
+    "blocked": true,
+    "focus": "swap",
+    "label": "已交换，旧检查已取消"
+  },
+  {
+    "step": "首次完整检查",
+    "state": "error",
+    "rev": 1,
+    "verified": -1,
+    "first": false,
+    "a": "山雀 Mini",
+    "b": "苍鹭 Pro",
+    "blocked": true,
+    "focus": "check",
+    "label": "连接超时"
+  },
+  {
+    "step": "重试",
+    "state": "ok",
+    "rev": 1,
+    "verified": 1,
+    "first": false,
+    "a": "山雀 Mini",
+    "b": "苍鹭 Pro",
+    "blocked": false,
+    "focus": "check",
+    "label": "连接检查通过"
+  },
+  {
+    "step": "试开",
+    "state": "play",
+    "rev": 1,
+    "verified": 1,
+    "first": false,
+    "a": "山雀 Mini",
+    "b": "苍鹭 Pro",
+    "blocked": true,
+    "focus": "back",
+    "label": "模拟回合结束"
+  },
+  {
+    "step": "返回",
+    "state": "ok",
+    "rev": 1,
+    "verified": 1,
+    "first": false,
+    "a": "山雀 Mini",
+    "b": "苍鹭 Pro",
+    "blocked": false,
+    "focus": "swap",
+    "label": "连接检查通过"
+  },
+  {
+    "step": "重查时交换两次，强制执行旧成功回调并尝试试开",
+    "state": "idle",
+    "rev": 3,
+    "verified": -1,
+    "first": false,
+    "a": "山雀 Mini",
+    "b": "苍鹭 Pro",
+    "blocked": true,
+    "focus": "swap",
+    "label": "已交换，请重新检查"
+  },
+  {
+    "step": "通过后交换",
+    "state": "idle",
+    "rev": 4,
+    "verified": -1,
+    "first": false,
+    "a": "苍鹭 Pro",
+    "b": "山雀 Mini",
+    "blocked": true,
+    "focus": "swap",
+    "label": "已交换，请重新检查"
+  }
+]
