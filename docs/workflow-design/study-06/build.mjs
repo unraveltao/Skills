@@ -3,6 +3,7 @@ import '../study-05/build.mjs';
 const read=p=>fs.readFileSync(new URL(p,import.meta.url),'utf8');
 let html=fs.readFileSync('sample/index.html','utf8');
 const edits=[
+  ["page==='canvas'?canvas():library();","page==='canvas'?canvas():library();attachSteppers();"],
   ["function resetSelection(){","function resetSelection(){loopOpen=false;loopSelect=false;"],
   ["function render(fitNow=true){","function render(fitNow=true){loopSync();"],
   ["canvas&&(sel>=0||selected)","canvas&&(sel>=0||selected||loopOpen)"],
@@ -28,5 +29,5 @@ const edits=[
   ["<div id=\"bucket\">'+listPieces()","'+(graph.loop&&!insideSkill?'<div class=\"loopShortcut\">'+btn('loopShow',ic('repeat',16)+' Iteration 01 '+ic('next',14),'loopBar')+'</div>':'')+'<div id=\"bucket\">'+listPieces()"]
 ];
 for(const [a,b] of edits){if(!html.includes(a))throw Error('Base canvas changed at '+a);html=html.replace(a,()=>b)}
-html=html.replace('</style>',()=>read('iteration.css')+'</style>').replace('labInit();initIteration();render()',()=>read('iteration.js')+'\nlabInit();initIteration();render()');
+html=html.replace('</style>',()=>read('iteration.css')+read('number.css')+'</style>').replace('labInit();initIteration();render()',()=>read('number.js')+'\n'+read('iteration.js')+'\nlabInit();initIteration();render()');
 fs.writeFileSync('sample/index.html',html);
