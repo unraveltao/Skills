@@ -40,7 +40,7 @@ jobs:
           fs.writeFileSync('sample/index.html',h);
           fs.writeFileSync('sample/README.txt',`先解压，用浏览器打开 index.html。第一版画布已导入 lab.create.json。初始视图对准两道审批之间的流程，点底部 Fit all 查看完整工作流。
           点 Unravel Lab 修改参数。Reconnect 仅断开此节点的连线。点 Build 右端圆点再点 Lab 左端，然后从 Lab 接到 UI tests。也可在右侧点 Choose source / Choose destination。Preview data 显示实际绑定。
-          左下角 Import component → Open JSON 选择 lab.create.json。可修改 parameters 后 Import to library，从左边拖入新实例。原节点保留旧版。用 Definition → Save JSON 保存模板，左上菜单 Export JSON 保存草稿，Open JSON 恢复。刷新会重置未保存的编辑。
+          左下角 Import component → Open JSON 选择 lab.timeout.json，然后点 Import to library，从左边拖入新实例。新节点会多出 Timeout (s)，默认 90 秒。原节点保留旧版。lab.create.json 是最初的五项配置。用 Definition → Save JSON 保存模板，左上菜单 Export JSON 保存草稿，Open JSON 恢复。刷新会重置未保存的编辑。
           样片只定义一进一出。新增字段支持 integer、select、boolean、text，图标从内置集合中选。样片不会创建环境、执行测试或连接真实服务。输入 build-ref、输出 environment-id 与资源选项均为提案。审批状态不随导出转移。`);
           JS
           (cd sample && zip -qr ../review.zip .)
@@ -64,7 +64,7 @@ jobs:
           await click('labDef');await snap('definition');await page.locator('#dismiss').click();
           await page.locator('#lab-cpu').fill('12');await page.locator('#lab-cpu').blur();assert.equal(await page.locator('#lab-cpu').inputValue(),'2');
           await page.locator('#lab-cpu').fill('4');await page.locator('#lab-cpu').blur();await page.locator('#lab-memory').selectOption({label:'4 GiB'});
-          await click('labRewire');await click('out:node-lab');await click('in:node-review');assert.match(await page.locator('#toast').textContent(),/Cannot connect/);
+          assert.equal(await page.locator('#w-node-lab .nlabel small').innerText(),'4 CPU · 4 GiB');await click('labRewire');await click('out:node-lab');await click('in:node-review');assert.match(await page.locator('#toast').textContent(),/Cannot connect/);
           await click('packageSkill');assert(!(await page.locator('#box').isVisible()));
           await click('out:node-build');await click('in:node-lab');await click('out:node-lab');await click('in:node-tests');
           await click('labData');const data=JSON.parse(await page.locator('#dlg pre').textContent());assert.equal(data.settings.cpu,4);assert.equal(data.settings.memory,'4 GiB');assert.equal(data.bindings.length,2);
@@ -79,10 +79,9 @@ jobs:
           await click('labOpen');await page.locator('#labFile').setInputFiles('sample/lab.create.json');await page.waitForTimeout(150);
           const original=JSON.parse(await page.locator('#labText').inputValue());
           await page.locator('#labText').fill(JSON.stringify({...original,script:'not allowed'}));await click('labImport');assert(await page.locator('#box').isVisible());
-          original.parameters.push({key:'timeout',label:'Timeout (s)',type:'integer',min:1,max:600,default:90});
-          await page.locator('#labText').fill(JSON.stringify(original,null,2));await click('labImport');await page.locator('.piece.component').first().click();
+          await page.locator('#labFile').setInputFiles('sample/lab.timeout.json');await page.waitForFunction(()=>document.querySelector('#labStatus').textContent.includes('6 controls'));await click('labImport');await page.locator('.piece.component').first().click();
           assert.equal(await page.locator('[data-par]').count(),6);assert.equal(await page.locator('#lab-timeout').inputValue(),'90');
-          await click('node:node-lab');assert.equal(await page.locator('[data-par]').count(),5);console.log('TEST JSON import, reject script, sixth dynamic field, pinned instance');
+          await snap('expanded');await click('node:node-lab');assert.equal(await page.locator('[data-par]').count(),5);console.log('TEST JSON import, reject script, sixth dynamic field, pinned instance');
           await page.setViewportSize({width:1280,height:780});await page.waitForTimeout(350);
           assert(await page.locator('#lab-memory').isVisible());assert.deepEqual(errors,[]);await browser.close();
           JS
@@ -91,7 +90,7 @@ jobs:
         run: |
           python3 - <<'PY'
           import base64, pathlib, hashlib
-          for filename,tag in [('review.zip','zip'),('canvas.jpg','canvas'),('definition.jpg','definition')]:
+          for filename,tag in [('review.zip','zip'),('canvas.jpg','canvas'),('expanded.jpg','expanded')]:
               data=pathlib.Path(filename).read_bytes()
               print('DIGEST',tag,len(data),hashlib.sha256(data).hexdigest())
               s=base64.b64encode(data).decode()
