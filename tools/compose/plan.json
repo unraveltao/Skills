@@ -1,0 +1,86 @@
+{
+  "select": [
+    "mix5",
+    "mix7"
+  ],
+  "edges": [
+    [
+      "node-brief",
+      "node-wireframe"
+    ],
+    [
+      "node-questions",
+      "node-wireframe"
+    ],
+    [
+      "node-wireframe",
+      "node-prototype"
+    ],
+    [
+      "node-wireframe",
+      "node-spec"
+    ],
+    [
+      "node-prototype",
+      "g1"
+    ],
+    [
+      "node-spec",
+      "g1"
+    ],
+    [
+      "g1",
+      "node-build"
+    ],
+    [
+      "node-build",
+      "node-tests"
+    ],
+    [
+      "node-build",
+      "node-compare"
+    ],
+    [
+      "node-build",
+      "node-review"
+    ],
+    [
+      "node-tests",
+      "g2"
+    ],
+    [
+      "node-compare",
+      "g2"
+    ],
+    [
+      "node-review",
+      "g2"
+    ],
+    [
+      "g2",
+      "node-release"
+    ],
+    [
+      "node-wireframe",
+      "node-keyboard"
+    ],
+    [
+      "node-keyboard",
+      "g1"
+    ],
+    [
+      "node-build",
+      "node-recovery"
+    ],
+    [
+      "node-recovery",
+      "g2"
+    ]
+  ],
+  "notes": {
+    "node-wireframe": "Swap the models and versions only. Keep tools attached to each seat."
+  },
+  "locks": [
+    "node-wireframe"
+  ]
+}
