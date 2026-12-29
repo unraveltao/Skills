@@ -1,7 +1,7 @@
 /* Optional sheet profiles for Skill Composer. Scope by setting data-sheet on <html>. */
 :root:is([data-sheet=margin],[data-sheet=plot]){
  --ink:#322f29;--surface:#fffdf7;--muted:#746c61;--line:#dbd5c8;--blue:#97432b;--wash:#f2e6d9;--hair:#c7bead;--wire:#988c79;--radius:5px;--draft:#faf7ef;--accent:#ac492b;--ink-pencil:#355885;--float:0 2px 2px #4a342108,0 4px 12px #4a342108;color:var(--ink);font-family:Inter,system-ui,sans-serif}
-:root[data-sheet=plot]{--ink:#18373b;--surface:#fdfffd;--muted:#4e6a6a;--line:#c3d5d1;--blue:#006e69;--wash:#d9efea;--hair:#91b0ae;--wire:#5f8787;--radius:2px;--draft:#f2f8f6;--accent:#00716a;--ink-pencil:#8d4b25;--float:none}
+:root[data-sheet=plot]{--ink:#18373b;--surface:#fdfffd;--muted:#4e6a6a;--line:#c3d5d1;--blue:#006e69;--wash:#d9efea;--hair:#91b0ae;--wire:#5f8787;--radius:2px;--draft:#f2f8f6;--accent:#00716a;--ink-pencil:#345995;--float:none}
 [data-sheet=margin] body{background:radial-gradient(circle,#cec3ae99 .8px,transparent .95px) 0 0/21px 21px,var(--draft)}
 [data-sheet=plot] body{background:linear-gradient(#80aeaa2b 1px,transparent 1px) 0 0/100px 100px,linear-gradient(90deg,#80aeaa2b 1px,transparent 1px) 0 0/100px 100px,linear-gradient(#80aeaa1a 1px,transparent 1px) 0 0/20px 20px,linear-gradient(90deg,#80aeaa1a 1px,transparent 1px) 0 0/20px 20px,var(--draft)}
 :is([data-sheet=margin],[data-sheet=plot]){
@@ -75,3 +75,6 @@
  & article:before{content:"";position:absolute;height:3px;width:58px;left:-1px;top:-2px;background:var(--accent)}
 }
 @media(max-width:500px){[data-sheet=margin] .title h1{font-size:18px}[data-sheet=margin] .gate span{font-size:16px}[data-sheet=plot] .title svg{display:none}}
+
+/* One pen for both the annotation and its arrow. */
+html[data-sheet] .node .ink-note svg{color:inherit}
