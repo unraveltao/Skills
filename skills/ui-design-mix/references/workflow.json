@@ -516,5 +516,13 @@
     }
   ],
   "externalTools": "Notion, Figma, GitHub and Actions are optional integrations. Use files, SVG, HTML and local tests when appropriate. Require separate authorization for external writes. Never fabricate an independent review.",
-  "sourceRevision": "132a8e15648611970bfd1d45bb49b2ee05eaa375"
+  "sourceRevision": "132a8e15648611970bfd1d45bb49b2ee05eaa375",
+  "styleModule": {
+    "id": "pencil",
+    "version": 1,
+    "guide": "references/pencil.md",
+    "component": "assets/pencil.js",
+    "enabled": true,
+    "advisory": true
+  }
 }
