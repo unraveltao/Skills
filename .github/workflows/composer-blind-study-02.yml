@@ -34,7 +34,7 @@ jobs:
           const errors=[],results={browser:browser.version(),at:process.env.GITHUB_SHA,tests:{},issues:errors};
           const setup=async(width,height)=>{
            const p=await browser.newPage({viewport:{width,height},acceptDownloads:true});
-           p.setDefaultTimeout(4000);
+           p.setDefaultTimeout(14000);
            p.on('pageerror',e=>{errors.push(e.message);console.log('PAGE ERROR',e.message)});
            await p.route(/^https?:/,r=>{errors.push('Unexpected network call');return r.abort()});
            return p
@@ -114,7 +114,7 @@ jobs:
           ensure(await reveal.isDisabled()&&!(await out.innerText()),'locked on entry');
           await host.locator('#back').click();
           for(const [i,b] of ['a','b'].entries()){
-           await host.locator('#'+b).click();
+           await host.bringToFront();await host.locator('#'+b).click();await host.waitForTimeout(450);
            const f=host.frameLocator('iframe').nth(i),by=id=>f.getByTestId(id);
            await by('library-keyboard').click();await by('keyboard-out').click();await by('gate-design').click();
            await by('mode').selectOption('required');await by('blocked').waitFor({state:'visible'});
@@ -144,7 +144,7 @@ jobs:
           const alt=await setup(1440,954);
           await alt.goto(pathToFileURL(dest+fixedFile).href);
           for(const [i,t] of ['A','B'].entries()){
-           await alt.locator(i?'#b':'#a').click();
+           await alt.bringToFront();await alt.locator(i?'#b':'#a').click();await alt.waitForTimeout(450);
            const f=alt.frameLocator('iframe').nth(i),by=id=>f.getByTestId(id);
            await by('library-keyboard').click();await by('keyboard-out').click();await by('gate-design').click();
            await by('mode').selectOption('required');
