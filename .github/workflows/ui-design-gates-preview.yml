@@ -1,7 +1,7 @@
 name: UI Design gate preview
 on:
   push:
-    branches: ['preview/skill-updates-99']
+    branches: ['preview/gate-review-99']
 permissions:
   contents: read
 jobs:
@@ -161,20 +161,20 @@ jobs:
           fs.writeFileSync('sample/Review-updates.html',reviewPage);
           await page.goto(pathToFileURL('sample/Review-updates.html').href);await page.evaluate(()=>document.fonts.ready);
           check(await page.evaluate(()=>changedCopies().length===2&&changedCopies().filter(b=>delta(b).some(v=>v.conflict)).length===1),'same origin yields one conflict only on the customized copy');
-          await snap('notice');await click('updates');
+          await click('updates');
           check(await page.evaluate(id=>review.b.id===id&&review.items.length===3&&review.items[0].old.title==='Prototype'&&review.items[0].mine.title==='Mobile UI'&&review.items[0].n.title==='Responsive UI'&&$('reviewApply').disabled,second),'three-way comparison is correct, no implicit decisions');
           const before=await page.evaluate(()=>JSON.stringify(graph));
-          await click('toggle:1');await click('toggle:2');await click('focusChange:0');await snap('conflict');
+          await click('toggle:1');await click('toggle:2');await click('focusChange:0');
           await click('choose:mine');await click('dismissReview');
           check(await page.evaluate(()=>JSON.stringify(graph))===before,'cancel leaves original graph intact');
-          await click('updates:'+second);await click('toggle:1');await snap('diff');await click('applyUpdate');
+          await click('updates:'+second);await click('toggle:1');await click('applyUpdate');
           check(await page.evaluate(id=>{let b=block(id);return b.skillFlow.blocks.some(n=>n.title==='DESIGN.md'&&n.body.includes('loading'))&&delta(b).length===2&&delta(b)[0].conflict&&b.source==='4 steps'},second),'apply one safe field with conflict and branch left pending');
           await click('rollBack');check(await page.evaluate(()=>JSON.stringify(graph))===before,'one-click undo restores exact pre-update graph');
-          await click('updates');await click('toggle:2');await snap('branch');await click('toggle:1');await click('focusChange:0');await click('choose:custom');
+          await click('updates');await click('toggle:2');await click('toggle:1');await click('focusChange:0');await click('choose:custom');
           check(await l('applyUpdate').isDisabled(),'empty custom resolution blocks apply');
-          await page.fill('#customValue','Mobile-first UI');await snap('custom');await click('applyUpdate');
+          await page.fill('#customValue','Mobile-first UI');await click('applyUpdate');
           check(await page.evaluate(([a,b])=>{let f=block(b).skillFlow;return !delta(block(b)).length&&delta(block(a)).length===3&&block(b).source==='5 steps'&&f.blocks.some(n=>n.title==='Mobile-first UI')&&f.blocks.some(n=>n.title==='Keyboard path')&&f.notes[0].targetId===f.blocks.find(n=>n.title==='Wireframe').id&&f.links.length===9&&book.find(t=>t.key===block(a).key).skillFlow.blocks.length===5},[pid,second]),'new step and custom title preserve local branches, notes, template and sibling');
-          await snap('applied');await click('ack');await l('node:'+second).dblclick();await page.waitForFunction(()=>!!insideSkill);await snap('result');
+          await click('ack');await l('node:'+second).dblclick();await page.waitForFunction(()=>!!insideSkill);
           await click('finish');await click('export');
           const [d5]=await Promise.all([page.waitForEvent('download'),click('save')]);fs.copyFileSync(await d5.path(),'sample/Reviewed.workflow.json');
           await page.reload();await page.locator('#jsonfile').setInputFiles(await d5.path());await click('restore');
@@ -192,12 +192,60 @@ jobs:
           check(await page.evaluate(()=>graph.release.base.blocks[0].title==='Wireframe'),'mismatched ancestor is rejected');
           await page.setViewportSize({width:390,height:844});await click('updates');await click('toggle:1');await click('applyUpdate');
           check(await page.evaluate(()=>!$('reviewBox').open),'mobile review works');
+          await page.setViewportSize({width:1672,height:955});
+          const gated={...release,gateChange:{gate:'g2',validator:'m6',from:'group',match:'all',to:'soft'}};
+          fs.writeFileSync('sample/Gate-update.json',JSON.stringify(gated,null,2));
+          const reviewGate=h.replace('const demoSeed=null;',()=> 'const demoSeed='+JSON.stringify({...seed,release:gated}).replaceAll('<','\\u003c')+';');
+          fs.writeFileSync('sample/Review-gates.html',reviewGate);
+          const freshGate=async()=>{await page.goto(pathToFileURL('sample/Review-gates.html').href);await page.evaluate(()=>document.fonts.ready)};
+          await freshGate();
+          check(await page.evaluate(()=>policyValid()&&items(0).length===4&&get('m6').kind==='group'&&policyAction()==='pending'),'gate proposal loads separately from the three normal changes');
+          await snap('gates');
+          await click('updates');await click('toggle:1');await click('toggle:2');await snap('separate');await click('applyUpdate');
+          check(await page.evaluate(()=>get('m6').kind==='group'&&audit.length===0&&policyAction()==='pending'),'Apply selected leaves the gate rule untouched');
+          await click('ack');await click('policy');
+          await snap('impact');
+          check(await page.evaluate(()=>{const [a,b]=comparison('Fail',false);return a.fail&&!a.ready&&b.ready&&!b.ok&&b.state==='Needs owner'}),'screenshot failure becomes eligible but still needs owner');
+          await click('sign');await snap('signed');
+          check(await page.evaluate(()=>signed&&comparison('Fail',signed)[1].ok&&!comparison('Fail',signed)[0].ok&&!owner.some(Boolean)),'same failure only passes the weaker gate with simulated sign-off');
+          await click('trial:Pass');check(await page.evaluate(()=>trial==='Pass'&&comparison(trial,signed).every(z=>z.ok)),'passing fixture clears both with sign-off');
+          await click('trial:Pending');check(await page.evaluate(()=>trial==='Pending'&&!comparison(trial,true)[0].ok&&comparison(trial,true)[1].ok),'pending comparison can be skipped in proposal');
+          await click('later');check(await page.evaluate(()=>!audit.length&&get('m6').kind==='group'),'deferral preserves requirement');
+          await click('gate:1');await page.locator('aside .gateCallout').click();await click('keepRule');
+          check(await page.evaluate(()=>audit[0].action==='keep'&&get('m6').kind==='group'),'keeping required is recorded separately');
+          await click('later');await click('close');await click('policy');await click('impact');await click('consider');
+          check(await l('approveDown').isDisabled(),'downgrade is disabled by default');
+          await page.locator('#consent').check();await click('later');
+          check(await page.evaluate(()=>audit.length===1&&get('m6').kind==='group'),'confirmation cancellation is non-mutating');
+          await freshGate();await click('gate:0');await click('sim');await click('approve');await click('nextgate');
+          check(await page.evaluate(()=>result(0).ok&&result(1).fail&&!result(1).ready),'actual delivery simulation blocks original sample');
+          await click('close');await click('policy');await click('consider');
+          await page.fill('#why','Visual review will be handled by the release owner for this demo.');await snap('confirm');
+          await page.locator('#consent').check();await click('approveDown');
+          check(await page.evaluate(()=>result(0).ok&&!owner[1]&&get('m6').kind==='soft'&&items(1).every(m=>m.sample==='Pending')&&audit[0].action==='accept'&&!result(1).ok),'downgrade clears delivery evidence without approving delivery or changing gate one');
+          await snap('decision');await click('inspectGate');await click('sim');
+          await select('test:m5','Pass');await select('test:m7','Pass');await select('test:m6','Fail');
+          check(await page.evaluate(()=>result(1).ready&&!result(1).ok),'retested build needs owner after advisory failure');
+          await click('approve');check(await page.evaluate(()=>result(1).ok),'owner can sign off only after remaining required checks');
+          await click('close');await click('export');
+          const [export6]=await Promise.all([page.waitForEvent('download'),click('save')]);
+          const six=JSON.parse(fs.readFileSync(await export6.path()));
+          check(six.gateDecisions.length===1&&six.gates[1].advisory.includes('m6')&&!six.gates[1].group.ids.includes('m6'),'export includes decision and consistent advisory IDs');
+          await page.reload();await page.locator('#jsonfile').setInputFiles(await export6.path());await click('restore');
+          check(await page.evaluate(()=>accepted()&&!owner.some(Boolean)&&audit[0].note.includes('release owner')&&get('m6').kind==='soft'),'reopening preserves note and policy but no approvals');
+          await click('policy');await click('restoreRule');
+          check(await page.evaluate(()=>get('m6').kind==='group'&&audit.length===2&&!accepted()&&items(1).every(m=>m.sample==='Pending')),'restoration reinstates mandatory comparison and records a second decision');
+          await page.goto(pathToFileURL('sample/Design-kit.html').href);await page.locator('#releaseFile').setInputFiles('sample/Gate-update.json');await page.waitForFunction(()=>!!policy);
+          check(await page.evaluate(()=>policyValid()&&!accepted()),'manual import does not silently apply a downgrade');
+          await page.setViewportSize({width:390,height:844});await page.locator('.ruleHint').click();await click('consider');
+          check(await page.evaluate(()=>$('gateDialog').scrollWidth<=$('gateDialog').clientWidth+1&&$('approveDown').disabled),'mobile confirmation stays in bounds');
+          await page.keyboard.press('Escape');check(await page.evaluate(()=>!$('gateDialog').open&&!accepted()),'escape cancels on mobile');
           check(!errors.length,'no browser exceptions');
           await browser.close();
           JS
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: UI-Design-Updates
+          name: UI-Design-Gate-Review
           path: sample/
           retention-days: 30
