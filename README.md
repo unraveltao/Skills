@@ -1,7 +1,7 @@
 <div align="center">
   <img src="web/public/brand-mark.svg" alt="" width="84">
   <h1>Unravel Skills</h1>
-  <p><strong>Pick a Skill for the task at hand.</strong></p>
+  <p><strong>Break Down Experience. Reuse Capabilities.</strong></p>
   <p>Install a reusable workflow for development, learning, planning, or everyday utilities.</p>
   <p>
     <a href="https://unraveltao.github.io/Skills/skills/"><img src="https://img.shields.io/badge/Browse-Unravel_Skills-6D28D9?style=flat-square" alt="Browse Unravel Skills"></a>
