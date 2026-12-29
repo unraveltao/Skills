@@ -19,7 +19,7 @@ jobs:
         run: |
           mkdir sample
           cp docs/workflow-design/ui-gates.html sample/index.html
-          npm install --ignore-scripts --no-fund --no-audit --fetch-retries=1 fflate@0.8.2 @openai/codex@latest playwright-core@1.55.0 @fontsource-variable/inter@5 @fontsource/caveat@5 lucide-static@0.468.0
+          npm install --ignore-scripts --no-fund --no-audit --fetch-retries=1 fflate@0.8.2 @openai/codex@0.180.0 playwright-core@1.55.0 @fontsource-variable/inter@5 @fontsource/caveat@5 lucide-static@0.468.0
           node --input-type=module <<'JS'
           import {chromium} from 'playwright-core';
           import {pathToFileURL} from 'node:url';
@@ -59,7 +59,47 @@ jobs:
           await click('packageSkill');check(await page.evaluate(()=>!$('box').open),'no downgrade during export');
           await page.reload();await page.evaluate(()=>{graph.links=graph.links.filter(e=>e.to!=='node-recovery')});
           await click('packageSkill');check(await page.evaluate(()=>!$('box').open),'disconnected recovery step blocks export');
+          for(const file of ['challenge.html','DESIGN.md'])fs.copyFileSync('docs/workflow-design/examples/'+file,'sample/'+file);
+          const traces=[],assertD=(ok,name)=>{check(ok,name);traces.push(name)};
+          const elem=id=>page.locator('#'+id),key=k=>page.keyboard.press(k);
+          const state=async s=>page.waitForSelector('#status[data-state="'+s+'"]');
+          const focus=async id=>assertD(await page.evaluate(id=>document.activeElement.id===id&&document.activeElement.matches(':focus-visible')&&getComputedStyle(document.activeElement).outlineStyle!=='none',id),'keyboard focus visible on '+id);
+          const values=async()=>page.evaluate(()=>Array.from(document.querySelectorAll('select'),e=>e.value).join('|'));
+          const chips=async()=>page.evaluate(()=>[...document.querySelectorAll('.chips')].map(e=>e.textContent.trim()).join('|'));
+          const locked=async()=>elem('start').isDisabled();
+          await page.goto(pathToFileURL('sample/challenge.html').href);
+          await page.evaluate(()=>document.fonts.ready);
+          await snap('challenge');
+          const before=await values(),toolset=await chips();
+          assertD(before==='Vega Pro|v3.1|Lyra Mini|v2.4'&&/Python.*Terminal.*\|.*Web search/s.test(toolset)&&await locked(),'D1 first frame has asymmetric tools and locked Start');
+          await page.setViewportSize({width:1366,height:850});
+          await snap('baseline-candidate',false);
+          await page.setViewportSize({width:1672,height:955});
+          await key('Tab');await focus('swap');await key('Enter');
+          const after=await values();
+          assertD(after==='Lyra Mini|v2.4|Vega Pro|v3.1'&&await chips()===toolset&&await locked(),'swap moves only models and versions');
+          for (const i of ['m0','v0','m1','v1','check']){await key('Tab');await focus(i)}
+          await key('Enter');await state('busy');await focus('check');
+          await state('error');await focus('check');
+          assertD(await values()===after&&await chips()===toolset&&await locked()&&await elem('check').innerText()==='Retry check','timeout retains configuration and blocks start');
+          await snap('retry');
+          await key('Enter');await state('ready');await key('Tab');await focus('start');
+          assertD(!(await locked())&&await values()===after,'retry unlocks unchanged setup');
+          await snap('ready',false);
+          await key('Enter');await state('live');await focus('back');await key('Enter');await focus('swap');
+          await elem('check').click();await state('ready');await elem('swap').click();
+          assertD(await values()===before&&await chips()===toolset&&await locked(),'swap after success invalidates the result and restores both seats');
+          await elem('check').click();await state('busy');await elem('swap').click();await page.waitForTimeout(1650);
+          assertD((await elem('status').getAttribute('data-state'))==='idle'&&await locked()&&await values()===after,'a successful stale response cannot unlock a swapped setup');
+          await elem('check').click();await state('ready');await elem('v0').selectOption('v2.2');assertD(await locked(),'version changes invalidate success');
+          await elem('m0').selectOption('Vega Pro');assertD(await elem('swap').isDisabled()&&await elem('check').isDisabled()&&await locked(),'duplicate models are rejected in D1');
+          await elem('m0').selectOption('');assertD(await elem('swap').isDisabled()&&await elem('check').isDisabled()&&await locked(),'an empty seat cannot start');
+          await elem('m0').selectOption('Orion Reasoning');
+          await page.setViewportSize({width:390,height:844});
+          assertD(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&document.querySelectorAll('article')[1].offsetTop>document.querySelectorAll('article')[0].offsetTop),'390px layout stacks without page overflow');
+          await page.screenshot({path:'sample/mobile.png',fullPage:true});
           check(!errors.length,'no browser exceptions');
+          fs.writeFileSync('sample/interaction.json',JSON.stringify({revision:'D1',mode:'offline demo',browser:browser.version(),before,after,toolset,passed:traces},null,2));
           await browser.close();
           JS
       - name: Validate isolated export with Codex and the evidence checker
@@ -82,6 +122,32 @@ jobs:
                   z.extractall(place)
               print("CHECK ZIP equals all four tracked files byte for byte")
               base=place/'ui-design'
+              sample=Path('sample')
+              shutil.copytree(base,sample/'ui-design')
+              def realfile(name):
+                  return dict(file=name,revision='D1',status='pass',sha256=hashlib.sha256((sample/name).read_bytes()).hexdigest())
+              real=dict(gate=1,revision='D1',checks={k:realfile(n) for k,n in [('m1','DESIGN.md'),('m2','challenge.html'),('m3','interaction.json')]})
+              report_path=sample/'manifest.json'
+              report_path.write_text(json.dumps(real,indent=2))
+              result=json.loads(subprocess.check_output([sys.executable,str(sample/'ui-design/scripts/check.py'),str(report_path)],text=True))
+              assert result['approved'] is False and result['state']=='ready_for_owner_review' and result['advisory']==['m4']
+              print('CHECK D1 actual evidence', result)
+              (sample/'gate-01.json').write_text(json.dumps(result,indent=2))
+              (sample/'START-HERE.txt').write_text("""UI Design / A
+          Open index.html to review the flow. Its Simulate button has no authority.
+          Open challenge.html to try Split D1. Swap models, check network, retry, start.
+          The network and models are simulated. DESIGN.md captures pre-test expectations.
+          See interaction.json and gate-01.json for the later prototype run. No owner sign-off.
+          The candidate screenshot is unapproved. evidence-tests.json is synthetic.
+          
+          Copy ui-design/ to .agents/skills/ inside the target project, or extract ui-design.zip there.
+          Open a new Codex session in that project and ask
+          $ui-design Design a keyboard-operable challenge setup. Stop at design review.
+          
+          From this folder run python ui-design/scripts/check.py manifest.json (Python 3.10+).
+          This checks the local evidence files, not the identity of the author or approver.
+          The minimal skill needs no cloud credentials. Connect external tools only as needed.
+          """)
               plan=json.loads((base/'references/workflow.json').read_text())
               manifest=tmp/'manifest.json'
               def evidence(key,rev):
