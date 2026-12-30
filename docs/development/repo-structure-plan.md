@@ -1,5 +1,7 @@
 # Repository Structure Plan
 
+> **Historical plan.** This page records earlier proposals. The Astro site, CI and shared catalog inputs now exist. For current paths and behavior, see [Architecture](../concepts/architecture.md) and [Installation](../getting-started/installation.md).
+
 ## Confirmed direction
 
 - The repository is personally maintained, publicly presented, and intended for independent Skill distribution.

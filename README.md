@@ -10,6 +10,8 @@
   </p>
 </div>
 
+[Documentation](docs/introduction.md) · [Save to Library](docs/guides/library.md) · [Build a workflow](docs/guides/compose.md) · [Workflow CLI](docs/compose/cli.md) · [Architecture](docs/concepts/architecture.md)
+
 ## Try the workspace locally
 
 This branch previews the new workspace. The catalog and guide badges link to the published site.
@@ -65,6 +67,6 @@ Read [AGENTS.md](AGENTS.md) before editing. The site builds its shared collectio
 
 Run the [website checks](web/README.md) before submitting changes. Keep Skill-specific instructions, runtime code, references and tests together so each package works on its own.
 
-[Project docs](https://unraveltao.github.io/Skills/docs/) · [Contributing guide](CONTRIBUTING.md) · [Contributors](CONTRIBUTORS.md)
+[Published docs](https://unraveltao.github.io/Skills/docs/) · [Contributing guide](CONTRIBUTING.md) · [Contributors](CONTRIBUTORS.md)
 
 This repository is licensed under the [MIT License](LICENSE).

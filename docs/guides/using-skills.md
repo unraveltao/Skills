@@ -8,7 +8,7 @@ Choose by the user's goal and the Skill's declared scope. For example, `git-work
 
 ## Read before invoking
 
-Check `SKILL.md` for triggers, workflow and restrictions. If available, consult `README.md`, `references/`, and tests. The [Skill Structure](/Skills/docs/reference/skill-structure/) reference explains these resources.
+Check `SKILL.md` for triggers, workflow and restrictions. If available, consult `README.md`, `references/`, and tests. The [Skill Structure](../reference/skill-structure.md) reference explains these resources.
 
 ## Invoke and validate
 
@@ -20,4 +20,4 @@ Do not interpret Skill instructions as permission for file modifications, system
 
 ## Troubleshooting
 
-If a Skill is not recognized, verify the full installed directory, client configuration, platform requirements, and reload procedure. See [Skill Readiness](/Skills/docs/development/skill-readiness/) for historical validation limits.
+If a Skill is not recognized, verify the full installed directory, client configuration, platform requirements, and reload procedure. See [Skill Readiness](../development/skill-readiness.md) for historical validation limits.

@@ -1,5 +1,5 @@
 import { posts } from './blog'
-import { pages } from './docs'
+import { docPath, pages } from './docs'
 import { skills } from './catalog'
 import { repositories, templates } from './library'
 
@@ -12,5 +12,5 @@ export const searchEntries=[
   ...repositories.map(r=>[r.name,'books','Repository','curated/#'+r.slug,r.sourceUrl+' '+r.description]),
   ['Hello Unravel Skills','book','Article','blog/hello-world/','welcome'],
   ...posts.map(p=>[p.title,'book','Article','blog/'+p.slug+'/',p.seriesTitle+' '+p.summary]),
-  ...pages.map(p=>[p.title,'file','Docs',p.slug==='introduction'?'docs/':'docs/'+p.slug+'/',p.file])
+  ...pages.map(p=>[p.title,'file','Docs',docPath(p),p.file])
 ]

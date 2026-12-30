@@ -1,12 +1,11 @@
 ---
 import Workspace from '../visual/Workspace.astro'
 import Reader from '../visual/Reader.astro'
-import { sections, readDoc, type DocPage } from '../lib/docs'
+import { sections, readDoc, docPath, docSource, type DocPage } from '../lib/docs'
 import { renderMarkdown } from '../lib/markdown'
 import { base } from '../visual/navigation'
 const {page}=Astro.props as {page:DocPage}
-const href=(entry:DocPage)=>base+'docs/'+(entry.slug==='introduction'?'':entry.slug+'/')
-const content=renderMarkdown(readDoc(page),undefined,page.file)
+const content=renderMarkdown(readDoc(page),undefined,page.file,base)
 ---
 <Workspace view="docs" title={page.title}>
   <Reader content={content}>
@@ -14,11 +13,11 @@ const content=renderMarkdown(readDoc(page),undefined,page.file)
     <Fragment slot="directory">
       {sections.map(section=><details open>
         <summary>{section.title}</summary>
-        {section.pages.map(p=><a href={href(p)} aria-current={p.slug===page.slug?'page':undefined}>{p.title}</a>)}
+        {section.pages.map(p=><a href={base+docPath(p)} aria-current={p.slug===page.slug?'page':undefined}>{p.title}</a>)}
       </details>)}
     </Fragment>
     <div class="reader-links" slot="after">
-      <a href={'https://github.com/unraveltao/Skills/blob/main/docs/'+page.file} target="_blank" rel="noopener noreferrer">Read Markdown source ↗</a>
+      <a href={docSource(page.file)} target="_blank" rel="noopener noreferrer">Read Markdown source ↗</a>
     </div>
   </Reader>
 </Workspace>

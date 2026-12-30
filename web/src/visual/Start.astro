@@ -1,5 +1,5 @@
 ---
-import { ico, gh } from './brand'
+import { ico } from './brand'
 import { repo } from './catalog'
 import { interactive, pageButton, viewButton } from './navigation'
 const {view,base}=Astro.props
@@ -36,7 +36,7 @@ const actions=[
   <h2>Test a decision</h2>
   <p>Choose Simulate to explore how the workflow responds to a regression or missing evidence. Simulations cannot grant approval.</p>
   <h2>Save a copy</h2>
-  <p>Use Save workflow for an editable JSON file. Import accepts workflow JSON and full ZIP files. Use Export Skill for a draft ZIP. Changes are saved in this browser, on this address. Keep an exported copy before you change ports or clear browser data.</p>
+  <p>Choose Files and views → Save workflow JSON for an editable copy. Import accepts workflow JSON and full ZIP files. Use Export Skill for a draft ZIP. Changes are saved in this browser, on this address. Keep an exported copy before you change ports or clear browser data.</p>
   <button class="btn black" {...viewButton('0')}>Open UI Design</button>
   <h2>Resources</h2>
   <div class="row" style="flex-wrap:wrap">
@@ -53,12 +53,12 @@ const actions=[
   </div>
 </section>}
 {view==='cli' && <section class="help">
-  <div class="lead"><h1>Command line</h1><p>The CLI is in preview. Use the portable Windows package to open this workspace offline.</p></div>
+  <div class="lead"><h1>Command line</h1><p>Use the workflow CLI from a source checkout or an extracted Windows preview package.</p></div>
   <h2>Working with a Skill</h2>
   <p>Open the canvas and choose Export Skill to download the draft. Inspect the instructions and dependencies before using it with your agent. This preview does not run local commands.</p>
-  <p>In the extracted folder, run <code>.\uskill.cmd help</code> for commands or <code>.\uskill.cmd open --home</code> to start the local preview. Press Ctrl+C in the terminal to stop the server.</p>
+  <p>From <code>web/</code>, run <code>node cli/uskill.ts --help</code>. With the portable package, run <code>.\uskill.cmd --help</code> for commands or <code>.\uskill.cmd open --home</code> to start the local preview. Press Ctrl+C in the terminal to stop the server.</p>
   <div class="row" style="flex-wrap:wrap">
-    <a href={repo+'/pull/109'} target="_blank" rel="noopener" class="btn"><Fragment set:html={gh}/>CLI source</a>
+    <a href={base+'docs/compose/cli/'} class="btn"><Fragment set:html={ico('book')}/>CLI guide</a>
     <a href={repo+'/releases'} target="_blank" rel="noopener" class="btn"><Fragment set:html={ico('download')}/>GitHub releases</a>
   </div>
 </section>}

@@ -9,7 +9,8 @@ These rules keep repository documentation useful without duplicating every Skill
 | Project overview and repository-wide architecture | `docs/concepts/` |
 | Installation and first-use guidance | `docs/getting-started/` |
 | Task-oriented workflows | `docs/guides/` |
-| Stable file formats and interfaces | `docs/reference/` |
+| Skill structure and agent guidance | `docs/reference/` |
+| Compose CLI, workflow protocol, reviews and development notes | `docs/compose/` |
 | Contribution, validation, plans, and historical records | `docs/development/` |
 | Skill-specific usage, architecture, safety, references | `skills/<name>/` |
 
@@ -42,4 +43,7 @@ The README may link to the Skill's architecture document rather than duplicating
 
 Repository Docs are Markdown-first. The website renders selected Markdown files into the public Docs navigation.
 
-When adding a public page, add it to `web/src/lib/docs.ts` and verify its generated route. Do not create a second copy solely for the website.
+1. Write one Markdown file with a single H1. Use short H2 and H3 headings for the on-page outline. Preserve anchors used by existing links.
+2. Link to Markdown files relative to the current file, for example `../compose/cli.md#round-trip`. The reader maps registered pages to the current site base. Repository-only files open on GitHub.
+3. Register public pages once in `web/src/lib/docs.ts`. Keep the slug stable when editing a title. The reader, navigation and search use this registry.
+4. From `web/`, run `node --test tests/docs.test.mjs`, `npm run build` and `node scripts/check-compat.mjs`. Follow the [preview instructions](../compose/preview.md) to check the directory, search, heading links and source link at desktop and mobile widths.

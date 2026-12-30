@@ -6,6 +6,7 @@ Start with the requested change. Check existing work before adding a new impleme
 
 - Use `Unravel-Skills-Compose.html` as the design and interaction reference. Preserve navigation and existing `/Skills/` links. Use the components in [`web/src/visual/`](web/src/visual/). Keep the original design file and private comparison captures out of the repository.
 - Follow the [content guide](web/README.md#add-an-entry-to-the-site-source) for Skills, templates, curated repositories, articles and docs. Edit the source once. Avoid duplicating entries in page components or generated output.
+- For Docs, start at [Introduction](docs/introduction.md). Use relative Markdown links, register public pages in [the directory](web/src/lib/docs.ts) and follow the [documentation checks](docs/development/documentation-standards.md#markdown-and-website). Preserve existing routes and dated evidence.
 - Browser drafts and personal bookmarks belong to the user. Keep them separate from shared catalog data. Public GitHub discovery reads metadata and paths only.
 - The editor and [CLI](web/cli/) share the [workflow protocol](web/src/compose/). Change shared rules there and test both consumers. Preserve import and export compatibility.
 

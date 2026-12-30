@@ -2,6 +2,8 @@
 
 Start from a UTF-8 `SKILL.md` whose source, revision and license you can check. Keep the original and its license. The reviewer never fetches a reference, installs anything, runs code or contacts an AI. It treats all text, including model output and front matter, as untrusted data. File paths supplied to the CLI are chosen by the operator. Source references inside a file are never file arguments.
 
+The examples use the portable PowerShell launcher. From a [source checkout](cli.md#run-from-source), replace `.\uskill.cmd` with `node cli/uskill.ts` in `web/`.
+
 ```powershell
 .\uskill.cmd review SKILL.md --source incoming/SKILL.md --source-version v1 --license MIT --out first.json
 .\uskill.cmd review first.json --proposal suggestions.json --out proposed.json

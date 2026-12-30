@@ -1,12 +1,26 @@
-# uskill preview
+# Workflow CLI
 
-Use the Windows x64 review package from its own directory. Run `uskill.cmd --help` from Command Prompt or `.\uskill.cmd --help` from PowerShell. The portable layout includes the Node runtime and its license. It does not register a service, edit PATH, install a global Skill or require administrator privileges. Keep the folder together. Paths below are relative to your current directory.
+Use `uskill` to check a saved workflow, apply a revision or verify a Skill ZIP. To work in the browser first, see [Build and export a workflow](../guides/compose.md).
 
-For source work, use Node 22.23.5 (x64 on Windows), npm and Python 3.10 or later for the independent tests. In `web/` run `npm install --ignore-scripts --no-fund --no-audit`, `npm exec -- tsc --noEmit`, `node --test tests/*.test.mjs`, and `npm exec -- tsc -p tsconfig.cli.json`. Use `node cli/uskill.ts` or `node .cli-build/cli/uskill.js` in place of the packaged launcher. The CLI uses Node's standard library. The separate two-gate trial in `tools/compose` retains its own commands and exit codes.
+## Run from source
+
+From a repository checkout, open `web/` with Node 22.23.5 and npm. The CLI uses Node's standard library. The site build and independent tests also use project dependencies. Some independent tests require Python 3.10 or later.
+
+```sh
+node cli/uskill.ts --help
+node cli/uskill.ts new --template ui-design --out A.json
+node cli/uskill.ts validate A.json
+```
+
+Use an unused output path and keep personal drafts outside version control. For the examples below, substitute `node cli/uskill.ts` for `.\uskill.cmd` when working from source.
+
+## Windows preview package
+
+If you have a portable Windows x64 preview package, keep its files together. From its extracted folder run `.\uskill.cmd --help` in PowerShell. The package includes the Node runtime and license. It does not register a service, change PATH or install a Skill globally.
 
 ## Round trip
 
-Start with a saved workflow, or make one with `uskill.cmd new --template ui-design --out A.json`. Save the following UTF-8 array as `title.json`.
+Use the `A.json` created above or create it once with `.\uskill.cmd new --template ui-design --out A.json`. Save the following UTF-8 array as `title.json`.
 
 ```json
 [{"op":"title","value":"Review copy B"}]
@@ -24,13 +38,13 @@ $base = (.\uskill.cmd validate "B.json" | ConvertFrom-Json).revision
 .\uskill.cmd plan "B.json" --stage 1
 ```
 
-All new output paths must be unused. Read the new revision before each write. A patch is an ordered array. The entire proposal is checked before publication. Edits include title, add, rename, remove, move, connect, disconnect, group, ungroup, note, remove-note, resource, remove-resource, dependency, rules and budget. The example tests in `web/tests/pack.test.mjs` show the fields of common edits.
+The title of B should be `Review copy B` and its revision should advance by one. Both verification commands should return `PASS`. Keep A as your original. All new output paths must be unused. Read the new revision before each write. A patch is an ordered array. The entire proposal is checked before publication. Edits include title, add, rename, remove, move, connect, disconnect, group, ungroup, note, remove-note, resource, remove-resource, dependency, rules and budget. The example tests in `web/tests/pack.test.mjs` show the fields of common edits.
 
 `restore B.json --base N --from A.json` restores the old content as a new revision of B, subject to current locks. It cannot discard protected notes or alter the template policy. The CLI serializes updates from cooperating writers using an exclusive sibling lock, rechecks the current file, flushes a new file and replaces the working copy. It cannot control a program that bypasses this protocol. A crash may leave a lock. Confirm no process is writing and recover into a fresh path with `read --out`. Keep the interrupted copy for inspection.
 
 ## Local preview
 
-In the portable review build, `uskill.cmd open --home` serves the home page and `uskill.cmd open` opens the canvas. Use `--no-browser` to print a loopback URL without opening a browser and `--port 0` for a free port. Stop the server with Ctrl+C. Only the built site is served. Import the JSON or full package explicitly. Do not expect a local service to keep running after exit. A source checkout needs the associated static build beside the CLI. The public protocol branch deliberately excludes private review artwork. It does not by itself provide the private browser candidate.
+In the portable review build, `uskill.cmd open --home` serves the home page and `uskill.cmd open` opens the canvas. Use `--no-browser` to print a loopback URL without opening a browser and `--port 0` for a free port. Stop the server with Ctrl+C. Only the built site is served. Import the JSON or full package explicitly. Do not expect a local service to keep running after exit. From a source checkout, [build the site](preview.md#reproduce) before running `node cli/uskill.ts open --home` in `web/`.
 
 ## Stages, temporary components and pinned references
 
