@@ -1,0 +1,11 @@
+{
+  "name": "Meta Skill",
+  "category": "planning",
+  "tags": [
+    "skill-engineering",
+    "skill-design",
+    "testing",
+    "observability"
+  ],
+  "summary": "Design, test, and improve an Agent Skill."
+}
