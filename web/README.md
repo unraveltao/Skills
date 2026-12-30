@@ -93,6 +93,8 @@ The original UI Design template retains its dedicated four views and fixed polic
 
 ## Compatibility and verification
 
+Vercel serves the Astro build from the domain root. [The preview rewrites](vercel.json) map requests under `/Skills/` to the same pages and assets that GitHub Pages serves under the repository name. Check `/Skills/`, `/Skills/brand-mark.svg` and a nested editor URL on the deployed preview.
+
 `/skills/`, `/curated/`, `/blog/` and `/docs/` retain their original route families under the site base. `#explore` opens the integrated Library. The previous landing page is available under `/classic/`. Series metadata in `web/src/lib/blog.ts` keeps existing slugs independent of filenames. The series bodies and Skill instructions remain unchanged.
 
 Test a change with search, deep links, copy and keyboard navigation. For a new template, open two drafts, edit one, refresh, export a full ZIP, verify with the CLI and reimport. Test at desktop and phone widths. The local preview makes no changes to GitHub publishing workflows. Before any future deployment, review content path filters for the new library and template directories.

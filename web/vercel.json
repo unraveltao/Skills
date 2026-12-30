@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "trailingSlash": true,
+  "rewrites": [
+    { "source": "/Skills/", "destination": "/index.html" },
+    { "source": "/Skills/:path*/", "destination": "/:path*/index.html" },
+    { "source": "/Skills/:path*", "destination": "/:path*" }
+  ]
+}
