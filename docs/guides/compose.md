@@ -10,6 +10,14 @@ Start with a copy of **UI Design** to see how Compose connects steps, decisions 
 
 To build your own process, choose **Compose → Start blank**. Open **Files and views** beside the workflow title. Use **Add step** and **Edit connections** to arrange work around the three owner reviews. Check the purpose of a lock before applying it. Undo cannot remove locked notes or references.
 
+## Request changes
+
+At a review gate, open **Node note**. If the gate already has a note, choose **Add another note**. Start a new note with `Request changes:` followed by the reason, select **Lock note** and choose **Save note**. For example, use `Request changes: Fix the missing link in the installation example.` Locking is permanent. An unlocked note remains an ordinary comment.
+
+Saving records the gate, reason and reviewed revision in a new revision. The graph stays acyclic. In **README Review**, revise the draft, repeat **Evidence** and **Reader path** on the same text, reconcile the findings in **Outline**, then verify the links and examples again. Keep the old record and the same budget. Obtain fresh reviews with evidence for the revised copy before handoff. Compose records the request and leaves every approval pending. It does not run those checks or contact a reviewer.
+
+For a file-based review, use the [CLI change request](../compose/cli.md#request-changes).
+
 ## Choose a file
 
 | Goal | Control | Can I reopen it? |

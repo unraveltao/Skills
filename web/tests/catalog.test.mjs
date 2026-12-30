@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {readSkills} from '../src/lib/catalog.ts'
 import {readRepositories,readTemplates,templates} from '../src/lib/library.ts'
-import {createWorkflow,createPackage,readPackage,validate} from '../src/compose/index.ts'
+import {createWorkflow,createPackage,readPackage,validate,applyChanges,planStage,filesFor} from '../src/compose/index.ts'
 
 const temp=()=>mkdtempSync(join(tmpdir(),'skills-catalog-'))
 const json=(root,file,data)=>writeFileSync(join(root,file),JSON.stringify(data))
@@ -81,4 +81,51 @@ test('README Review keeps all required owner gates and round-trips as a portable
   assert.deepEqual(imported.workflow,w)
   assert.deepEqual(JSON.parse(imported.original),w)
   assert.equal(imported.report,null)
+})
+
+test('a change request records the reviewed revision and repeats both review paths without a back edge',()=>{
+  const w=templates.find(t=>t.slug==='readme-review').seed
+  const request={op:'request-changes',id:'review-1',target:'delivery',text:'Fix the example and check the link.'}
+  const next=applyChanges(w,[request],0)
+  assert.deepEqual(w.annotations.map(n=>n.id),['note-scope','note-outline'])
+  assert.deepEqual(next.annotations.slice(0,-1),w.annotations)
+  assert.equal(next.revision,1)
+  assert.deepEqual(next.graph,w.graph)
+  assert.deepEqual(next.budget,w.budget)
+  assert.ok(next.approvalPolicy.every(g=>g.status==='pending'))
+  const note=next.annotations.at(-1)
+  assert.equal(note.locked,true)
+  assert.equal(note.target,'delivery')
+  assert.match(note.text,/delivery.*revision 0/)
+  assert.ok(note.text.includes(request.text))
+  const review=planStage(next,1)
+  assert.deepEqual(review.locks,[note,...w.resources.filter(r=>r.locked)])
+  assert.ok(review.nodes.some(n=>n.id==='step-sources'))
+  assert.ok(review.nodes.some(n=>n.id==='step-journey'))
+  assert.equal(review.authorized,false)
+  const again=applyChanges(next,[{...request,id:'review-2',target:'design'}],1)
+  assert.equal(again.annotations.length,w.annotations.length+2)
+  assert.match(again.annotations.at(-1).text,/design.*revision 1/)
+  assert.deepEqual(readPackage(createPackage(again,'full')).workflow,again)
+  for(const mode of ['full','light']){
+    const rendered=filesFor(again,mode)['composed-workflow/'+(mode==='full'?'references/flow.md':'SKILL.md')]
+    assert.ok(rendered.includes(note.text.replaceAll('\n','\n> ')))
+    assert.match(rendered,/links and examples/)
+  }
+  assert.throws(()=>applyChanges(next,[{...request,id:'review-3'}],0),{code:'CONFLICT'})
+  assert.throws(()=>applyChanges(next,[request],1),{code:'LOCKED'})
+  assert.throws(()=>applyChanges(next,[{op:'remove-note',id:note.id}],1),{code:'LOCKED'})
+  assert.throws(()=>applyChanges(next,[{op:'connect',from:'delivery',to:'step-plan'}],1),/Cycle/)
+})
+
+test('only explicit change requests at a review gate can create a rework record',()=>{
+  const w=createWorkflow('blank')
+  const request={op:'request-changes',id:'review-1',target:'design',text:'Revise the hierarchy.'}
+  for(const invalid of [{target:'step-plan'},{text:' '},{approved:true},{text:'x'.repeat(2000)}]){
+    assert.throws(()=>applyChanges(w,[{...request,...invalid}],0))
+  }
+  const ordinary={op:'note',id:'note-1',target:'design',text:'Keep this layout.',locked:true}
+  const next=applyChanges(w,[ordinary],0)
+  assert.equal(next.annotations[0].text,ordinary.text)
+  assert.throws(()=>applyChanges(next,[{...request,id:ordinary.id}],1),{code:'LOCKED'})
 })

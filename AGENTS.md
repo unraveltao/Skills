@@ -23,4 +23,4 @@ Start with the requested change. Check existing work before adding a new impleme
 
 - Keep the website and documentation consistent with implemented behavior. Label preview features clearly.
 - Run the [website checks](web/README.md) for site changes. For visible changes, check desktop and mobile layouts using the [visual regression guide](docs/compose/preview.md#regression-check). For protocol changes, also build the CLI and verify a [round trip](docs/compose/cli.md#round-trip).
-- A push to `main` that touches `web/`, `skills/`, `docs/` or the [Pages workflow](.github/workflows/publish-skills-pages.yml) starts the publishing workflow. Keep preview work separate until the owner approves merging and publishing.
+- A push to `main` that touches `web/`, `skills/`, `docs/`, `library/`, `templates/` or the [Pages workflow](.github/workflows/publish-skills-pages.yml) starts the publishing workflow. Keep preview work separate until the owner approves merging and publishing.

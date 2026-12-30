@@ -42,6 +42,24 @@ The title of B should be `Review copy B` and its revision should advance by one.
 
 `restore B.json --base N --from A.json` restores the old content as a new revision of B, subject to current locks. It cannot discard protected notes or alter the template policy. The CLI serializes updates from cooperating writers using an exclusive sibling lock, rechecks the current file, flushes a new file and replaces the working copy. It cannot control a program that bypasses this protocol. A crash may leave a lock. Confirm no process is writing and recover into a fresh path with `read --out`. Keep the interrupted copy for inspection.
 
+## Request changes
+
+In a current source checkout, save this patch as `request.json`. Use a fresh note ID for each request. The target is `requirements`, `design` or `delivery`.
+
+```json
+[{"op":"request-changes","id":"review-1","target":"delivery","text":"Fix the missing link in the installation example."}]
+```
+
+From `web/`, create a personal copy in an unused location. This example starts at revision 0.
+
+```sh
+node cli/uskill.ts read ../templates/readme-review/workflow.json --out review.json
+node cli/uskill.ts apply review.json --base 0 --patch request.json
+node cli/uskill.ts plan review.json --stage 1
+```
+
+The edit creates revision 1. The plan includes the locked review request, Evidence and Reader path. Follow the [review steps](../guides/compose.md#request-changes) and regenerate the full package and evidence for the revised copy. A stale base or a restore that removes the lock fails. Older CLI builds can read this ordinary locked note but may not support the new patch operation.
+
 ## Local preview
 
 In the portable review build, `uskill.cmd open --home` serves the home page and `uskill.cmd open` opens the canvas. Use `--no-browser` to print a loopback URL without opening a browser and `--port 0` for a free port. Stop the server with Ctrl+C. Only the built site is served. Import the JSON or full package explicitly. Do not expect a local service to keep running after exit. From a source checkout, [build the site](preview.md#reproduce) before running `node cli/uskill.ts open --home` in `web/`.

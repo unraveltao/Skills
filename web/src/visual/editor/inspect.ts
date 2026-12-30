@@ -24,7 +24,13 @@ export function noteChange(w:Workflow,target:string,clear:boolean) {
     requireThat(previous,'Enter a note before saving.')
     return {op:'remove-note',id:previous.id}
   }
-  return {op:'note',id:previous?.id??'note-'+crypto.randomUUID(),target,text,locked:get<HTMLInputElement>('#memoLock').checked}
+  const locked=get<HTMLInputElement>('#memoLock').checked
+  const prefix='Request changes:'
+  if(locked && isGate(target) && text.startsWith(prefix)){
+    requireThat(!previous,'Use Add another note to preserve the previous review.')
+    return {op:'request-changes',id:'note-'+crypto.randomUUID(),target,text:text.slice(prefix.length).trim()}
+  }
+  return {op:'note',id:previous?.id??'note-'+crypto.randomUUID(),target,text,locked}
 }
 
 export function inspectNode(w:Workflow,n:Step,noteId?:string) {

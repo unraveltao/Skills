@@ -114,6 +114,23 @@ export function edit(w:Workflow, change:unknown) {
       w.graph.edges=edges
       return
     }
+    case 'request-changes': {
+      shape(change,'op id target text','review request')
+      const {id,target,text}=change
+      identifier(id)
+      identifier(target)
+      requireThat(isGate(target),'Choose an approval gate for the review request')
+      unlocked(w.annotations,id)
+      requireThat(!w.annotations.some(n=>n.id===id),'Use a new note for each review request')
+      str(text,'review reason',2000)
+      // The old revision stays intact. Locked notes travel with every stage and both exports.
+      const recordText='Changes requested at '+target+' for revision '+w.revision+'. '+text.trim()+
+        '\nHold handoff until this request is resolved. Revise the draft and repeat all affected checks, including links and examples where applicable.'+
+        ' Request fresh owner review with evidence for the new revision. Keep the same budget.'
+      requireThat(recordText.length<=2000,'Shorten the reason to fit the review note')
+      w.annotations.push({id,target,text:recordText,locked:true})
+      return
+    }
     case 'note': {
       shape(change,'op id target text locked','annotation')
       const {id,target,text,locked}=change

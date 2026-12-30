@@ -218,3 +218,34 @@ test('journal replay in fresh CLI processes checks root, retained head and owner
   assert.deepEqual(outcome.approvals,[])
   assert.equal(outcome.steps[1].restoreSHA256,hash(base))
 })
+
+test('requesting changes invalidates old evidence and keeps an exportable review record',()=>{
+  const original='review-source.json', file='rework.json'
+  const template=fs.readFileSync(new URL('../../templates/readme-review/workflow.json',import.meta.url),'utf8')
+  write(original,template)
+  run(0,'read',original,'--out',file)
+  const pack=run(0,'export',file,'--out','before.zip')
+  const w=JSON.parse(template)
+  const manifest={schema:'unravel-evidence/1',revision:0,workflowId:w.id,policyVersion:w.policyVersion,
+    packageSHA256:pack.sha256,gate:'delivery',checks:{}}
+  write('old.json',manifest)
+  run(3,'evidence',file,'--manifest','old.json')
+  const record='Synthetic review record for the original revision.'
+  write('record.txt',record)
+  manifest.checks['delivery-record']={status:'pass',revision:0,file:'record.txt',sha256:hash(record)}
+  write('old.json',manifest)
+  assert.equal(run(0,'evidence',file,'--manifest','old.json').authorized,false)
+  write('request.json',[{op:'request-changes',target:'delivery',id:'fix-links',text:'Replace the broken example.'}])
+  assert.equal(run(0,'apply',file,'--base','0','--patch','request.json').revision,1)
+  assert.match(run(1,'evidence',file,'--manifest','old.json').message,/different revision/)
+  assert.equal(run(1,'restore',file,'--base','1','--from',original).code,'LOCKED')
+  const plan=run(0,'plan',file,'--stage','1')
+  assert.equal(plan.locks[0].id,'fix-links')
+  run(0,'export',file,'--out','after.zip')
+  const restored=run(0,'read','after.zip').workflow
+  assert.equal(restored.revision,1)
+  assert.deepEqual(restored.annotations.slice(0,-1),w.annotations)
+  assert.deepEqual(restored.annotations.at(-1),plan.locks[0])
+  assert.equal(restored.annotations.at(-1).locked,true)
+  assert.deepEqual(restored.approvalPolicy,w.approvalPolicy)
+})

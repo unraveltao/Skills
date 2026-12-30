@@ -1,14 +1,16 @@
 <div align="center">
   <img src="web/public/brand-mark.svg" alt="" width="84">
   <h1>Unravel Skills</h1>
-  <p><strong>Find a Skill or build a workflow in Compose.</strong></p>
-  <p>Browse reusable Skills, start from a template and export a workflow for your agent.</p>
+  <p><strong>Break Down Experience. Reuse Capabilities.</strong></p>
+  <p>Install a reusable workflow for development, learning, planning, or everyday utilities.</p>
   <p>
     <a href="https://unraveltao.github.io/Skills/skills/"><img src="https://img.shields.io/badge/Browse-Unravel_Skills-6D28D9?style=flat-square" alt="Browse Unravel Skills"></a>
     <a href="https://unraveltao.github.io/Skills/docs/getting-started/installation/"><img src="https://img.shields.io/badge/Guide-Installation-0369A1?style=flat-square" alt="Installation guide"></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-15803D?style=flat-square" alt="MIT License"></a>
   </p>
 </div>
+
+Find a Skill in the Library or start from a template in Compose. Export a workflow for your agent when it is ready for review.
 
 [Documentation](docs/introduction.md) · [Save to Library](docs/guides/library.md) · [Build a workflow](docs/guides/compose.md) · [Workflow CLI](docs/compose/cli.md) · [Architecture](docs/concepts/architecture.md)
 

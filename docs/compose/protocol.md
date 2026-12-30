@@ -25,6 +25,8 @@ On a Python migration, reroute the two incoming wireframe dependencies through a
 - budget is one root object. Defaults are 8 rounds, 2 stalls, 2 repeated errors, 2 strategy changes. A zero time or token field means no allocation has been specified. It grants no spending authority. An iteration decision can request a bounded retry. No graph back edge can reset the budget.
 - approvalPolicy fixes three pending owner decisions. Approval and evidence live outside the document. Reject injected authority or an unrecognized policy version. A new revision invalidates all older evidence.
 
+A `request-changes` edit records a [review request](cli.md#request-changes) as a locked annotation at the selected gate. The annotation names the base revision. The next revision carries the same workflow ID, graph, budget and pending gates. Repeat the affected work under the original limits and retain prior evidence separately. Old manifests cannot verify a new revision. A review note neither authenticates its author nor grants approval.
+
 ## Interchange and failure semantics
 
 Produce UTF-8 JSON with sorted object keys, preserved array order, LF and a terminal newline. Use the same deterministic ZIP encoder in both clients. Full exports include the editable document and reference instructions. Light exports must be independently readable without the editor. Both explain the limits of local checks.
