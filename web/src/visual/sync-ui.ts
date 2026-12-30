@@ -21,6 +21,89 @@ let sending=true
 let busy=false
 let choices:{box:HTMLInputElement,item:Shared}[]=[]
 
+// Only the protected Vercel preview has an owner session. Static pages
+// keep anonymous restore and loopback keeps the opt-in CLI bridge.
+const hosted=location.protocol==='https:'&&location.hostname.endsWith('.vercel.app')
+const signIn=button('ownerLogin'),signOut=button('ownerLogout')
+const install=byId<HTMLAnchorElement>('ownerInstall')
+let signedIn=false,configured=false
+
+async function ownerApi(action:string,body?:object,signal?:AbortSignal){
+  const url=new URL('/api/owner',location.origin)
+  url.searchParams.set('action',action)
+  url.searchParams.set('page',location.pathname)
+  const response=await fetch(url,{
+    method:body?'POST':'GET',credentials:'same-origin',cache:'no-store',redirect:'error',signal,
+    headers:body?{'Content-Type':'application/json','X-Skills-Sync':'1'}:{},
+    body:body?JSON.stringify(body):undefined
+  })
+  if(!response.headers.get('content-type')?.startsWith('application/json'))throw Error('Open the designated owner preview.')
+  const result=await response.json()
+  if(!response.ok){
+    if(response.status===401||response.status===403)ownerPanel(false,configured)
+    throw Error(result.error||'Unable to contact GitHub.')
+  }
+  return result
+}
+function ownerPanel(active:boolean,ready:boolean,installUrl?:string){
+  configured=ready
+  signedIn=active
+  byId('ownerPanel').hidden=false
+  trigger.textContent=active?'GitHub sync':'Sign in with GitHub'
+  byId('ownerInfo').textContent=active?'Signed in as unraveltao. Only the owner can share to a draft.':
+    ready?'Sign in as unraveltao. Install the private app on “Only select repositories” → Skills before signing in.':
+    'First visit on this browser? Register a private app as unraveltao on GitHub. Choose “Only select repositories” → Skills. Allow Contents and Pull requests to write the review branch and draft PR. Return here to sign in. This browser remembers the app for 30 days.'
+  signIn.textContent=ready?'Sign in with GitHub':'Set up on GitHub ↗'
+  signIn.hidden=active
+  signOut.hidden=!active
+  if(installUrl&&installUrl.startsWith('https://github.com/apps/'))install.href=installUrl
+  install.hidden=active||!ready||!install.pathname.startsWith('/apps/')
+  for(const id of ['syncModes','syncActions','syncHint','syncList'])byId(id).hidden=!active
+  if(!active){
+    byId('syncOptions').hidden=true
+    list.replaceChildren()
+    json.textContent=''
+    choices=[]
+    remote=undefined
+    draft(0)
+  }
+}
+async function checkSession(signal?:AbortSignal){
+  const result=await ownerApi('status',undefined,signal)
+  if(!signal?.aborted)ownerPanel(result.signedIn===true,result.configured===true,result.installUrl)
+}
+signIn.onclick=async()=>{
+  if(busy)return
+  signIn.disabled=true
+  try{
+    const result=await ownerApi(configured?'login':'register',{})
+    const target=new URL(result.url)
+    if(target.origin!=='https://github.com')throw Error('Invalid GitHub destination.')
+    if(configured){
+      location.assign(target)
+    }else{
+      const form=document.createElement('form')
+      form.method='POST'
+      form.action=target.href
+      const field=document.createElement('input')
+      field.type='hidden'
+      field.name='manifest'
+      field.value=JSON.stringify(result.manifest)
+      form.append(field)
+      document.body.append(form)
+      form.submit()
+    }
+  }catch(error){problem(error);signIn.disabled=false}
+}
+signOut.onclick=async()=>{
+  if(busy)return
+  operation?.abort()
+  signOut.disabled=true
+  try{await ownerApi('logout',{});message('Signed out of GitHub sync.')}
+  catch(error){problem(error)}
+  finally{ownerPanel(false,configured);signOut.disabled=false}
+}
+
 function message(text:string,error=false){
   status.textContent=text
   status.dataset.error=String(error)
@@ -107,9 +190,15 @@ async function refresh(upload:boolean) {
   remote=undefined
   draft(0)
   display(upload)
-  message('Checking the shared Library on GitHub…')
+  message(hosted?'Checking GitHub sign-in…':'Checking the shared Library on GitHub…')
   try{
-    const [here,there]=await Promise.all([sharedEntries(),readPublic(AbortSignal.any([signal,AbortSignal.timeout(30000)]))])
+    const deadline=AbortSignal.any([signal,AbortSignal.timeout(40000)])
+    if(hosted){
+      await checkSession(deadline)
+      if(signal.aborted)return
+      if(!signedIn){message('');return}
+    }
+    const [here,there]=await Promise.all([sharedEntries(),hosted?ownerApi('read',{},deadline):readPublic(deadline)])
     if(signal.aborted)return
     local=here
     remote=there
@@ -122,11 +211,16 @@ async function refresh(upload:boolean) {
 
 function lock(value:boolean) {
   busy=value
+  signOut.disabled=value
   for(const control of [share,restore,reload,all,close,confirmed,...choices.map(c=>c.box)])control.disabled=value
   apply.disabled=true
 }
 
 async function save(items:Shared[],head:string) {
+  if(hosted){
+    const result=await ownerApi('publish',{head,confirm:'Share publicly on '+project,items})
+    return {number:pullNumber(result.number),head:sha(result.head)}
+  }
   if(location.hostname!=='127.0.0.1'||location.protocol!=='http:')throw Error('Open the local preview with --library-sync to share.')
   const response=await fetch(endpoint,{
     method:'POST',credentials:'omit',redirect:'error',mode:'same-origin',
@@ -175,3 +269,28 @@ dialog.onclose=()=>{operation?.abort();list.replaceChildren();json.textContent='
 close.onclick=()=>dialog.close()
 trigger.onclick=()=>{dialog.showModal();void refresh(true)}
 trigger.disabled=false
+if(hosted){
+  ownerPanel(false,false)
+  // Intercept content changes until login. Browsing and reading stay available.
+  document.addEventListener('click',event=>{
+    if(signedIn||!(event.target instanceof Element))return
+    if(event.target.closest('#addEntry,[data-inspect],[data-local-action="remove"]')){
+      event.preventDefault()
+      event.stopImmediatePropagation()
+      trigger.click()
+    }
+  },true)
+  window.addEventListener('pageshow',async()=>{
+    signIn.disabled=false
+    try{
+      await checkSession()
+      const hash=location.hash
+      if(!['#github-sync','#github-installed','#github-denied'].includes(hash))return
+      history.replaceState(null,'',location.pathname)
+      if(!dialog.open)dialog.showModal()
+      if(hash==='#github-denied')message('Access denied. Check the owner account, installation and repository selection.',true)
+      else if(signedIn)await refresh(true)
+      else message('Installation returned. Sign in to verify access.')
+    }catch(error){signIn.disabled=true;problem(error)}
+  })
+}

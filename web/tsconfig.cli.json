@@ -10,6 +10,6 @@
     "moduleResolution": "NodeNext",
     "types": ["node"]
   },
-  "include": ["src/compose/**/*.ts", "cli/**/*.ts"],
+  "include": ["src/compose/**/*.ts", "cli/**/*.ts", "api/**/*.ts", "server/**/*.ts"],
   "exclude": [".cli-build", "node_modules", "dist"]
 }

@@ -16,14 +16,14 @@ export function pullNumber(value:unknown) {
   return value
 }
 
-function activeDraft(pulls:unknown) {
+function activeDraft(pulls:unknown,prefix:string) {
   requireThat(Array.isArray(pulls)&&pulls.length<100,'Cannot safely identify a unique Library draft.')
   const candidates=pulls.filter(p=>p?.head?.repo?.full_name===project&&
-    typeof p.head.ref==='string'&&p.head.ref.startsWith(branchPrefix))
+    typeof p.head.ref==='string'&&p.head.ref.startsWith(prefix))
   if(!candidates.length)return
   const [p]=candidates
   requireThat(candidates.length===1&&p.draft===true&&p.user?.login==='unraveltao'&&
-    p.base?.ref==='main'&&p.state==='open'&&/^[0-9a-f]{40}$/.test(p.head.ref.slice(branchPrefix.length)),
+    p.base?.ref==='main'&&p.state==='open'&&/^[0-9a-f]{40}$/.test(p.head.ref.slice(prefix.length)),
     'Review the existing Library pull requests on GitHub before syncing.')
   return {number:pullNumber(p.number),branch:p.head.ref as string,head:sha(p.head.sha)}
 }
@@ -47,14 +47,16 @@ async function snapshot(get:Get,head:string) {
 }
 
 // Read immutable commit and blob IDs. A missing file is valid only in a complete tree.
-export async function remoteLibrary(get:Get) {
-  const draft=activeDraft(await get('/pulls?state=open&base=main&per_page=100'))
+export async function remoteLibrary(get:Get,ownerMode=false) {
+  // Keep the existing CLI test draft separate from the owner's hosted collection.
+  const prefix=ownerMode?'review/shared-library-':branchPrefix
+  const draft=activeDraft(await get('/pulls?state=open&base=main&per_page=100'),prefix)
   const main=await get('/git/ref/heads/main')
   record(main,'main')
   record(main.object,'main reference')
   const base=sha(main.object.sha)
   const published=await snapshot(get,base)
-  if(!draft)return {...published,head:base,base,branch:branchPrefix+base,number:0}
+  if(!draft)return {...published,head:base,base,branch:prefix+base,number:0}
   const pending=await snapshot(get,draft.head)
   requireThat(pending.items.length>0,'The open Library draft has no contents.')
   const union=combine(pending.items,published.items)

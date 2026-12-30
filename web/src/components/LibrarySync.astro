@@ -5,7 +5,15 @@
     <button type="button" id="syncClose" aria-label="Close GitHub sync">×</button>
   </div>
   <p>unraveltao/Skills · Public repository</p>
-  <div class="sync-modes">
+  <section id="ownerPanel" hidden>
+    <p id="ownerInfo"></p>
+    <div class="owner-actions">
+      <button type="button" id="ownerLogin" class="btn black">Sign in with GitHub</button>
+      <a id="ownerInstall" href="https://github.com" hidden>Install on Skills ↗</a>
+      <button type="button" id="ownerLogout" hidden>Sign out</button>
+    </div>
+  </section>
+  <div class="sync-modes" id="syncModes">
     <button type="button" id="shareMode" aria-pressed="true">Share to GitHub</button>
     <button type="button" id="restoreMode" aria-pressed="false">Restore here</button>
   </div>
@@ -24,7 +32,7 @@
   </div>
   <p id="syncMessage" role="status" aria-live="polite"></p>
   <a id="syncLink" target="_blank" rel="noopener noreferrer" hidden>View draft on GitHub ↗</a>
-  <div class="sync-actions">
+  <div class="sync-actions" id="syncActions">
     <button type="button" class="btn" id="syncReload">Reload</button>
     <button type="button" class="btn black" id="syncApply" disabled>Create draft PR</button>
   </div>
@@ -38,6 +46,9 @@
     padding:22px; color:#222832; border:1px solid #e0e3e9; border-radius:15px; box-shadow:0 20px 110px #14223727;
     font-size:14px; text-align:left; line-height:1.45; overflow-wrap:anywhere }
   #syncDialog .sync-actions button:disabled { opacity:.48; cursor:default }
+  #ownerPanel { margin-top:14px; padding:14px; background:#f4f7fb; border-radius:10px }
+  .owner-actions { margin-top:10px; display:flex; align-items:center; flex-wrap:wrap; gap:12px }
+  #ownerInstall,#ownerLogout { color:#275490; font-size:13px }
   #syncDialog::backdrop { background:#182a4629 }
   #syncDialog :is(h2,p) { margin:0; font-family:inherit; line-height:1.45 }
   #syncDialog h2 { font-size:19px; font-weight:600 }
