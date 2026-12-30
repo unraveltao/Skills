@@ -27,7 +27,7 @@ Usage
   uskill export WORKFLOW --mode full|light|json --out NEW-FILE
   uskill verify ZIP [--workflow WORKFLOW] [--mode full|light]
   uskill evidence WORKFLOW --manifest RECORDS.json
-  uskill open [--home] [--port PORT] [--no-browser]
+  uskill open [--home] [--port PORT] [--no-browser] [--library-sync]
 
 WORKFLOW accepts current JSON or an editable full ZIP. Migrate legacy JSON first.
 Use read --out to copy A to B. Apply and restore require the observed revision
@@ -38,7 +38,7 @@ Review reads inert Markdown or rechecks a saved review. It never follows links.
 Plan lists configuration. Stage prepares context without running a model or tool.
 Use a modules directory to read only the selected files and verify their digests.
 History replays reported outcomes. It does not authenticate proof or grant approval.
-Open starts a local static server. Ctrl+C stops it. Use --port 0 for a free port.
+Open starts a local static server. --library-sync enables public draft writes via gh. Ctrl+C stops it. Use --port 0 for a free port.
 All commands except help produce JSON. No model call or third-party install.
 Exit 0 PASS, 1 FAIL, 2 ERROR, 3 UNKNOWN, 4 BLOCKED.`
 class Usage extends Error {}
@@ -48,7 +48,7 @@ const specs:Record<string,string[]>={new:['template','out'],read:['out'],validat
   modules:['out'],stage:['stage','modules','out'],'verify-resource':['resource','file'],
   history:['journal','head'],
   apply:['base','patch'],restore:['base','from'],plan:['stage'],export:['mode','out'],
-  verify:['mode','workflow'],evidence:['manifest'],open:['port','home','no-browser']}
+  verify:['mode','workflow'],evidence:['manifest'],open:['port','home','no-browser','library-sync']}
 
 function argsFor(args:string[]) {
   const cmd=args[0]
@@ -60,7 +60,7 @@ function argsFor(args:string[]) {
     if(!item.startsWith('--')) {values.push(item);continue}
     const key=item.slice(2)
     if(!specs[cmd].includes(key) || flags.has(key)) throw new Usage('Unknown or repeated option. Run uskill --help.')
-    const v=['home','no-browser'].includes(key)?'true':args[++i]
+    const v=['home','no-browser','library-sync'].includes(key)?'true':args[++i]
     if(!v || v.startsWith('--'))throw new Usage('Missing value for --'+key)
     flags.set(key,v)
   }
@@ -87,7 +87,7 @@ function current(file:string) {
 async function run(args:string[]):Promise<Record<string,unknown>> {
   const {cmd,need,file,flags,integer}=argsFor(args)
   const mode=flags.get('mode')??'full'
-  if(cmd==='open') return preview(flags.has('port')?integer('port',65535):4178,flags.has('home'),flags.has('no-browser'))
+  if(cmd==='open') return preview(flags.has('port')?integer('port',65535):4178,flags.has('home'),flags.has('no-browser'),flags.has('library-sync'))
   if(cmd==='review') {
     const out=need('out')
     const markdown=/\.md$/i.test(file)

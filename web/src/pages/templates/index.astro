@@ -1,0 +1,19 @@
+---
+import Base from '../../layouts/Base.astro'
+import AddEntry from '../../visual/AddEntry.astro'
+import '../../visual/library.css'
+const base=import.meta.env.BASE_URL.replace(/\/?$/, '/')
+---
+<Base title="Templates — Unravel Skills">
+  <section class="catalog container shared-library">
+    <div class="breadcrumb"><a href={base}>Home</a> / <a href={base+'library/'}>Library</a> / Templates</div>
+    <div class="section-head">
+      <h1>Templates</h1>
+      <AddEntry kind="template"/>
+    </div>
+    <p>Save a workflow from JSON or a full package. Entries stay in this browser until you choose to share them.</p>
+    <p id="entryStatus" role="status" hidden></p>
+    <h2>Saved templates</h2>
+    <div id="savedEntries"></div>
+  </section>
+</Base>

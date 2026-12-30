@@ -1,0 +1,16 @@
+.shared-library .section-head { display:flex; flex-wrap:wrap; gap:1rem; align-items:center; justify-content:space-between }
+.shared-library h2 { margin:2rem 0 1rem; font-size:1.2rem }
+.shared-library button { font:inherit; color:inherit; background:none; border:0; cursor:pointer }
+.shared-library button:disabled { cursor:default; opacity:.6 }
+.shared-library .btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; border:1px solid #dfe1e4;
+  font-size:14px; min-height:38px; padding:0 12px; border-radius:8px }
+.shared-library .btn.black { background:#1d232d; color:white }
+.shared-library .inline-links { display:flex; align-items:center; flex-wrap:wrap; gap:1rem; margin-top:6px; font-size:.88rem }
+.shared-library .inline-links :is(a,button) { text-decoration:underline; text-underline-offset:3px; padding:0 }
+.shared-library .source-row { overflow-wrap:anywhere; border-bottom:1px solid #99aabb50; padding:14px 0 }
+.shared-library .source-row p { margin:4px 0; font-size:.9rem }
+.shared-library #entryStatus { margin-top:12px }
+.shared-library dialog button:not(.btn) { min-height:28px }
+.shared-library #entryError { color:#98350c }
+.shared-library #entryDialog :is(input,select) { box-sizing:border-box }
+.shared-library #entryDialog { max-height:90dvh; overflow:auto }

@@ -1,0 +1,104 @@
+---
+import LibrarySync from '../components/LibrarySync.astro'
+interface Props {kind:'repository'|'template'}
+const {kind}=Astro.props
+const repo=kind==='repository'
+const label=repo?'Add repository':'Save template'
+---
+<div class="local-tools" data-kind={kind}>
+  <LibrarySync/>
+  <button class="btn" id="addEntry" disabled aria-haspopup="dialog">
+    <span aria-hidden="true">＋</span>{label}
+  </button>
+  <dialog class="local-dialog" id="entryDialog" aria-labelledby="entryHeading">
+    <form id="entryForm" method="dialog">
+      <div class="row">
+        <h2 id="entryHeading">{label}</h2><div class="grow"></div>
+        <button class="cancel-entry" type="button" aria-label="Close">×</button>
+      </div>
+      {repo ? <>
+        <p>Paste a public GitHub link to look up the repository, save it here and choose individual skills.</p>
+        <label>GitHub link
+          <input id="repositoryUrl" type="text" inputmode="url" placeholder="https://github.com/owner/repo"
+            spellcheck="false" autocomplete="off" maxlength="4096" required autofocus/>
+        </label>
+        <label class="local-only"><input type="checkbox" id="offlineLink"/> Save link only, without contacting GitHub</label>
+        <div id="repoSummary" hidden></div>
+        <p id="scanStatus" class="sub" role="status" hidden></p>
+        <div id="skillPicker" hidden>
+          <div class="row">
+            <strong id="skillTotal"></strong><div class="grow"></div>
+            <button type="button" id="selectMatches" class="flag">Select all</button>
+            <button type="button" id="clearMatches" class="flag">Clear</button>
+          </div>
+          <input id="searchCandidates" type="search" aria-label="Filter skills" placeholder="Filter by skill or folder" autocomplete="off"/>
+          <div id="choices" role="group" aria-label="Skills found"></div>
+          <button class="flag" type="button" id="moreMatches" hidden>Show more</button>
+          <p class="sub" id="pickedCount" aria-live="polite"></p>
+        </div>
+      </> : <>
+        <p>Create a reusable copy from a saved draft or import a workflow file. Your original stays unchanged.</p>
+        <label>Source
+          <select id="draftSource" autofocus><option value="">Workflow JSON or full ZIP</option></select>
+        </label>
+        <label id="fileLabel">Workflow file
+          <input id="templateFile" type="file" accept=".json,.zip" required/>
+        </label>
+        <label>Template name
+          <input id="templateName" maxlength="120" placeholder="My workflow" required autocomplete="off"/>
+        </label>
+        <p class="sub">Saved locally. Use GitHub sync to share a copy or download JSON to keep it private.</p>
+      </>}
+      <p class="sub" role="alert" id="entryError" hidden></p>
+      <div class="row actions">
+        <button class="btn cancel-entry" type="button">Cancel</button>
+        <button class="btn black" type="submit">{repo?'Find skills':label}</button>
+      </div>
+    </form>
+  </dialog>
+</div>
+<script>
+  import './personal-ui'
+</script>
+<style>
+  .local-tools { display:flex; align-items:center; gap:8px; flex-wrap:wrap }
+  .local-dialog { width:min(94%,470px); padding:0; margin:auto; border:1px solid #e0e3e9; border-radius:15px; color:#232836 }
+  .local-dialog::backdrop { background:#182a4629 }
+  .row { display:flex; gap:10px; align-items:center }
+  .grow { flex:1 }
+  form { padding:24px; display:grid; gap:16px }
+  h2 { font-size:19px }
+  p { font-size:14px }
+  .sub { font-size:13px }
+  label { display:grid; gap:7px; min-width:0; font-weight:520 }
+  input,select { background:white; color:inherit; border:1px solid #dfe1e4; border-radius:8px; font:inherit;
+    padding:10px; width:100%; min-width:0; font-weight:400 }
+  input:focus,select:focus { border-color:#4972bb; box-shadow:0 0 0 2px #eaf1fc }
+  #entryError { color:#9a3412 }
+  .actions { justify-content:flex-end; margin-top:6px }
+  form>* { min-width:0 }
+  .cancel-entry { border-radius:7px }
+  [aria-label="Close"] { padding:5px }
+  .local-only { display:flex; align-items:center; gap:8px; font-size:13px; color:var(--muted); font-weight:400 }
+  .local-only input { width:auto; margin:0; accent-color:#365f99 }
+  #repoSummary { overflow-wrap:anywhere; border-top:1px solid var(--line); padding-top:12px }
+  #searchCandidates { margin:10px 0 6px; font-size:13px; padding:8px 10px }
+  #choices { max-height:min(25vh,255px); overflow-y:auto }
+  #pickedCount { margin-top:8px }
+  #moreMatches { padding:6px 0 }
+  #skillPicker .row { flex-wrap:wrap }
+  #entryForm .actions { position:sticky; bottom:0; padding:12px 0; margin-bottom:-12px; background:white }
+  #entryForm p { margin:0 }
+  @media(max-width:500px){form { padding:18px; gap:12px }}
+</style>
+<style is:global>
+  #entryDialog .github-details { margin-top:5px; font-size:13px; line-height:1.45 }
+  #entryDialog .source-url { color:var(--blue); width:fit-content; font-size:14px; font-weight:550 }
+  #choices label { display:flex; align-items:center; gap:10px; border-bottom:1px solid var(--line); padding:9px 5px; cursor:pointer }
+  #choices label:hover { background:#f5f8fd }
+  #choices input { width:15px; height:15px; margin:0; padding:0; flex:none; accent-color:#365f99 }
+  #choices span { min-width:0; overflow-wrap:anywhere }
+  #choices small { display:block; color:var(--muted); font-size:12px; margin-top:3px }
+  #choices a { margin-left:auto; color:var(--blue); padding:4px; font-size:14px }
+  .inline-links [data-inspect] { color:#325c99 }
+</style>

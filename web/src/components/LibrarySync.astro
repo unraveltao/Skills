@@ -1,0 +1,68 @@
+<button id="librarySync" type="button" class="btn" aria-haspopup="dialog" disabled>GitHub sync</button>
+<dialog id="syncDialog" aria-labelledby="syncHeading">
+  <div class="sync-head">
+    <h2 id="syncHeading">GitHub sync</h2>
+    <button type="button" id="syncClose" aria-label="Close GitHub sync">×</button>
+  </div>
+  <p>unraveltao/Skills · Public repository</p>
+  <div class="sync-modes">
+    <button type="button" id="shareMode" aria-pressed="true">Share to GitHub</button>
+    <button type="button" id="restoreMode" aria-pressed="false">Restore here</button>
+  </div>
+  <p id="syncHint"></p>
+  <div id="syncList" role="group" aria-label="Library items"></div>
+  <div id="syncOptions" hidden>
+    <button id="restoreAll" type="button" hidden>Select missing items</button>
+    <details id="syncPreview">
+      <summary>Review selected JSON</summary>
+      <pre tabindex="0" id="syncJson"></pre>
+    </details>
+    <label id="syncPermission">
+      <input type="checkbox" id="confirmPublic" />
+      I reviewed the selection. These links and full templates can be public immediately, including on a draft branch.
+    </label>
+  </div>
+  <p id="syncMessage" role="status" aria-live="polite"></p>
+  <a id="syncLink" target="_blank" rel="noopener noreferrer" hidden>View draft on GitHub ↗</a>
+  <div class="sync-actions">
+    <button type="button" class="btn" id="syncReload">Reload</button>
+    <button type="button" class="btn black" id="syncApply" disabled>Create draft PR</button>
+  </div>
+</dialog>
+<script>
+  import '../visual/sync-ui'
+</script>
+
+<style>
+  #syncDialog { box-sizing:border-box; margin:auto; width:min(94%,520px); max-height:90dvh; overflow:auto; background:white;
+    padding:22px; color:#222832; border:1px solid #e0e3e9; border-radius:15px; box-shadow:0 20px 110px #14223727;
+    font-size:14px; text-align:left; line-height:1.45; overflow-wrap:anywhere }
+  #syncDialog .sync-actions button:disabled { opacity:.48; cursor:default }
+  #syncDialog::backdrop { background:#182a4629 }
+  #syncDialog :is(h2,p) { margin:0; font-family:inherit; line-height:1.45 }
+  #syncDialog h2 { font-size:19px; font-weight:600 }
+  #syncDialog p { font-size:13px; color:#596577 }
+  #syncDialog [hidden] { display:none }
+  .sync-head,.sync-modes,.sync-actions { display:flex; align-items:center; gap:8px; flex-wrap:wrap }
+  .sync-head { justify-content:space-between }
+  #syncClose { font-size:21px; width:30px; justify-content:center }
+  .sync-modes { margin:18px 0 12px; font-size:13px; font-weight:550 }
+  .sync-modes button { border-radius:7px; padding:7px 11px }
+  .sync-modes [aria-pressed=true] { background:#eef4fe; color:#255594 }
+  #syncList { overflow:auto; max-height:28dvh; margin:12px 0; border-block:1px solid #e5e8ee }
+  #syncList:empty { display:none }
+  #syncList :global(label),#syncPermission { display:flex; align-items:flex-start; gap:10px; padding:10px 2px; cursor:pointer }
+  #syncList :global(label+label) { border-top:1px solid #edf0f5 }
+  #syncList :global(small) { display:block; color:#657287; font-size:12px }
+  #syncDialog :global(input) { width:auto; padding:0; flex:none; margin:4px 0 0; accent-color:#365f99 }
+  #syncDialog :global(:focus-visible) { outline:2px solid #3a6eb8!important; outline-offset:1px }
+  #syncList :global(label:has(:disabled)) { color:#647286; cursor:default }
+  #syncDialog details,#syncPermission,#syncLink,#restoreAll { font-size:13px }
+  #syncDialog details { margin-top:8px }
+  #syncJson { max-height:180px; overflow:auto; background:#f6f8fb; color:#263441; font-size:12px; padding:10px; white-space:pre-wrap }
+  #syncDialog summary,#restoreAll,#syncLink { cursor:pointer; color:#315d9e }
+  #syncDialog #syncMessage { margin-top:10px }
+  #syncDialog #syncMessage[data-error=true] { color:#98350c }
+  .sync-actions { margin-top:16px; justify-content:flex-end }
+  @media(max-width:480px) { #syncDialog { padding:16px } .sync-modes button { padding-inline:7px } }
+</style>

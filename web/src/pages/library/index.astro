@@ -1,0 +1,21 @@
+---
+import Base from '../../layouts/Base.astro'
+import AddEntry from '../../visual/AddEntry.astro'
+import '../../visual/library.css'
+const base=import.meta.env.BASE_URL.replace(/\/?$/, '/')
+---
+<Base title="Library — Unravel Skills">
+  <section class="catalog container shared-library">
+    <div class="breadcrumb"><a href={base}>Home</a> / <a href={base+'templates/'}>Templates</a> / Library</div>
+    <div class="section-head">
+      <h1>Library</h1>
+      <AddEntry kind="repository"/>
+    </div>
+    <p>Save links to public repositories and individual SKILL.md files. Entries stay in this browser until you choose to share them.</p>
+    <p id="entryStatus" role="status" hidden></p>
+    <h2>Saved skills</h2>
+    <div id="pickedSection" hidden><div id="pickedEntries"></div></div>
+    <h2>Repositories</h2>
+    <div id="savedEntries"></div>
+  </section>
+</Base>

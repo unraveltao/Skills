@@ -1,3 +1,5 @@
+import { handleSync } from './library-sync.ts'
+import { endpoint } from '../src/visual/library-data.ts'
 import {createServer} from 'node:http'
 import {createReadStream,realpathSync,statSync} from 'node:fs'
 import {extname,join,sep} from 'node:path'
@@ -11,8 +13,8 @@ const mime:Record<string,string>={
   '.woff2':'font/woff2','.json':'application/json','.txt':'text/plain; charset=utf-8','.ico':'image/x-icon'
 }
 
-/** Serve the static build only. Never expose the working directory, CLI input or history. */
-export async function preview(port:number,home:boolean,noBrowser:boolean) {
+/** Serve the static build and an explicitly enabled local draft endpoint. Never expose the working directory, CLI input or history. */
+export async function preview(port:number,home:boolean,noBrowser:boolean,librarySync=false) {
   const root=realpathSync(fileURLToPath(new URL('../dist/',import.meta.url)))
   const route=home?'':'compose/editor/'
   if(!statSync(join(root,route,'index.html')).isFile()) throw Error('Build the web preview first')
@@ -20,6 +22,7 @@ export async function preview(port:number,home:boolean,noBrowser:boolean) {
   const server=createServer((req,res)=>{
     const stop=(code:number)=>{res.writeHead(code);res.end()}
     if(req.headers.host!==host) return stop(403)
+    if(librarySync&&req.url===endpoint)return void handleSync(req,res,host)
     if(req.method!=='GET' && req.method!=='HEAD')return stop(405)
     try {
       const url=decodeURIComponent((req.url??'').split('?')[0])
@@ -52,5 +55,5 @@ export async function preview(port:number,home:boolean,noBrowser:boolean) {
     child.once('error',()=>console.error('Could not start the browser. Open the printed local URL.'))
     child.unref()
   }
-  return {url,scope:'loopback only',stop:'Ctrl+C'}
+  return {url,scope:'loopback only',stop:'Ctrl+C',librarySync}
 }
