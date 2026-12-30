@@ -1,0 +1,64 @@
+---
+import { ico, gh } from './brand'
+import { repo } from './catalog'
+import { interactive, pageButton, viewButton } from './navigation'
+const {view,base}=Astro.props
+function actionProps(action:string) {
+  if(action==='templates')return pageButton('templates')
+  if(['blank','rules','blog'].includes(action))return viewButton(action)
+  return interactive
+}
+const actions=[
+  ['resume','flow','#33776d','Resume','Continue your edits in this browser.'],
+  ['templates','layers','#4668a4','Browse templates','Inspect a workflow before opening the canvas.'],
+  ['blank','flow','#4668a4','Start blank','Create your own steps between the three owner reviews.'],
+  ['rules','settings','#4668a4','Compose rules','Choose the additional checks for UI Design.'],
+  ['blog','file','#267065','Blog example','Compare the current project description with a proposed update.'],
+  ['import','upload','#4668a4','Import workflow','Open a workflow JSON file or full ZIP.'],
+  ['review','eye','#4668a4','Review a Skill','Compare a read-only Markdown source with proposed rules.']
+]
+---
+{view==='compose' && <section class="entry">
+  <div class="lead"><h1>Compose</h1><p>Choose a template, try the rule editor or reopen a saved workflow.</p></div>
+  <div class="list">
+    {actions.map(([action,icon,color,title,sub]) =>
+      <button class="item" data-action={action} hidden={action==='resume'} {...actionProps(action)}>
+        <i style={{color}} set:html={ico(icon)}/><strong>{title}</strong><span class="muted">{sub}</span>
+        <Fragment set:html={ico('right',16)}/>
+      </button>)}
+  </div>
+  <section id="saved" hidden><div class="sect"><h2>Saved in this browser</h2></div><div class="list"></div></section>
+</section>}
+{view==='guide' && <section class="help">
+  <div class="lead"><h1>Quick start</h1><p>Try the UI Design workflow in your browser.</p></div>
+  <h2>Explore the canvas</h2>
+  <p>Open the overview and click any step. Drag a node to rearrange the layout. Double-click a grouped step to see its workflow. Click the U in the top left to return to Home.</p>
+  <h2>Test a decision</h2>
+  <p>Choose Simulate to explore how the workflow responds to a regression or missing evidence. Simulations cannot grant approval.</p>
+  <h2>Save a copy</h2>
+  <p>Use Save workflow for an editable JSON file. Import accepts workflow JSON and full ZIP files. Use Export Skill for a draft ZIP. Changes are saved in this browser, on this address. Keep an exported copy before you change ports or clear browser data.</p>
+  <button class="btn black" {...viewButton('0')}>Open UI Design</button>
+  <h2>Resources</h2>
+  <div class="row" style="flex-wrap:wrap">
+    <a class="btn" href={base+'docs/'}>Docs</a>
+    <a class="btn" href={base+'blog/'}>Articles</a>
+    <a class="btn" href={base+'library/'}>Skill collections</a>
+    <a class="btn" href={base+'docs/getting-started/installation/'}>Installation</a>
+  </div>
+  <h2>Earlier template experiments</h2>
+  <p>The architecture experiment and the Game Design draft remain available for inspection in the original trial. Neither is an editable template in this preview.</p>
+  <div class="row" style="flex-wrap:wrap">
+    <a class="btn" href="https://github.com/unraveltao/Skills/blob/6d8eb68f60f8343c2bdd2b6289098f560f8a7990/trial/web-01/Unravel-Skills-Preview.html#L117" target="_blank" rel="noopener">Architecture experiment</a>
+    <a class="btn" href="https://github.com/unraveltao/Skills/blob/6d8eb68f60f8343c2bdd2b6289098f560f8a7990/trial/web-01/Unravel-Skills-Preview.html#L118" target="_blank" rel="noopener">Game Design draft</a>
+  </div>
+</section>}
+{view==='cli' && <section class="help">
+  <div class="lead"><h1>Command line</h1><p>The CLI is in preview. Use the portable Windows package to open this workspace offline.</p></div>
+  <h2>Working with a Skill</h2>
+  <p>Open the canvas and choose Export Skill to download the draft. Inspect the instructions and dependencies before using it with your agent. This preview does not run local commands.</p>
+  <p>In the extracted folder, run <code>.\uskill.cmd help</code> for commands or <code>.\uskill.cmd open --home</code> to start the local preview. Press Ctrl+C in the terminal to stop the server.</p>
+  <div class="row" style="flex-wrap:wrap">
+    <a href={repo+'/pull/109'} target="_blank" rel="noopener" class="btn"><Fragment set:html={gh}/>CLI source</a>
+    <a href={repo+'/releases'} target="_blank" rel="noopener" class="btn"><Fragment set:html={ico('download')}/>GitHub releases</a>
+  </div>
+</section>}

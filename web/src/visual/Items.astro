@@ -1,0 +1,16 @@
+---
+import { ico } from './brand'
+import { viewButton } from './navigation'
+interface Props {
+  items: ReadonlyArray<readonly [string,string,string,string,string]>
+  categories?: string[]
+}
+const {items,categories}=Astro.props
+---
+<div class="list">
+  {items.map(([id,title,icon,sub,color],index) =>
+    <button class="item" {...viewButton(id)} data-category={categories?.[index]}>
+      <i style={{color}} set:html={ico(icon)}/><strong>{title}</strong><span class="muted">{sub}</span>
+      <Fragment set:html={ico('right',15)}/>
+    </button>)}
+</div>

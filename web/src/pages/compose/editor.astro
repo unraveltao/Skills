@@ -1,0 +1,40 @@
+---
+import { brandMarkUrl } from '../../visual/brand'
+import '../../visual/canvas.css'
+import '../../visual/rules.css'
+import '../../visual/editor/editor.css'
+const base=import.meta.env.BASE_URL.replace(/\/?$/, '/')
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Compose · Unravel Skills</title>
+  <link rel="icon" type="image/svg+xml" href={brandMarkUrl}/>
+  <link rel="stylesheet" href={base+'compose-fonts/type.css'}/>
+</head>
+<body>
+  <div id="app">
+    <header></header>
+    <aside class="shelf" aria-label="Components"></aside>
+    <main id="canvas" aria-label="Workflow canvas">
+      <div id="crumb" class="topcrumb" hidden></div>
+      <div id="world"></div>
+    </main>
+    <aside id="drawer" aria-label="Settings" hidden></aside>
+    <footer></footer>
+  </div>
+  <input hidden type="file" id="uploader" accept=".json,.zip"/>
+  <div id="toast" role="status" hidden></div>
+  <dialog id="composeRules" aria-label="Compose rules"></dialog>
+  <section hidden id="fatal" role="alert">
+    <h1>Unable to open this draft</h1>
+    <p></p>
+    <a href={base+'compose/'}>Return to Compose</a>
+  </section>
+  <script>
+    import '../../visual/editor/main.ts'
+  </script>
+</body>
+</html>

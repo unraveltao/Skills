@@ -1,0 +1,11 @@
+{
+  "cues": "Choose one visual detail tied to the actual task. Check whether the page still feels specific to this product without it.",
+  "type": "Set a compact type scale and an alignment rule. Try them on short titles and long paragraphs.",
+  "second": "Compare the prototype with the brief. Remove one generic choice and document the trade-off.",
+  "targets": "Measure primary touch controls on a phone. Aim for a hit area of at least 44 × 44 CSS pixels.",
+  "narrow": "Complete the main task at 390 CSS pixels. Record the viewport and check for horizontal overflow.",
+  "pending": "Show progress during a slow action and prevent duplicate submissions. Keep synchronous actions immediate.",
+  "names": "Inspect the computed name and role of every control, including icon buttons. Report missing names by location.",
+  "empty": "Test a long query and a zero-result search. Keep a clear route back to the full list.",
+  "motion": "Enable reduced motion. Check that nonessential transitions stop and all controls remain usable."
+}

@@ -1,0 +1,34 @@
+---
+import { isGate } from '../compose/profiles'
+import type { Template } from '../lib/library'
+interface Props {item:Template}
+const {item}=Astro.props
+const {layout,graph}=item.seed
+const points=Object.values(layout)
+const [left,top]=[Math.min(...points.map(p=>p.x)),Math.min(...points.map(p=>p.y))]
+const width=Math.max(...points.map(p=>p.x))-left
+const height=Math.max(...points.map(p=>p.y))-top
+function point(id:string) {
+  const {x,y}=layout[id]
+  return {x:52+(x-left)*376/Math.max(width,1),y:105+(y-top-height/2)*108/Math.max(height,1)}
+}
+---
+<svg viewBox="0 0 480 210" fill="none" aria-hidden="true">
+  {graph.edges.map(([a,b])=>{
+    const p=point(a), q=point(b), mx=(p.x+q.x)/2
+    return <path d={`M${p.x},${p.y} C${mx},${p.y} ${mx},${q.y} ${q.x},${q.y}`} stroke="#99a3b3" stroke-width="1.5"/>
+  })}
+  {graph.nodes.map(({id})=>{
+    const {x,y}=point(id)
+    return <g transform={`translate(${x} ${y})`}>
+      {isGate(id)?<>
+        <circle r="12" stroke="#d6b485" fill="#fff6e8"/>
+        <path d="M-3 -1v-2a3 3 0 0 1 6 0v2M-5 0h10v6h-10Z" stroke="#9d652b" stroke-width="1.5"/>
+      </>:<>
+        <rect x="-19" y="-14" width="38" height="28" rx="6" stroke="#a4b8d7" fill="#fff"/>
+        <rect x="-13" y="-7" width="9" height="14" rx="2" fill="#d9e6fc"/>
+        <path d="M0 -3h12M0 3h8" stroke="#7391be" stroke-linecap="round" stroke-width="2"/>
+      </>}
+    </g>
+  })}
+</svg>

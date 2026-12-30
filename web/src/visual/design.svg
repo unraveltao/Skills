@@ -1,0 +1,29 @@
+<svg viewBox="0 0 544 328" fill="none" stroke-linejoin="round" stroke-linecap="round" xmlns="http://www.w3.org/2000/svg" aria-label="The layers of a UI workflow, from structure and visual design to review" role="img">
+<defs>
+ <pattern id="lines" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 4L4 0" stroke="#6387bf" stroke-width=".65"/></pattern>
+ <pattern id="net" width="14" height="14" patternUnits="userSpaceOnUse"><path d="M0 14V0H14" stroke="#aec3e1" stroke-width="1"/></pattern>
+ <g id="pane"><rect x="-114" y="-90" width="228" height="180" rx="9" fill="#ecf3ff" stroke="#466798" stroke-width="1.6"/><rect x="-114" y="-90" width="228" height="180" rx="9" fill="url(#net)"/></g>
+ <path id="cross" d="M-5 0H5M0-5V5" stroke="#869fbe"/>
+ <g id="tick" stroke="#3a60a4" stroke-width="1.2"><circle r="3" fill="#fff"/></g>
+</defs>
+<g transform="translate(263 165)">
+<g stroke="#bacce0" stroke-dasharray="3 5"><path d="M-238-13L61 137M-207 66L18-47M-138 119L198-49M-218-63L120 106M-54-132L230 10M-243 47L57-103M-87-103L194 38"/></g>
+<use href="#cross" x="-184" y="-85"/><use href="#cross" x="150" y="-68"/><use href="#cross" x="148" y="92"/><use href="#cross" x="-96" y="124"/>
+<g transform="matrix(.86 .43 -.86 .43 0 70)"><rect x="-114" y="-90" width="228" height="180" rx="9" fill="url(#lines)" opacity=".55"/></g>
+<g stroke="#7192c1" stroke-dasharray="3 4"><path d="M-171-75v138M171-54V84M-19-150V-22"/></g>
+<g class="lower"><g transform="matrix(.86 .43 -.86 .43 0 60)">
+<use href="#pane"/><g fill="none" stroke="#6286b0"><rect x="-99" y="-74" width="198" height="148" rx="3"/><path d="M-60-74V74M-99-49H99M-88-30h18m-18 11h18m-18 11h18M-46 8h128M-46 23h84M-46 38h117M-46 53h98" stroke-width="2"/></g></g></g>
+<g transform="matrix(.86 .43 -.86 .43 0 0)"><use href="#pane"/><rect x="-114" y="-90" width="228" height="180" rx="9" fill="#91b8ed" opacity=".38"/>
+<g fill="#f5faff" stroke="#416aad" stroke-width="1.5"><rect x="-103" y="22" width="49" height="55" rx="3"/><rect x="-44" y="22" width="65" height="55" rx="3"/><rect x="30" y="22" width="72" height="55" rx="3"/></g><g stroke="#618bcd" stroke-width="3"><path d="M-92 52h26m-26 8h21m31-7h42m-42 8h31m53-4h40m-40 8h27"/></g></g>
+<g class="upper"><g transform="matrix(.86 .43 -.86 .43 0 -59)">
+<rect x="-114" y="-90" width="228" height="180" rx="9" fill="#fff" stroke="#2e518b" stroke-width="1.8"/>
+<path d="M-114-66H114" stroke="#345b9c" stroke-width="1.5"/>
+<g fill="#7197cc"><circle cx="-99" cy="-77" r="3.2"/><circle cx="-88" cy="-77" r="3.2"/><circle cx="-77" cy="-77" r="3.2"/></g>
+<g stroke="#3865ab"><rect x="-101" y="-54" width="200" height="87" rx="3" fill="#edf4ff"/><path d="M-101 16L-61-26L-26 9L24-36L98 24V33H-101Z" fill="#b8d1fc"/><path d="M-101 16L-61-26L-3 33H-101Z" fill="url(#lines)"/><circle cx="-18" cy="-29" r="11" fill="#fff"/>
+<rect x="-98" y="48" width="83" height="6" rx="2" fill="#486fae"/><path d="M-98 65H13M-98 73H-33" stroke-width="2"/><rect x="52" y="48" width="46" height="23" rx="4" fill="#deeaff"/></g>
+<use href="#tick" x="-101" y="-54"/><use href="#tick" x="99" y="-54"/><use href="#tick" x="99" y="33"/><use href="#tick" x="-101" y="33"/>
+</g><path d="M59-34l32 14-15 4-6 14z" fill="#416dc1" stroke="white" stroke-width="2"/></g>
+<path d="M19 27V150" stroke="#7699c7" stroke-dasharray="3 5"/>
+<g stroke="#3f6095" stroke-width="1.5"><path d="M134-114q-26-2-42 22m1-10-2 12 12-3M-193 32q1 24 38 33m-8-10 9 11-15 1"/>
+<path d="M-145-117v19m-9-10h18m10-14v8m-4-4h8M180 32v14m-7-7h14"/></g>
+<g font-family="Caveat" font-size="22" fill="#375b92"><text x="144" y="-106" transform="rotate(-5 144 -106)">Visual design</text><text x="-220" y="86" transform="rotate(-5 -220 86)">Wireframe</text></g></g></svg>

@@ -1,0 +1,8 @@
+{
+  "name": "Nuwa Skill",
+  "type": "Meta-Skill · Experimental",
+  "description": "Researches a person’s public work and distills patterns in how they think into a reusable perspective Skill.",
+  "note": "AI-generated perspective; not the person’s actual statement or endorsement.",
+  "sourceUrl": "https://github.com/alchaincyf/nuwa-skill",
+  "status": "Reviewed"
+}

@@ -1,0 +1,7 @@
+{
+  "name": "Anthropic Skills",
+  "type": "Official collection · Claude",
+  "description": "Anthropic’s public collection of task-focused Skills and examples for Claude.",
+  "sourceUrl": "https://github.com/anthropics/skills",
+  "status": "Reviewed"
+}

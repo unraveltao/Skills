@@ -1,0 +1,41 @@
+#reviewSkill { width:min(94%,1040px); max-height:92dvh; padding:22px 24px; overflow-wrap:anywhere; font-size:13px }
+#reviewSkill .row { flex-wrap:wrap; margin:8px 0; gap:9px }
+#reviewSkill>.row { margin-top:0 }
+#reviewSkill .btn { font-size:13px; min-height:35px; padding:0 12px }
+#reviewSkill form,#reviewSkill details { padding:12px 0; border-top:1px solid var(--line); margin-top:14px }
+#reviewSkill h3 { font-size:14px; line-height:24px }
+#reviewSkill summary { cursor:pointer; color:var(--blue) }
+#reviewSkill pre { white-space:pre-wrap; font:inherit; line-height:1.5 }
+#reviewSkill label { display:block; line-height:1.55; min-width:0 }
+#reviewSkill label.row { display:flex; margin:0; gap:6px }
+#reviewSkill input,#reviewSkill textarea { border:1px solid #dfe1e4; border-radius:7px; margin-top:4px; padding:8px; width:100%; font:inherit; color:inherit; display:block; min-width:0 }
+#reviewSkill input[type=checkbox] { padding:0; margin:0; width:14px; height:14px; flex:none }
+#reviewSkill input:focus-visible,#reviewSkill textarea:focus-visible,#reviewSkill summary:focus-visible { outline:2px solid #426ab3!important; outline-offset:2px }
+#reviewSkill textarea { resize:vertical; min-height:50px }
+#reviewSkill #sourceForm { align-items:flex-end; margin-bottom:0 }
+#sourceForm label { flex:1 1 106px }
+#sourceForm label:nth-child(-n+2) { flex:2 1 198px }
+#reviewSkill .compare { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; margin:2px 0 14px }
+#reviewSkill .compare .row { margin-top:0 }
+#reviewSkill #candidatesTitle { margin-bottom:8px }
+#reviewSkill .passages { border:1px solid var(--line); border-radius:9px; height:clamp(160px,30vh,340px); overflow:auto; scrollbar-width:thin; padding:0 12px }
+#reviewSkill .passages p { font-size:13px; padding:12px 0 }
+#reviewSkill .passages label,#reviewSkill .passages button { display:flex; width:100%; padding:11px 3px; align-items:flex-start; line-height:1.55; cursor:pointer; gap:8px; white-space:pre-wrap }
+#reviewSkill .passages input { margin-top:3px }
+#reviewSkill .passages small { display:block; color:var(--blue); font-size:12px; margin-bottom:2px }
+#reviewSkill .passages .uncovered small,#reviewSkill #reviewStatus.error { color:#92441f }
+#reviewSkill .passages button+button,#reviewSkill .passages label+label { border-top:1px solid var(--line) }
+#reviewSkill .passages label:has(:checked) { background:#eaf1fc }
+#reviewSkill #reviewEdit { padding-bottom:0 }
+#reviewEdit .row:first-child { margin-top:0 }
+#reviewEdit label { max-width:100% }
+#reviewEdit .row label:first-child { flex-basis:200px }
+@media (max-width:720px) {
+  #reviewSkill { padding:16px }
+  #reviewSkill .compare { grid-template-columns:minmax(0,1fr) }
+  #reviewSkill .passages { height:210px }
+  #reviewSkill .grow { flex-basis:120px }
+  #reviewSkill #closeReview { margin-left:auto }
+  #sourceForm label:nth-child(-n+2) { flex-basis:100% }
+  #reviewEdit .row label:first-child { flex-basis:100% }
+}

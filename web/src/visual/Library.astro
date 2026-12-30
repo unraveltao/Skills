@@ -1,0 +1,141 @@
+---
+import { skills, categoryNames } from '../lib/catalog'
+import { repositories, templates } from '../lib/library'
+import { skills as components } from './catalog'
+import { base } from './navigation'
+import { ico } from './brand'
+import AddEntry from './AddEntry.astro'
+import Items from './Items.astro'
+
+interface Props { section:'skills'|'repositories'|'components' }
+const {section}=Astro.props
+const sections=[
+  ['skills','Unravel Skills','skills/'],
+  ['repositories','Repositories','curated/'],
+  ['components','Components','library/components/']
+]
+const filters=section==='skills' ? [['all','All skills'],...Object.entries(categoryNames)] :
+  section==='components' ? [['all','All skills'],['plan','Planning'],['design','Design'],['check','Review']] : []
+const categoryIcons={development:'box',learning:'books',planning:'flow',utilities:'settings'}
+const captions={
+  skills:'Explore individual skills maintained by Unravel. Open a skill for its guide, source and installation notes.',
+  repositories:'Browse GitHub collections and choose individual skills to save in this browser.',
+  components:'Explore the skills used in UI Design. Select a step to inspect it in a new copy of the workflow.'
+}
+---
+<div class="lead">
+  <div class="entry-heading"><h1>Library</h1><AddEntry kind="repository"/></div>
+  <p>{captions[section]}</p>
+</div>
+<div class="seg library-tabs" role="navigation" aria-label="Library">
+  {sections.map(([key,title,path])=>
+    <a href={base+path} class:list={{on:section===key}} aria-current={section===key?'page':undefined}>{title}</a>)}
+</div>
+<p class="entry-status" id="entryStatus" role="status" hidden></p>
+<section id="collection" aria-label={section}>
+  <div class="catalog-controls">
+    <label class="catalog-search">
+      <Fragment set:html={ico('search',16)}/>
+      <input id="skill-search" type="search" aria-label="Filter library" placeholder={'Search '+section} autocomplete="off"/>
+    </label>
+    {filters.length>0 && <div class="row categories" role="group" aria-label="Category">
+      {filters.map(([key,label])=><button data-filter={key} aria-pressed={key==='all'}>{label}</button>)}
+    </div>}
+    <span class="sub" id="skill-count" aria-live="polite"></span>
+  </div>
+  {section!=='components' && <section id="pickedSection" hidden>
+    <div class="sect"><h2>Saved skills</h2><span class="sub">Links from GitHub</span></div>
+    <div class="list" id="pickedEntries"></div>
+    <div class="sect"><h2>{section==='skills'?'Unravel Skills':'Repositories'}</h2></div>
+  </section>}
+  {section==='skills' && <div class="list">
+    {skills.map(s=><a class="item" href={base+'skills/'+s.slug+'/'} data-category={s.category}
+      data-terms={[s.slug,s.description,...s.tags].join(' ')}>
+      <i style="color:#4265a2" set:html={ico(categoryIcons[s.category])}/>
+      <strong>{s.name}</strong>
+      <span class="muted">{s.summary??s.description}</span>
+      <Fragment set:html={ico('right',15)}/>
+    </a>)}
+  </div>}
+  {section==='repositories' && <div class="list">
+    <div id="savedEntries"></div>
+    {repositories.map(r=><article class="source-row" id={r.slug} data-category="repository" data-terms={r.sourceUrl} tabindex="-1">
+      <div class="item">
+        <i style="color:#4265a2" set:html={ico('books')}/>
+        <div><strong>{r.name}</strong><p class="sub">{r.type}</p></div>
+        <div class="source-description">
+          <p class="muted">{r.description}</p>
+          {r.note && <p class="muted">{r.note}</p>}
+          <p class="sub">{r.status} · {r.review??(r.status==='Reviewed'?'Project page only. Skill use untested.':'No usage test recorded.')}</p>
+          <div data-live></div>
+          <div class="inline-links">
+            <button data-inspect={r.sourceUrl}>Choose skills</button>
+            <a href={r.sourceUrl} target="_blank" rel="noopener noreferrer">View on GitHub ↗</a>
+            {r.skillUrl && <a href={r.skillUrl} target="_blank" rel="noopener noreferrer">Upstream Skill ↗</a>}
+            {r.guidePath && <a href={base+r.guidePath.slice(1)}>Installation guide</a>}
+            {templates.filter(t=>t.repositories.includes(r)).map(t=><a href={base+'templates/'+t.slug+'/'}>{t.title} template</a>)}
+          </div>
+        </div>
+      </div>
+    </article>)}
+  </div>}
+  {section==='components' && <Items items={components} categories={['plan','design','plan','design','design','check','check']}/>}
+  <div id="empty-results" hidden>
+    <p>No results match your filters.</p>
+    <button class="btn" id="clear-search">Clear filters</button>
+  </div>
+</section>
+<script>
+  const collection=document.querySelector<HTMLElement>('#collection')!
+  const field=collection.querySelector<HTMLInputElement>('#skill-search')!
+  let rows:HTMLElement[]=[]
+  const filters=collection.querySelectorAll<HTMLButtonElement>('[data-filter]')
+  let terms:string[]=[]
+  function indexRows(){
+    rows=Array.from(collection.querySelectorAll<HTMLElement>('[data-category]'))
+    terms=rows.map(row=>(row.textContent+' '+(row.dataset.terms??'')).toLowerCase())
+    update()
+  }
+  collection.addEventListener('collectionchange',indexRows)
+  let category='all'
+  function update(){
+    const query=field.value.trim().toLowerCase()
+    filters.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.filter===category)))
+    let count=0
+    rows.forEach((row,i)=>{
+      row.hidden=(category!=='all'&&row.dataset.category!==category)||!terms[i].includes(query)
+      if(!row.hidden)count++
+    })
+    const picked=collection.querySelector<HTMLElement>('#pickedSection')
+    if(picked)picked.hidden=!rows.some(row=>row.dataset.category==='saved'&&!row.hidden)
+    collection.querySelector('#skill-count')!.textContent=count+' of '+rows.length
+    collection.querySelector<HTMLElement>('#empty-results')!.hidden=!!count
+  }
+  filters.forEach(button=>button.onclick=()=>{category=button.dataset.filter!;update()})
+  field.oninput=()=>{
+    // A filtered collection no longer represents a specific repository bookmark.
+    if(location.hash)history.replaceState(history.state,'',location.pathname+location.search)
+    update()
+  }
+  collection.querySelector<HTMLButtonElement>('#clear-search')!.onclick=()=>{
+    category='all'
+    field.value=''
+    update()
+    field.focus()
+  }
+  window.addEventListener('pageshow',()=>{
+    if(location.hash&&rows.some(row=>row.id===location.hash.slice(1)))field.value=''
+    update()
+  })
+  window.addEventListener('hashchange',()=>{
+    if(location.hash){
+      field.value=''
+      category='all'
+      update()
+      const target=rows.find(row=>row.id===location.hash.slice(1))
+      target?.scrollIntoView()
+      target?.focus({preventScroll:true})
+    }
+  })
+  indexRows()
+</script>

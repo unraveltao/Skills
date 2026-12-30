@@ -1,0 +1,15 @@
+---
+import { base } from './navigation'
+import { ico } from './brand'
+import type { Template } from '../lib/library'
+import PreviewGraph from './PreviewGraph.astro'
+interface Props {item:Template}
+const {item}=Astro.props
+---
+<a href={base+'templates/'+item.slug+'/'} class="card walk">
+  <div class="mini" aria-hidden="true"><PreviewGraph item={item}/></div>
+  <div class="label"><i style="color:#4865a1" set:html={ico('flow')}/><strong>{item.title}</strong></div>
+  <p>{item.description}</p>
+  <div class="meta"><span>{item.seed.graph.nodes.length-item.seed.approvalPolicy.length} steps</span>
+    <span>Version {item.version}</span><span>{item.seed.approvalPolicy.length} approvals</span></div>
+</a>

@@ -1,0 +1,62 @@
+---
+interface Props {content:string}
+const {content}=Astro.props
+const headings=Array.from(content.matchAll(/<h([23]) id="([^"]+)">([\s\S]*?)<\/h\1>/g),m=>({
+  id:m[2], level:m[1],name:m[3].replace(/<[^>]+>/g,'').replaceAll('&amp;','&').replaceAll('&#39;',"'")
+}))
+---
+<div class="reader">
+  <article class="reading">
+    <slot/>
+    <div class="prose" set:html={content}/>
+    <slot name="after"/>
+  </article>
+  <div class="reading-guide">
+    <slot name="directory"/>
+    {headings.length>0 && <details open class="outline">
+      <summary>On this page</summary>
+      {headings.map(h=><a data-level={h.level} href={'#'+h.id}>{h.name}</a>)}
+    </details>}
+  </div>
+</div>
+<script>
+  import { get } from './navigation'
+  const guide=get('.reading-guide')
+  if(matchMedia('(max-width: 1060px)').matches)
+    guide.querySelectorAll('details').forEach(el=>el.open=false)
+  function enableCopy(button:HTMLButtonElement,text:string) {
+    const label=button.textContent
+    let timer:number
+    button.onclick=async()=>{
+      clearTimeout(timer)
+      try {
+        await navigator.clipboard.writeText(text)
+        button.textContent='Copied'
+      } catch { button.textContent='Copy manually' }
+      timer=window.setTimeout(()=>button.textContent=label,2200)
+    }
+  }
+  document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach(b=>enableCopy(b,b.dataset.copy!))
+  document.querySelectorAll<HTMLElement>('.prose pre').forEach(pre=>{
+    const button=document.createElement('button')
+    button.type='button'
+    button.className='copy-code'
+    button.textContent='Copy'
+    button.setAttribute('aria-label','Copy code')
+    enableCopy(button,pre.textContent??'')
+    pre.before(button)
+  })
+  const links=Array.from(guide.querySelectorAll<HTMLAnchorElement>('.outline a'))
+  const headings=links.map(link=>document.getElementById(decodeURIComponent(link.hash.slice(1))))
+  let current=-1
+  function active(){
+    const next=headings.findLastIndex(heading=>heading&&heading.getBoundingClientRect().top<120)
+    if(current!==next){
+      links[current]?.removeAttribute('aria-current')
+      current=next
+      links[next]?.setAttribute('aria-current','location')
+    }
+  }
+  get('main').addEventListener('scroll',active,{passive:true})
+  active()
+</script>

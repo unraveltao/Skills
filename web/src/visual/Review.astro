@@ -1,0 +1,72 @@
+---
+import {ico} from './brand'
+import './review.css'
+---
+<dialog id="reviewSkill" aria-labelledby="reviewTitle">
+  <div class="row">
+    <span set:html={ico('eye',21)}/><h2 id="reviewTitle">Review a Skill</h2><span class="grow"></span>
+    <button id="closeReview" aria-label="Close review" set:html={ico('close')}/>
+  </div>
+  <p class="sub">Review only. Files stay in this tab. No links, scripts or models run. Download your review before leaving.</p>
+  <form id="sourceForm" class="row">
+    <label>Source or saved review<input id="sourceFile" type="file" accept=".md,.json" required/></label>
+    <label>Source URL or relative path<input id="sourcePath" placeholder="SKILL.md" maxlength="1024"/></label>
+    <label>Version<input id="sourceVersion" placeholder="unknown" maxlength="160"/></label>
+    <label>License<input id="sourceLicense" placeholder="unknown" maxlength="240"/></label>
+    <button class="btn black">Inspect</button>
+  </form>
+  <p class="sub" id="reviewStatus" role="status" tabindex="-1"></p>
+  <section id="comparison" hidden>
+    <div class="row">
+      <h3 class="grow" id="reviewSummary"></h3>
+      <button class="btn" id="reviewOriginal">Original file</button>
+      <button class="btn black" id="reviewSave">Download review</button>
+    </div>
+    <details class="sub">
+      <summary>Source, license and dependencies</summary>
+      <pre id="reviewSource"></pre>
+    </details>
+    <details class="sub" id="reviewHistory" hidden>
+      <summary>Original suggestions and correction history</summary>
+      <pre id="reviewLog"></pre>
+    </details>
+    <div class="compare">
+      <div>
+        <div class="row">
+          <h3 class="grow">Original passages</h3>
+          <label class="row"><input type="checkbox" id="onlyGaps"/>Uncovered only</label>
+        </div>
+        <div class="passages" id="reviewParts"></div>
+      </div>
+      <div>
+        <h3 id="candidatesTitle">Candidate rules</h3>
+        <div class="passages" id="reviewCandidates"></div>
+      </div>
+    </div>
+    <div class="row">
+      <button id="reviewBrief" class="btn">Download AI brief</button>
+      <button id="reviewAttach" class="btn">Import suggestions</button>
+      <input id="proposalFile" type="file" hidden accept=".json"/>
+      <span class="sub grow">The brief contains source text. Check permissions before sharing it.</span>
+    </div>
+    <form id="reviewEdit">
+      <div class="row">
+        <h3 class="grow">Manual correction</h3>
+        <button type="button" class="btn" id="newCorrection">New rule</button>
+      </div>
+      <p class="sub">Select source passages above. Reuse an ID to revise a rule and keep its history. A match only tracks coverage.</p>
+      <div class="row">
+        <label>Rule ID<input required id="correctionId" placeholder="focus-check" maxlength="64"/></label>
+        <label class="grow">Title<input required id="correctionTitle" maxlength="120"/></label>
+      </div>
+      <label>Rule text<textarea id="correctionText" required maxlength="8000" rows="2"></textarea></label>
+      <div class="row">
+        <span class="sub grow" id="selectedParts"></span>
+        <button class="btn black">Save correction</button>
+      </div>
+    </form>
+  </section>
+</dialog>
+<script>
+  import './review.ts'
+</script>

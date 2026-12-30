@@ -1,0 +1,44 @@
+---
+import { ico } from './brand'
+import { mini } from './illustrations'
+import { viewButton } from './navigation'
+import { views, skills } from './catalog'
+import design from './design.svg?raw'
+import Items from './Items.astro'
+const gates = [
+  ['requirements','Requirements','lock','Confirm the brief, references and acceptance criteria.','#a36828'],
+  ['design','Design','lock','Review the prototype and protect the selected details.','#606774'],
+  ['delivery','Delivery','lock','Check the build, evidence and independent review.','#606774']
+] as const
+---
+<section class="hero">
+  <div class="intro">
+    <div class="eyebrow row"><Fragment set:html={ico('layers',17)}/>Workflow template</div>
+    <h1>UI Design</h1>
+    <p>Turn a brief into an interactive prototype, compare designs and review the build.</p>
+    <div class="row actions">
+      <button class="btn black" {...viewButton('0')}><Fragment set:html={ico('flow',17)}/>Open in Compose</button>
+      <button class="btn" {...viewButton('sim')}><Fragment set:html={ico('play',15)}/>Simulate</button>
+    </div>
+  </div>
+  <button aria-label="Open UI Design overview" class="art" {...viewButton('0')} set:html={design}/>
+</section>
+<section class="settingsStrip">
+  <div><strong>Workflow settings</strong><p>Choose which rules to include and when they apply.</p></div>
+  <div class="row">
+    <button class="btn" {...viewButton('blog')}><Fragment set:html={ico('file',16)}/>Blog example</button>
+    <button class="btn" {...viewButton('rules')}><Fragment set:html={ico('settings',16)}/>Compose rules</button>
+  </div>
+</section>
+<div class="sect"><h2>Workflow views</h2><button {...viewButton('0')}>Overview <Fragment set:html={ico('flow',16)}/></button></div>
+<div class="views">
+  {views.slice(1).map(([title,icon,count,color],i) =>
+    <button class="card" {...viewButton(i+1)}>
+      <div class="mini" set:html={mini(i+1)}/>
+      <div class="label"><i style={{color}} set:html={ico(icon)}/><strong>{title}</strong><span>{count} nodes</span></div>
+    </button>)}
+</div>
+<div class="sect"><h2>Approval gates</h2><span class="sub">Owner review</span></div>
+<Items items={gates}/>
+<div class="sect"><h2>Skills in this template</h2></div>
+<Items items={skills}/>

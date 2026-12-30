@@ -1,0 +1,10 @@
+{
+  "name": "GitHub Project Coach",
+  "category": "development",
+  "tags": [
+    "github",
+    "repository",
+    "learning"
+  ],
+  "summary": "Trace a GitHub project from its first use to the code that makes it work."
+}

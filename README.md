@@ -1,8 +1,8 @@
 <div align="center">
   <img src="web/public/brand-mark.svg" alt="" width="84">
   <h1>Unravel Skills</h1>
-  <p><strong>Pick a Skill for the task at hand.</strong></p>
-  <p>Install a reusable workflow for development, learning, planning, or everyday utilities.</p>
+  <p><strong>Find a Skill or build a workflow in Compose.</strong></p>
+  <p>Browse reusable Skills, start from a template and export a workflow for your agent.</p>
   <p>
     <a href="https://unraveltao.github.io/Skills/skills/"><img src="https://img.shields.io/badge/Browse-Unravel_Skills-6D28D9?style=flat-square" alt="Browse Unravel Skills"></a>
     <a href="https://unraveltao.github.io/Skills/docs/getting-started/installation/"><img src="https://img.shields.io/badge/Guide-Installation-0369A1?style=flat-square" alt="Installation guide"></a>
@@ -10,7 +10,26 @@
   </p>
 </div>
 
-## Start with what you want to do
+## Try the workspace locally
+
+This branch previews the new workspace. The catalog and guide badges link to the published site.
+
+With Node 22.23.5 and npm, run these commands from the repository root. Install dependencies once per checkout and rebuild after editing content.
+
+```sh
+cd web
+npm ci
+npm run build
+node cli/uskill.ts open --home --port 48731
+```
+
+Open **Templates → UI Design → Open in Compose** to start a workflow in Compose. Review the approval steps, then export a Skill ZIP. To work with files from the terminal, see the [CLI guide](docs/compose/cli.md).
+
+In **Library → Add repository**, paste a public GitHub URL and select the Skill links to save. Choose **Save link only** before pasting to skip the public API lookup. **Templates → Save template** saves a copy of a workflow.
+
+Personal entries and drafts stay in the current browser profile at the same address and port. The preview does not write to GitHub. Export workflow JSON before switching browsers.
+
+## Find a Skill
 
 | I want to… | Try this Skill | Category |
 | --- | --- | --- |
@@ -30,23 +49,21 @@
 3. **Confirm it loads.** Reload the client if required, then try a read-only request that matches the Skill.
 
 > [!NOTE]
-> The [installation guide](https://unraveltao.github.io/Skills/docs/getting-started/installation/) covers client locations and compatibility. The repository's candidate CLI command still awaits an end-to-end installation test.
+> The [installation guide](https://unraveltao.github.io/Skills/docs/getting-started/installation/) covers client locations and compatibility. The `npx skills add` command in that guide still awaits an end-to-end installation test. The `uskill` CLI works with workflow files.
 
-## Work on a Skill
+## Maintain the collection
 
-Read [AGENTS.md](AGENTS.md) first. Keep each Skill independently installable by storing its instructions, references, runtime code, UI, and tests in its own directory as needed. Use that Skill's `SKILL.md` and supporting files as the source of truth for its behavior.
+Read [AGENTS.md](AGENTS.md) before editing. The site builds its shared collection from these files. Use the [content guide](web/README.md#add-an-entry-to-the-site-source) for examples and validation rules.
 
-<details>
-<summary><strong>Repository map</strong></summary>
-
-| Path | Contents |
+| To add or update | Edit |
 | --- | --- |
-| [`skills/`](skills/) | Independently installable Skill packages |
-| [`docs/`](docs/) | Shared guides, architecture, and development records |
-| [`web/`](web/) | Public catalog and documentation site |
-| [`.github/workflows/`](.github/workflows/) | Verification and publishing workflows |
+| An installable Skill | [`skills/<slug>/`](skills/) with `SKILL.md`, supporting files and optional `catalog.json` |
+| A workflow template | [`template.json` and `workflow.json`](templates/readme-review/) in one folder under `templates/` |
+| A curated GitHub repository | One JSON file per project in [`library/repositories/`](library/repositories/) |
+| An article | The [original Markdown](web/src/content/blog/). Keep existing [series slugs](web/src/lib/blog.ts) stable. |
+| A documentation page | [`docs/`](docs/) and the [navigation index](web/src/lib/docs.ts) |
 
-</details>
+Run the [website checks](web/README.md) before submitting changes. Keep Skill-specific instructions, runtime code, references and tests together so each package works on its own.
 
 [Project docs](https://unraveltao.github.io/Skills/docs/) · [Contributing guide](CONTRIBUTING.md) · [Contributors](CONTRIBUTORS.md)
 

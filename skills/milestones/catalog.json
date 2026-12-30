@@ -1,0 +1,11 @@
+{
+  "name": "Milestones",
+  "category": "planning",
+  "tags": [
+    "roadmap",
+    "milestones",
+    "project-management",
+    "experimental"
+  ],
+  "summary": "Track project milestones, blockers and verification in a portable roadmap."
+}

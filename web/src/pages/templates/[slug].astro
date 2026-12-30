@@ -1,0 +1,39 @@
+---
+import { templates, type Template } from '../../lib/library'
+import { base } from '../../visual/navigation'
+import { ico } from '../../visual/brand'
+import Workspace from '../../visual/Workspace.astro'
+import PreviewGraph from '../../visual/PreviewGraph.astro'
+export function getStaticPaths() {
+  return templates.map(item=>({params:{slug:item.slug},props:{item}}))
+}
+interface Props {item:Template}
+const {item}=Astro.props
+---
+<Workspace view="templates" title={item.title} description={item.description}>
+  <section class="hero">
+    <div class="intro">
+      <div class="eyebrow row"><Fragment set:html={ico('layers',17)}/>Workflow template · v{item.version}</div>
+      <h1>{item.title}</h1>
+      <p>{item.description}</p>
+      <div class="row actions">
+        <a class="btn black" href={base+'compose/editor/?template='+item.key}><Fragment set:html={ico('flow',17)}/>Open in Compose</a>
+        <a class="btn" href={base+'templates/'+item.key+'.json'} download={item.key+'.json'}>Workflow JSON</a>
+      </div>
+    </div>
+    <div class="art"><PreviewGraph item={item}/></div>
+  </section>
+  {(item.skills.length>0||item.repositories.length>0) && <>
+    <div class="sect"><h2>Related resources</h2></div>
+    <p>Opening a template creates a new draft. It does not install or run any of these skills.</p>
+    <div class="row actions">
+      {item.skills.map(s=><a class="btn" href={base+'skills/'+s.slug+'/'}>{s.name} · Unravel</a>)}
+      {item.repositories.map(r=><a class="btn" href={base+'curated/#'+r.slug}>{r.name}</a>)}
+    </div>
+  </>}
+  <div class="sect"><h2>Workflow steps</h2><span class="sub">3 owner approvals</span></div>
+  <div class="list">
+    {item.seed.graph.nodes.filter(n=>n.id.startsWith('step-')).sort((a,b)=>a.stage-b.stage).map(n=>
+      <div class="item"><i style="color:#4265a2" set:html={ico(n.icon)}/><strong>{n.name}</strong><span class="muted">{n.detail}</span></div>)}
+  </div>
+</Workspace>

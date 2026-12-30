@@ -1,0 +1,33 @@
+/* The editor owns the whole viewport. Anchor overlays here so text is rasterized with the canvas. */
+header, footer, #composeRules, #composeRules::backdrop { position:absolute }
+.pop { max-height:calc(100dvh - 98px); overflow-y:auto; overscroll-behavior:contain }
+#drawerError, #drawer .danger, #composeRules .error { color:#963d29 }
+#drawer .edit, #drawer .edit label { display:grid; gap:6px; margin:7px 0 12px; min-width:0 }
+#drawer .edit input:not([type=checkbox]), #drawer .edit select, #drawer .edit textarea {
+  width:100%; min-width:0; border:1px solid var(--line); border-radius:7px;
+  color:inherit; background:#fff; font:inherit; padding:9px 10px;
+}
+#drawer .edit label.optionLine, #drawer label.optionLine { display:flex; align-items:center; gap:8px; margin:10px 0 }
+#drawer input[type=checkbox] { padding:0; width:16px; height:16px; accent-color:#355fa0 }
+#drawer fieldset { border:1px solid var(--line); border-radius:10px; margin:8px 0; padding:10px; min-width:0 }
+#drawer fieldset legend { font-size:13px; padding:0 5px }
+#drawer h4, #drawer p, #drawer .tint, #drawer .lead b, #drawer .listrow { overflow-wrap:anywhere }
+#drawer .lead > div { min-width:0 }
+#drawer .btnrow { flex-wrap:wrap }
+#drawer .edit .hint { font-size:13px; margin:0 }
+#drawer .tint pre { white-space:pre-wrap; font:inherit }
+#drawer .referencePreview { display:block; max-width:100%; height:auto; margin:8px auto; border-radius:7px }
+#drawer #referenceStatus { overflow-wrap:anywhere }
+#drawer .tint .link { white-space:normal }
+.node.custom .nlabel { min-width:0; text-overflow:ellipsis; overflow:hidden }
+.node.bundle { border-color:#7998c6; background:#f1f6ff }
+.barbox strong { white-space:nowrap }
+.groupbox { position:absolute; border:1px dashed #90abcf; border-radius:18px; background:#e5eefa50; pointer-events:none }
+.groupbox button { pointer-events:auto; background:#f7faff; color:#365b8e; font:500 14px Inter,Arial; padding:3px 8px;
+  position:absolute; z-index:1; top:-24px; left:50%; transform:translateX(-50%); border-radius:7px;
+  max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+#fatal { max-width:450px; margin:12vh auto; padding:24px; border:1px solid var(--line); border-radius:16px; background:white }
+#fatal a { color:#345e9b; text-decoration:underline }
+#canvas .pencil .written { overflow-wrap:anywhere }
+#canvas .pencil[data-locked] .written:before { content:"✓ "; font-family:Inter,Arial,sans-serif }
+@media(max-width:600px){ .pop { max-height:calc(100dvh - 160px) } }

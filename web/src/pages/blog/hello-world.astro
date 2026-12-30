@@ -1,10 +1,10 @@
 ---
-import Base from '../../layouts/Base.astro';
+import Workspace from '../../visual/Workspace.astro'
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
-<Base title="Hello Unravel Skills — Unravel Skills">
-  <article class="blog-article container">
-    <div class="breadcrumb"><a href={base + '/blog/'}>Blog</a> / Hello Unravel Skills</div>
+<Workspace view="articles" title="Hello Unravel Skills">
+  <article class="reading">
+    <div class="inline-links"><a href={base + '/blog/'}>Articles</a> / Hello Unravel Skills</div>
     <span class="eyebrow small">START HERE · ABOUT THIS BLOG</span>
     <h1>Hello Unravel Skills</h1>
     <p class="article-lead">Learn to design, test, and improve Agent Skills through a practical, step-by-step course.</p>
@@ -19,6 +19,6 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       <p>Each article explains the reasoning behind a design choice and uses practical examples you can inspect and adapt. Read the series in order for a guided course, or open any article when you need a specific technique.</p>
       <p>The goal is not just to copy a finished Skill. It is to understand why it works, recognize where it can fail, and apply the same method to your own tasks.</p>
     </div>
-    <p class="welcome-series-link"><a href={base + '/blog/skill-candidate/'}>Start with the Skill Authoring Series →</a></p>
+    <p class="inline-links"><a href={base + '/blog/skill-candidate/'}>Start with the Skill Authoring Series →</a></p>
   </article>
-</Base>
+</Workspace>

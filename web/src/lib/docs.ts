@@ -26,6 +26,8 @@ export const sections: DocSection[] = [
     {slug:'development/contributing',title:'Contributing',file:'development/contributing.md'},
     {slug:'development/documentation-standards',title:'Documentation Standards',file:'development/documentation-standards.md'},
     {slug:'development/skill-readiness',title:'Skill Readiness',file:'development/skill-readiness.md'},
+    {slug:'development/skill-readme-template',title:'Skill README Template',file:'development/skill-readme-template.md'},
+    {slug:'development/skill-validation-matrix',title:'Skill Validation Matrix',file:'development/skill-validation-matrix.md'},
     {slug:'development/repo-structure-plan',title:'Repository Structure Plan',file:'development/repo-structure-plan.md'},
     {slug:'development/ai-assisted-contributions',title:'AI-Assisted Contributions',file:'development/ai-assisted-contributions.md'}
   ]}

@@ -1,0 +1,10 @@
+{
+  "name": "Disk Governance",
+  "category": "utilities",
+  "tags": [
+    "filesystem",
+    "disk",
+    "audit"
+  ],
+  "summary": "Inspect disk usage and review a read-only inventory of Windows folders."
+}
