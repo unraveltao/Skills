@@ -1,0 +1,168 @@
+{
+  "items": [
+    {
+      "branch": "main",
+      "kind": "skill",
+      "path": "skills/github-project-coach/SKILL.md",
+      "repo": "https://github.com/unraveltao/Skills"
+    },
+    {
+      "branch": "main",
+      "kind": "skill",
+      "path": "skills/readme/SKILL.md",
+      "repo": "https://github.com/unraveltao/Skills"
+    },
+    {
+      "kind": "template",
+      "workflow": {
+        "annotations": [
+          {
+            "id": "test-note",
+            "locked": false,
+            "target": "step-review-check",
+            "text": "Round trip · 跨浏览器验证"
+          }
+        ],
+        "approvalPolicy": [
+          {
+            "id": "requirements",
+            "owner": true,
+            "status": "pending"
+          },
+          {
+            "id": "design",
+            "owner": true,
+            "status": "pending"
+          },
+          {
+            "id": "delivery",
+            "owner": true,
+            "status": "pending"
+          }
+        ],
+        "budget": {
+          "pivots": 2,
+          "repeat": 2,
+          "rounds": 8,
+          "stale": 2,
+          "time": 0,
+          "tokens": 0
+        },
+        "conditions": {
+          "scope": "full"
+        },
+        "dependencies": [],
+        "graph": {
+          "edges": [
+            [
+              "step-review-brief",
+              "requirements"
+            ],
+            [
+              "requirements",
+              "design"
+            ],
+            [
+              "design",
+              "step-review-check"
+            ],
+            [
+              "step-review-check",
+              "delivery"
+            ]
+          ],
+          "nodes": [
+            {
+              "board": 0,
+              "detail": "Check the goals, main path, counterexamples, visual constraints and reproducible acceptance criteria against the references and dependencies. Freeze the criteria after independent review.",
+              "icon": "lock",
+              "id": "requirements",
+              "name": "Requirements approval",
+              "out": "Wait for the owner to approve this version of the requirements before generating designs.",
+              "stage": 0,
+              "sub": "Requirements"
+            },
+            {
+              "board": 0,
+              "detail": "Review the prototype, design specification and test results against the selected concept. Complete an independent review and pass every required check.",
+              "icon": "lock",
+              "id": "design",
+              "name": "Design approval",
+              "out": "The owner approves the exact design and scope. Freeze that version and its protected elements before implementation.",
+              "stage": 1,
+              "sub": "Design review"
+            },
+            {
+              "board": 0,
+              "detail": "Check the candidate, criteria, original evidence and risks. All required checks must pass and independent review must be complete. Changes invalidate affected approvals. Review any weaker requirement separately.",
+              "icon": "lock",
+              "id": "delivery",
+              "name": "Delivery approval",
+              "out": "The owner must approve this exact version for handoff. Publishing requires separate permission.",
+              "stage": 2,
+              "sub": "Delivery review"
+            },
+            {
+              "board": 0,
+              "detail": "Identify the first task for a reader of a public README.",
+              "icon": "chat",
+              "id": "step-review-brief",
+              "name": "Reader goal",
+              "out": "One observable reader goal.",
+              "stage": 0,
+              "sub": "Test input"
+            },
+            {
+              "board": 0,
+              "detail": "Read the example and compare it with the stated goal. Do not execute commands.",
+              "icon": "books",
+              "id": "step-review-check",
+              "name": "Check example",
+              "out": "One short review note.",
+              "stage": 2,
+              "sub": "Test output"
+            }
+          ]
+        },
+        "groups": [],
+        "id": "shared-template",
+        "layout": {
+          "delivery": {
+            "x": 1598,
+            "y": 330
+          },
+          "design": {
+            "x": 846,
+            "y": 330
+          },
+          "requirements": {
+            "x": 470,
+            "y": 330
+          },
+          "step-review-brief": {
+            "x": 100,
+            "y": 330
+          },
+          "step-review-check": {
+            "x": 1222,
+            "y": 330
+          }
+        },
+        "modules": [],
+        "policyVersion": "owner-review/1",
+        "profile": "blank",
+        "resources": [],
+        "revision": 0,
+        "rules": [],
+        "schema": "unravel-workflow/1",
+        "subflows": [],
+        "title": "TEST · Cross-browser README review"
+      }
+    },
+    {
+      "kind": "repository",
+      "url": "https://github.com/unraveltao/Skills"
+    }
+  ],
+  "schema": "unravel-library/1"
+}
