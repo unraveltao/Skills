@@ -1,0 +1,235 @@
+{
+  "schema": "unravel-workflow/1",
+  "policyVersion": "owner-review/1",
+  "profile": "blank",
+  "id": "readme-review-v1",
+  "revision": 0,
+  "title": "README Review",
+  "graph": {
+    "nodes": [
+      {
+        "board": 0,
+        "name": "Requirements approval",
+        "sub": "Requirements",
+        "icon": "lock",
+        "detail": "Check the goals, main path, counterexamples, visual constraints and reproducible acceptance criteria against the references and dependencies. Freeze the criteria after independent review.",
+        "out": "Wait for the owner to approve this version of the requirements before generating designs.",
+        "id": "requirements",
+        "stage": 0
+      },
+      {
+        "board": 0,
+        "name": "Design approval",
+        "sub": "Design review",
+        "icon": "lock",
+        "detail": "Review the prototype, design specification and test results against the selected concept. Complete an independent review and pass every required check.",
+        "out": "The owner approves the exact design and scope. Freeze that version and its protected elements before implementation.",
+        "id": "design",
+        "stage": 1
+      },
+      {
+        "board": 0,
+        "name": "Delivery approval",
+        "sub": "Delivery review",
+        "icon": "lock",
+        "detail": "Check the candidate, criteria, original evidence and risks. All required checks must pass and independent review must be complete. Changes invalidate affected approvals. Review any weaker requirement separately.",
+        "out": "The owner must approve this exact version for handoff. Publishing requires separate permission.",
+        "id": "delivery",
+        "stage": 2
+      },
+      {
+        "id": "step-scope",
+        "name": "Brief",
+        "sub": "Reader goal",
+        "icon": "chat",
+        "stage": 0,
+        "board": 0,
+        "detail": "Identify the intended reader, their first task and the files in scope. Ask which changes are allowed. Keep this review read-only.",
+        "out": "A review brief with success criteria."
+      },
+      {
+        "id": "step-sources",
+        "name": "Evidence",
+        "sub": "Source check",
+        "icon": "books",
+        "stage": 1,
+        "board": 0,
+        "detail": "Inspect the README, manifests and relevant scripts as text. Cross-check instructions against repository evidence. Never execute untrusted commands.",
+        "out": "Claims and commands with source paths and verification status."
+      },
+      {
+        "id": "step-journey",
+        "name": "Reader path",
+        "sub": "First use",
+        "icon": "eye",
+        "stage": 1,
+        "board": 0,
+        "detail": "Follow the first-use path on paper. Compare prerequisites, navigation, links and recovery instructions against the reader’s goal.",
+        "out": "A list of gaps and counterexamples."
+      },
+      {
+        "id": "step-plan",
+        "name": "Outline",
+        "sub": "Draft structure",
+        "icon": "file",
+        "stage": 1,
+        "board": 0,
+        "detail": "Combine both reviews. Design a revised outline and show one example section. Preserve limitations, licenses and operating instructions. Ask for a decision on conflicting evidence.",
+        "out": "An outline and changes for approval, without editing files."
+      },
+      {
+        "id": "step-verify",
+        "name": "Verify draft",
+        "sub": "Check claims",
+        "icon": "check",
+        "stage": 2,
+        "board": 0,
+        "detail": "Prepare the proposed text separately. Check each statement against the agreed outline, trace links and flag every untested command. Obtain independent review. Return unresolved findings for revision.",
+        "out": "Proposed text, verification record and residual risks."
+      },
+      {
+        "id": "step-report",
+        "name": "Hand off",
+        "sub": "Review only",
+        "icon": "doc",
+        "stage": 3,
+        "board": 0,
+        "detail": "Present the approved review with a scoped diff and open questions. Do not write files, commit or publish.",
+        "out": "A handoff for the maintainer."
+      }
+    ],
+    "edges": [
+      [
+        "step-scope",
+        "requirements"
+      ],
+      [
+        "requirements",
+        "step-sources"
+      ],
+      [
+        "requirements",
+        "step-journey"
+      ],
+      [
+        "step-sources",
+        "step-plan"
+      ],
+      [
+        "step-journey",
+        "step-plan"
+      ],
+      [
+        "step-plan",
+        "design"
+      ],
+      [
+        "design",
+        "step-verify"
+      ],
+      [
+        "step-verify",
+        "delivery"
+      ],
+      [
+        "delivery",
+        "step-report"
+      ]
+    ]
+  },
+  "layout": {
+    "requirements": {
+      "x": 296,
+      "y": 330
+    },
+    "design": {
+      "x": 938,
+      "y": 330
+    },
+    "delivery": {
+      "x": 1345,
+      "y": 330
+    },
+    "step-scope": {
+      "x": 115,
+      "y": 328
+    },
+    "step-sources": {
+      "x": 490,
+      "y": 216
+    },
+    "step-journey": {
+      "x": 490,
+      "y": 445
+    },
+    "step-plan": {
+      "x": 740,
+      "y": 328
+    },
+    "step-verify": {
+      "x": 1143,
+      "y": 328
+    },
+    "step-report": {
+      "x": 1558,
+      "y": 328
+    }
+  },
+  "groups": [],
+  "subflows": [],
+  "annotations": [
+    {
+      "id": "note-scope",
+      "target": "requirements",
+      "text": "Review audience, first task and evidence. No edits.",
+      "locked": false
+    },
+    {
+      "id": "note-outline",
+      "target": "design",
+      "text": "Approve the outline and example as the document prototype.",
+      "locked": false
+    }
+  ],
+  "resources": [
+    {
+      "id": "readme-guidance",
+      "target": "step-plan",
+      "locator": "https://github.com/unraveltao/Skills/blob/9f505a1db8a143c786df67d102f56d7356055330/skills/readme/SKILL.md",
+      "version": "9f505a1db8a143c786df67d102f56d7356055330",
+      "license": "MIT",
+      "locked": true
+    }
+  ],
+  "dependencies": [],
+  "conditions": {
+    "scope": "full"
+  },
+  "budget": {
+    "rounds": 8,
+    "stale": 2,
+    "repeat": 2,
+    "pivots": 2,
+    "time": 0,
+    "tokens": 0
+  },
+  "approvalPolicy": [
+    {
+      "id": "requirements",
+      "owner": true,
+      "status": "pending"
+    },
+    {
+      "id": "design",
+      "owner": true,
+      "status": "pending"
+    },
+    {
+      "id": "delivery",
+      "owner": true,
+      "status": "pending"
+    }
+  ],
+  "modules": [],
+  "rules": []
+}

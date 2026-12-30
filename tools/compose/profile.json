@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "base": "ui-design",
+  "donor": "ui-design-mix",
+  "revision": "ff1610dbd3b7714b9eada63513d80634ee8efbdd",
+  "origin": "https://github.com/unraveltao/Skills",
+  "license": "MIT",
+  "blobs": {
+    "skills/ui-design/scripts/check.py": "2444e71cd8f05f90aaf63b127fefd242e12922e3",
+    "skills/ui-design-mix/SKILL.md": "bf9b473ca77bfae7bf9bc5815e4044ce1bcf5e57",
+    "skills/ui-design/SKILL.md": "39e49c1d8faa71d7ee3b70e959d84affb827c5db",
+    "skills/ui-design-mix/references/workflow.json": "fc24bd87ea1b9428f92b4c9944621f1851e113b7",
+    "skills/ui-design/references/workflow.json": "f26d0d71920d1cd42180da7d8480e3359fd271a5",
+    "skills/ui-design/references/evidence.md": "d7e0e8c95981752ff2fe9b33ceefcca5fb4abc19",
+    "LICENSE": "b61f6f21feb2b5aa821b1ccfe3dde4d228ea7251"
+  },
+  "allow": [
+    "mix5",
+    "mix7",
+    "mix9"
+  ],
+  "required": [
+    "mix5",
+    "mix7"
+  ],
+  "dependencies": [
+    "Python 3.10+ for scripts/check.py",
+    "A browser for the interaction, viewport and accessible-name checks",
+    "An independent reviewer before delivery"
+  ],
+  "cases": {
+    "m1": "D1-spec",
+    "m2": "D1-prototype",
+    "m3": "D1-keyboard",
+    "m4": "D1-hierarchy",
+    "m5": "D2-interaction",
+    "m6": "D2-comparison",
+    "m7": "D2-review",
+    "m9": "D2-recovery",
+    "mix5": "D1-narrow",
+    "mix7": "D1-names",
+    "mix9": "D1-motion"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "name": "README",
+  "category": "development",
+  "tags": [
+    "readme",
+    "documentation",
+    "technical-writing"
+  ],
+  "summary": "Review, write or improve a project README using evidence from the repository."
+}

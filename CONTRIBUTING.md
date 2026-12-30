@@ -149,7 +149,7 @@ Use these locations:
 | Contribution, validation, and development records | `docs/development/` |
 | A particular Skill's usage and technical documentation | `skills/<name>/` |
 
-The website's Docs section renders selected Markdown files from the root `docs/` directory. When adding, renaming, or removing a public Docs page:
+The website renders selected Markdown files from [the Docs directory](docs/introduction.md). See the [link and verification rules](docs/development/documentation-standards.md#markdown-and-website). When adding, renaming, or removing a public Docs page:
 
 1. Update the relevant Markdown file under `docs/`.
 2. Update the navigation registry in `web/src/lib/docs.ts`.
@@ -173,7 +173,7 @@ See [Documentation Standards](docs/development/documentation-standards.md) for t
 
 ## 6. Website and Repository Tooling
 
-The website source lives in `web/` and is built with Astro.
+The website source lives in `web/` and is built with Astro. For a new template, curated repository or article, follow the [content guide](web/README.md#add-an-entry-to-the-site-source).
 
 For website changes:
 

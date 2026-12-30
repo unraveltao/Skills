@@ -1,0 +1,10 @@
+{
+  "name": "Git Workflow",
+  "category": "development",
+  "tags": [
+    "git",
+    "version-control",
+    "automation"
+  ],
+  "summary": "Inspect changes, prepare a commit and check what reaches the remote."
+}

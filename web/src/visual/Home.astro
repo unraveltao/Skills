@@ -1,0 +1,41 @@
+---
+import { ico } from './brand'
+import { stages, files } from './catalog'
+import { picture } from './illustrations'
+import { interactive, pageButton } from './navigation'
+import product from './home.svg?raw'
+---
+<section class="hero product">
+  <div class="intro">
+    <div class="eyebrow row"><Fragment set:html={ico('flow',17)}/>Visual workflow editor</div>
+    <h1>Unravel Skills</h1>
+    <p>Combine skills for your AI agent on a canvas. Decide where it needs your approval, then export the workflow as one reusable Skill.</p>
+    <div class="actions row">
+      <button class="btn black" {...pageButton('templates')}><Fragment set:html={ico('layers',17)}/>Browse templates</button>
+      <button class="btn" {...pageButton('guide')}><Fragment set:html={ico('book',16)}/>Quick start</button>
+    </div>
+  </div>
+  <button aria-label="Explore Compose" class="art" {...pageButton('compose')} set:html={product}/>
+</section>
+<div class="sect">
+  <h2>How it works</h2><button data-demo="0" {...interactive}><Fragment set:html={ico('play',15)}/>Try an example</button>
+</div>
+<div class="views">
+  {stages.map(([title,icon,color,description],j) =>
+    <button class="card walk" data-demo={j} {...interactive}>
+      <div class="mini" set:html={picture(j)}/>
+      <div class="label"><i style={{color}} set:html={ico(icon)}/><strong>{title}</strong></div>
+      <p>{description}</p>
+    </button>)}
+</div>
+<div class="sect"><h2>Inside the export</h2><span class="sub">Skill ZIP</span></div>
+<div class="list workspaceFiles">
+  {files.map(([icon,title,description,more]) =>
+    <details>
+      <summary class="item">
+        <i style="color:#4d6385" set:html={ico(icon)}/><code>{title}</code>
+        <span class="muted">{description}</span><Fragment set:html={ico('right',15)}/>
+      </summary>
+      <p>{more}</p>
+    </details>)}
+</div>

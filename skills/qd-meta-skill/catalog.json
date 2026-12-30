@@ -1,0 +1,10 @@
+{
+  "name": "QD Meta Skill",
+  "category": "planning",
+  "tags": [
+    "skill-design",
+    "workflow",
+    "codex"
+  ],
+  "summary": "Turn a repeatable task into a Skill draft and check when it should activate."
+}

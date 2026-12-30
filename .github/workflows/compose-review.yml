@@ -1,0 +1,55 @@
+name: Verify Skills composition
+on:
+  push:
+    branches: [review/skills-compose-7d-20261230]
+permissions:
+  contents: read
+
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - uses: actions/checkout@v7
+        with:
+          ref: ff1610dbd3b7714b9eada63513d80634ee8efbdd
+          path: fixtures
+          persist-credentials: false
+          sparse-checkout: |
+            skills/ui-design
+            skills/ui-design-mix
+            docs/workflow-design/examples
+      - name: Reproduce the pinned two-gate trial without a model request
+        run: |
+          git rev-parse HEAD
+          python3 --version
+          node --version
+          npm install --prefix tools/compose --ignore-scripts --no-fund --no-audit --fetch-retries=1 playwright-core@1.55.0 @openai/codex@0.180.0
+          python3 -u tools/compose/trial.py fixtures review tools/compose/node_modules/.bin/codex
+      - name: Verify the shared workflow protocol
+        working-directory: web
+        run: node --test tests/*.test.mjs
+      - name: Check catalog, docs and old links
+        working-directory: web
+        env:
+          ASTRO_TELEMETRY_DISABLED: '1'
+        run: |
+          npm install --ignore-scripts --no-fund --no-audit --fetch-retries=1
+          npm run check:data
+          npm exec -- tsc --noEmit
+          npm exec -- tsc -p tsconfig.cli.json
+          node .cli-build/cli/uskill.js --help
+          node --input-type=module <<'JS'
+          import { createRequire } from 'node:module'
+          import { checkBrowser } from './tests/browser-check.mjs'
+          const {chromium}=createRequire(new URL('../tools/compose/probe.mjs',import.meta.url))('playwright-core')
+          await checkBrowser(chromium)
+          JS
+          npm run build
+          node scripts/check-compat.mjs

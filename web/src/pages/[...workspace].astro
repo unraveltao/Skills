@@ -1,0 +1,10 @@
+---
+import Workspace from '../visual/Workspace.astro'
+import { routes, type PageKey } from '../visual/catalog'
+
+export const getStaticPaths = () => (Object.keys(routes) as PageKey[])
+  .filter(key => key !== 'home')
+  .map(view => ({params: {workspace: routes[view].slice(0,-1)}, props: {view}}))
+const {view} = Astro.props
+---
+<Workspace view={view}/>

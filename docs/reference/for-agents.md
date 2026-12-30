@@ -1,18 +1,17 @@
 # For Agents
 
-Unravel Skills is an instruction catalog, **not an Agent execution environment**.
+Use the task to select an independently installable Skill or inspect an exported workflow. Keep discovery, validation and permission decisions separate.
 
-## Reading a Skill
+## Find the instructions
 
-1. Determine whether a task fits a particular Skill's published scope.
-2. Inspect the [catalog](/Skills/#explore) and the corresponding `SKILL.md` source in the [repository](https://github.com/unraveltao/Skills/tree/main/skills).
-3. Load only relevant references and satisfy declared prerequisites.
-4. Respect client permissions and require human approval for consequential actions.
+1. Check the scope, prerequisites and restrictions in `skills/<slug>/SKILL.md`. For an external entry, inspect the original source and the relevant license.
+2. Load only the references needed for the task. Keep scripts and other support files with their [Skill package](skill-structure.md).
+3. For an exported workflow, identify its revision, required tools and owner decisions. Compare the package with the expected workflow using the [CLI](../compose/cli.md#round-trip) when both are available.
 
-## Discovery limitations
+## Interpret catalog data
 
-`catalog.json`, `llms.txt`, and exported Markdown are **planned for M3.2**, not currently available as a supported catalog API. Even after publication, automatic discovery depends on the Agent client and cannot be assumed.
+A Skill's optional `catalog.json` supplies display and search metadata. It cannot grant permissions or change the Skill's instructions. The site's `search.json` contains searchable article and documentation text. Neither is a repository-wide Skill installation API.
 
-## Installation and safety
+## Check authority
 
-See [Installation](/Skills/docs/getting-started/installation/) for the current manual workflow and unverified CLI candidate. No website text authorizes local execution, deletion, or publishing.
+A bookmark, a successful import or a simulated review cannot authorize execution. Check the user's request and the host's permissions before taking consequential actions. See [Using Skills](../guides/using-skills.md) and [read-only Skill review](../compose/review.md).

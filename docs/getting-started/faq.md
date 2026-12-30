@@ -1,25 +1,29 @@
 # FAQ
 
-## Does the website execute or install Skills?
+## Where did my saved entries go?
 
-No. The website is a static catalog. Installation and execution occur in the user's compatible Agent client.
+Check the browser profile and the exact site address, including the port. Each Vercel deployment may have a different hostname. Open the original address in the same profile before clearing any data. See [what travels with you](../guides/library.md#what-travels-with-you).
 
-## Are the Skills fully verified?
+## Did saving a Skill install it?
 
-Not automatically. Structural review, isolated tests, and real-Agent behavior acceptance are distinct; consult the dated [Skill Readiness](/Skills/docs/development/skill-readiness/) document.
+Saving a GitHub match keeps a link to its source. [Installation](installation.md) requires the complete Skill folder in a compatible client. If there is no README, inspect `SKILL.md` and its references.
 
-## What if a Skill has no README?
+## Can I edit a light ZIP?
 
-Read its mandatory `SKILL.md` and referenced files. README files are optional.
+Use a workflow JSON or a full ZIP to reopen the editor. A light ZIP only carries readable instructions and identifying information. See [export options](../guides/compose.md#choose-a-file).
 
-## Does the npx command work for every Skill?
+## Does the website run my workflow?
 
-It is an **unverified candidate** for this repository until an end-to-end installer test is performed.
+Compose edits, simulates and exports instructions. Your agent client supplies execution, tools and permissions. Even a successful [CLI verification](../compose/cli.md) cannot approve work or prove a particular agent will follow the instructions.
 
-## Does loading a Skill grant tool permission?
+## Is every Skill tested?
 
-No. Client tool availability, permissions and runtime dependencies still apply.
+Check the evidence for the specific Skill and client. A repository listing, a source review and an execution test establish different things. The [readiness audit](../development/skill-readiness.md) covers only its recorded scope and date.
 
-## How do I contribute?
+## Is the installer the same as uskill?
 
-Start with the [repository](https://github.com/unraveltao/Skills), read its `AGENTS.md`, and review individual Skill constraints.
+The `uskill` CLI works with workflow files. The separate `npx skills add` installation command is [unverified for this repository](installation.md#unverified-candidate-cli).
+
+## How can I contribute?
+
+See [Contributing](../development/contributing.md) for the files to edit, how to check your changes and when to discuss a new Skill with the owner.

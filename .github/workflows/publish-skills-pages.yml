@@ -8,6 +8,8 @@ on:
       - 'web/**'
       - 'docs/**'
       - 'skills/**'
+      - 'library/**'
+      - 'templates/**'
   workflow_dispatch:
 
 permissions:

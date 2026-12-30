@@ -11,4 +11,4 @@ for (const d of actual) {
 }
 console.log('PASS: '+actual.length+' Skills with SKILL.md discovered.');
 console.log('READMEs present: '+actual.filter(d=>existsSync(join(root,d.name,'README.md'))).length+'/'+actual.length);
-console.log('M3.1 adapter: categories/tags are provisional; manifests not yet required.');
+console.log('The Astro build checks optional catalog.json files and shared entries.');

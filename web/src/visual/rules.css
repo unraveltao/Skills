@@ -1,0 +1,94 @@
+#composeRules { width:min(1180px,96vw); height:auto; max-height:94dvh; border:1px solid #d5d7db; border-radius:17px; box-shadow:0 26px 95px #1622312b; padding:0; color:#24282e; line-height:1.45; overflow:hidden; margin:auto }
+#composeRules::backdrop { background:#11182b38 }
+.rulesWrap { max-height:93dvh; display:flex; flex-direction:column; font:14px Inter,sans-serif }
+.ruleHead,.ruleFoot,.ruleNav,.sourceName,.rbtn,.ruleLine,.ruleLine span,.ruleNav label,.ruleNav>div,.blogLinks { display:flex; align-items:center; gap:10px }
+.ruleHead,.ruleFoot,.ruleNav,.ruleLine { justify-content:space-between }
+.ruleHead { padding:20px 26px 15px }
+.ruleHead h2 { margin:4px 0 0; font-size:23px; letter-spacing:-.6px; font-weight:610 }
+.rulesWrap small,.under,.ruleLine,.ruleNav label,.modIntro p,.blogHead p,.post p { font-size:13px; color:#646b73; line-height:1.5 }
+.ruleNav { padding:0 26px 12px; border-bottom:1px solid var(--line); flex-wrap:wrap }
+.ruleNav>div { gap:3px; padding:3px; border-radius:8px; background:#f1f3f5 }
+.ruleNav button { padding:7px 13px; border-radius:6px; font-size:13px }
+.ruleNav button[aria-pressed=true] { background:#fff; box-shadow:0 1px 4px #25345529 }
+.ruleNav select,.level { padding:7px 10px; border:1px solid #dadde1; border-radius:7px; background:white; cursor:pointer; color:#282d35; max-width:100% }
+.ruleBody { overflow:auto; overscroll-behavior:contain; min-height:0; background:#f7f8fa; padding:20px 26px }
+.ruleGrid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px }
+.ruleGrid section { display:grid; grid-template-rows:auto auto repeat(3,1fr) }
+.sourceName { font-size:16px; font-weight:580; letter-spacing:-.32px }
+.under { margin:3px 0 3px 30px; font-size:12px }
+.ruleItem,.modList button,.post { background:white; border:1px solid #e1e3e6; border-radius:10px; box-shadow:0 1px 3px #111b2f04 }
+.ruleItem { margin-top:10px; padding:14px; display:flex; flex-direction:column; gap:5px }
+.ruleItem strong,.ruleFoot strong,.modList b { font-weight:570 }
+.ruleItem p { margin:0 0 4px; color:#555e68; font-size:13px; line-height:1.5 }
+.ruleItem.faded { border-style:dashed; background:#f3f5f8; color:#636974 }
+.ruleLine { margin-top:auto; gap:4px }
+.ruleLine span { gap:6px; font-size:12px }
+.level { font-size:12px; font-weight:540; padding:6px 8px; border:0 }
+.level.lv0 { background:#fff1d7; color:#895214; cursor:default }
+.lv1 { background:#eaf1ff; color:#33588f }
+.lv2 { background:#e5e8ee; color:#4f545d }
+.rulesWrap .why { font-size:12px; color:#516b90 }
+.ruleFoot { border-top:1px solid var(--line); padding:16px 26px; flex-wrap:wrap }
+.ruleFoot small,.modList small { display:block; margin-top:4px }
+.ruleFoot strong { white-space:pre-wrap }
+.modList,.blogGrid { display:grid; grid-template-columns:1fr 1fr; gap:12px }
+.modList button { padding:16px; display:flex; gap:14px; align-items:center; text-align:left }
+.modList button:hover { border-color:#8caddb }
+.modList button>span { flex:1 }
+.modIntro,.blogHead { padding:10px 0 }
+.blogHead .button { background:white }
+.post { padding:20px }
+.post h2 { font-size:22px; margin:10px 0 }
+.post hr { border:0; border-top:1px solid var(--line); margin:20px 0 }
+.updated { border-color:#b7d5c8 }
+.updated small { color:#267355 }
+.blogLinks { flex-wrap:wrap; margin-top:12px }
+.blogLinks a { font-size:13px; color:#385b94 }
+.rulesWrap button:focus-visible,.rulesWrap select:focus-visible { outline:2px solid #3864bc; outline-offset:2px }
+@media(min-width:911px) and (max-width:1310px) { .rightbar .button:not(.hot) span { display:none }
+.libopen header .tools { left:49% }
+}
+@media (max-width:1000px) { .ruleGrid { gap:9px }
+.ruleBody { padding:15px }
+.ruleItem { padding:11px }
+.sourceName { font-size:14px }
+}
+@media(max-width:850px) { .ruleGrid,.blogGrid,.modList { grid-template-columns:1fr }
+.ruleGrid section { display:block }
+.sourceName { margin-top:12px }
+.ruleHead,.ruleFoot { padding:12px 14px }
+.ruleNav { padding:0 14px 10px }
+.ruleFoot small { font-size:12px }
+.ruleHead h2 { font-size:19px }
+.ruleNav button { padding:7px 9px }
+.ruleHead small { font-size:12px }
+.ruleFoot { font-size:13px }
+.rbtn { margin-left:auto }
+.ruleBody { padding:4px 12px 14px }
+.ruleFoot .button,.ruleHead .button { min-height:33px; height:35px }
+.ruleNav select { padding:5px }
+.ruleFoot small { max-width:100% }
+}
+@media(max-width:510px) { .rightbar .button { padding:0 8px }
+.rightbar { gap:4px }
+.ruleFoot small { display:none }
+.ruleFoot strong { white-space:normal }
+.ruleNav { gap:6px }
+.ruleNav label { width:100%; justify-content:space-between }
+.ruleNav>div { width:100%; justify-content:space-between }
+}
+#composeRules .ruleLine select.level { width:104px; flex:0 0 104px; margin:0 }
+#composeRules .ruleLine span.lv0 { width:104px; justify-content:center }
+#composeRules .ruleNav label { margin:0 }
+#composeRules .ruleNav select { width:auto; margin:0 }
+#composeRules .ruleHead { padding-bottom:12px }
+#composeRules .ruleNav { padding-bottom:12px }
+#composeRules .post p { font-size:14px }
+@media(min-width:1150px) { #composeRules { width:min(1152px,89vw) }
+}
+@media(min-width:851px) and (max-height:820px) { .ruleItem { padding:10px 12px }
+.ruleItem p { font-size:12.5px; line-height:1.4 }
+.ruleBody { padding-block:12px }
+.ruleHead { padding-top:12px }
+.ruleFoot { padding-block:11px }
+}

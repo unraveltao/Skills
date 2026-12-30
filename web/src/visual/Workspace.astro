@@ -1,0 +1,124 @@
+---
+import { brandMarkUrl, ico, gh, logo } from './brand'
+import { pages, repo, views, type PageKey } from './catalog'
+import { base, interactive, pageButton, viewButton } from './navigation'
+import design from './design.svg?raw'
+import Home from './Home.astro'
+import Template from './Template.astro'
+import AddEntry from './AddEntry.astro'
+import Library from './Library.astro'
+import TemplateCard from './TemplateCard.astro'
+import { templates } from '../lib/library'
+import { searchEntries } from '../lib/search'
+import './content.css'
+import Start from './Start.astro'
+import Review from './Review.astro'
+import './shell.css'
+
+interface Props {
+  view: PageKey | 'docs' | 'articles'
+  title?: string
+  description?: string
+}
+const {view,title,description}=Astro.props
+const heading=view==='docs'?'Docs':view==='articles'?'Articles':pages[view][0]
+const custom=Astro.slots.has('default')
+const selected=view==='design'?'templates':view
+const sections:PageKey[]=['home','templates','library','compose']
+const resources:PageKey[]=['guide','cli']
+
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>{view==='home'?'Unravel Skills':(title??heading)+' · Unravel Skills'}</title>
+  {description && <meta name="description" content={description}/>}
+  <link rel="icon" type="image/svg+xml" href={brandMarkUrl}/>
+  <link rel="stylesheet" href={base+'compose-fonts/type.css'}/>
+</head>
+<body>
+  <form id="workspaceNav" method="get" hidden></form>
+  <div id="shell" data-view={view}>
+    <button aria-label="Dismiss menu" id="scrim"></button>
+    <aside id="navigation">
+      <button class="brand" {...pageButton('home')}><Fragment set:html={logo}/><i></i>Unravel Skills</button>
+      <nav aria-label="Workspace">
+        <button class="search" {...interactive}><Fragment set:html={ico('search',16)}/>Search<span class="key">/</span></button>
+        {sections.map(page => <button {...pageButton(page)} class:list={{sel:page===selected}}
+            aria-current={page===selected?'page':undefined}>
+          <Fragment set:html={ico(pages[page][1])}/>{pages[page][0]}
+        </button>)}
+        {view==='design' && <>
+          <div class="title">UI Design<span>4</span></div>
+          {views.map(([title,icon,,color],k) =>
+            <button {...viewButton(k)}><i style={{color}} set:html={ico(icon)}/>{title}<span class="grow"></span>
+              <Fragment set:html={ico('right',14)}/>
+            </button>)}
+        </>}
+        <div class="title">Resources</div>
+        {resources.map(page => <button {...pageButton(page)} class:list={{sel:page===selected}} aria-current={page===selected?'page':undefined}>
+          <Fragment set:html={ico(pages[page][1])}/>{pages[page][0]}
+        </button>)}
+        <a href={base+'docs/'} class:list={{sel:view==='docs'}} aria-current={view==='docs'?'page':undefined}><Fragment set:html={ico('file')}/>Docs</a>
+        <a href={base+'blog/'} class:list={{sel:view==='articles'}} aria-current={view==='articles'?'page':undefined}><Fragment set:html={ico('books')}/>Articles</a>
+      </nav>
+      <nav class="bottom" aria-label="Workflow files">
+        <button data-action="resume" hidden><Fragment set:html={ico('flow')}/>Resume workflow</button>
+        <button data-action="import" {...interactive}><Fragment set:html={ico('upload')}/>Import workflow</button>
+      </nav>
+    </aside>
+    <main>
+      <header>
+        <button class="mobile" aria-label="Open menu" aria-expanded="false" aria-controls="navigation" {...interactive}><Fragment set:html={ico('menu')}/></button>
+        <span class="muted">Workspace</span><Fragment set:html={ico('right',14)}/>
+        {view==='design' && <><button {...pageButton('templates')}>Templates</button><Fragment set:html={ico('right',14)}/></>}
+        <strong>{heading}</strong><div class="grow"></div>
+        <a href={repo} target="_blank" rel="noopener" class="github"><Fragment set:html={gh}/>GitHub</a>
+        <button data-action="open" class="btn" {...pageButton('compose')}><Fragment set:html={ico('flow',16)}/><span>Open Compose</span></button>
+      </header>
+      <div class="wrap">
+        <p hidden role="alert" id="workspaceError" tabindex="-1"></p>
+        <slot/>
+        {view==='home' && <Home/>}
+        {view==='design' && <Template/>}
+        {view==='templates' && !custom && <>
+          <div class="lead"><div class="entry-heading"><h1>Templates</h1><AddEntry kind="template"/></div><p>Choose a workflow to explore its skills, review points and export options.</p></div>
+          <p class="entry-status" id="entryStatus" role="status" hidden></p>
+          <div class="gallery">
+            <button class="card walk" {...pageButton('design')}>
+              <div class="mini" aria-hidden="true" set:html={design}/>
+              <div class="label"><i style="color:#4865a1" set:html={ico('layout')}/><strong>UI Design</strong></div>
+              <p>Take a project from its first brief through prototype review, testing and handoff.</p>
+              <div class="meta"><span>7 skills</span><span>4 views</span><span>3 approvals</span></div>
+            </button>
+            {templates.map(item=><TemplateCard item={item}/>)}
+          </div>
+          <section id="personalTemplates" hidden>
+            <div class="sect"><h2>My templates</h2><span class="sub">Saved locally</span></div>
+            <div class="list" id="savedEntries"></div>
+          </section>
+        </>}
+        {view==='library' && !custom && <Library section="skills"/>}
+        {(view==='guide'||view==='cli'||view==='compose') && <Start view={view} base={base}/>}
+      </div>
+    </main>
+  </div>
+  <dialog aria-label="Search workspace" id="search">
+    <div class="row dialogTop">
+      <span id="glass" set:html={ico('search')}/>
+      <input type="search" id="find" aria-label="Search workspace" placeholder="Search skills, repositories, templates and articles"/>
+      <button id="dismiss" aria-label="Close search" set:html={ico('close')}/>
+    </div>
+    <p id="searchStatus" role="status" hidden>Full text unavailable. Searching catalog titles and summaries.</p>
+    <div id="results" data-directory={JSON.stringify(searchEntries)}></div>
+  </dialog>
+  <input hidden type="file" id="pick" accept=".json,.zip"/>
+  <dialog id="sample" aria-label="Workflow example"><div id="sampleBody"></div></dialog>
+  {view==='compose' && <Review/>}
+  <script>
+    import './workspace.ts'
+  </script>
+</body>
+</html>

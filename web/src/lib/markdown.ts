@@ -1,3 +1,4 @@
+import { docLink } from './docs.ts';
 import { marked } from 'marked';
 import sanitizeHtml from 'sanitize-html';
 
@@ -11,7 +12,8 @@ export function renderMarkdown(source: string, skillSlug?: string, docFile?: str
     return `<h${level} id="${slug(plain)}">${inside}</h${level}>`;
   });
   const withLinks = withHeadings.replace(/(href|src)="(?!https?:|mailto:|#|\/)([^"]+)"/g, (_all, attr, path) => {
-    const base = docFile ? `https://github.com/unraveltao/Skills/blob/main/docs/` : `https://github.com/unraveltao/Skills/blob/main/skills/${encodeURIComponent(skillSlug ?? '')}/`;
+    if (docFile) return `${attr}="${docLink(docFile, path, assetBase || '/')}"`;
+    const base = `https://github.com/unraveltao/Skills/blob/main/skills/${encodeURIComponent(skillSlug ?? '')}/`;
     return `${attr}="${base}${path}"`;
   });
   const withBlogAssets = withLinks.replace(/src="\/@blog-assets\//g, `src="${assetBase}/blog-assets/`);

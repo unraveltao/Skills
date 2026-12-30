@@ -1,0 +1,50 @@
+[
+  {
+    "id": "mix5",
+    "stage": "Interaction",
+    "name": "Narrow layout",
+    "body": "Exercise the main operation at 390 CSS pixels. Show that no horizontal page scrolling is needed and controls remain usable. Keep a browser measurement.",
+    "kind": "must",
+    "node": "node-keyboard",
+    "source": "UI/UX Pro Max",
+    "blob": "bf4593306c4fa9487cadeef295240305b5b1f7b1",
+    "origin": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/main/.claude/skills/ui-ux-pro-max/SKILL.md#L24-L27",
+    "license": "MIT",
+    "gate": 0,
+    "p": 1,
+    "after": "m2",
+    "icon": "doc"
+  },
+  {
+    "id": "mix7",
+    "stage": "Inspection",
+    "name": "Accessible names",
+    "body": "Check that each interactive element exposes a meaningful accessible name. Inspect computed roles and names, including icon actions. Report any missing name with its location.",
+    "kind": "must",
+    "node": "node-keyboard",
+    "source": "Web Design Guidelines",
+    "blob": "3eb3a212b7b89493922ea418489d4c6f67ae8bd5",
+    "origin": "https://github.com/vercel-labs/web-interface-guidelines/blob/434b7f91364665f2f733b310ec54809bf8f37937/command.md#L16-L23",
+    "license": "MIT",
+    "gate": 0,
+    "p": 1,
+    "after": "m2",
+    "icon": "doc"
+  },
+  {
+    "id": "mix9",
+    "stage": "Inspection",
+    "name": "Motion preference",
+    "body": "Review nonessential motion with reduced motion enabled, identifying the selector of any transition that still distracts from the task.",
+    "kind": "soft",
+    "node": "node-prototype",
+    "source": "Web Design Guidelines",
+    "blob": "3eb3a212b7b89493922ea418489d4c6f67ae8bd5",
+    "origin": "https://github.com/vercel-labs/web-interface-guidelines/blob/434b7f91364665f2f733b310ec54809bf8f37937/command.md#L53-L60",
+    "license": "MIT",
+    "gate": 0,
+    "p": 2,
+    "after": "",
+    "icon": "doc"
+  }
+]

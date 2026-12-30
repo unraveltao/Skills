@@ -19,12 +19,14 @@ skills/
   example-skill/
     SKILL.md
     README.md
+    catalog.json
     references/
     scripts/
     tests/
 ```
 
 - `README.md` explains the Skill to human readers when present.
+- `catalog.json` can supply a display name, summary, category and tags for the site.
 - `references/` contains further instructions and specifications.
 - `scripts/` contains executables only when needed.
 - `tests/` contains test code or scenarios when present.
@@ -33,4 +35,4 @@ These resources are **optional**. A missing README does not mean a missing Skill
 
 ## Website data and lifecycle
 
-Today the catalog reads `SKILL.md` and optional README content, with a provisional category/tag mapping. Formal manifest validation, independent versioning, and machine-readable exports are planned work, not completed features. See [Architecture](/Skills/docs/concepts/architecture/).
+The build reads the package's `SKILL.md`, optional README and optional `catalog.json`. Without a category or tags, it uses `utilities` and an empty tag list. Use the [content guide](../../web/README.md#independent-skills) to choose valid metadata. [Architecture](../concepts/architecture.md) explains how a shared Skill differs from a personal bookmark.

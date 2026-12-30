@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "description": "Check repository evidence and the reader’s first steps before handing off a reviewed README draft.",
+  "skills": [
+    "readme"
+  ],
+  "repositories": [
+    "awesome-copilot"
+  ]
+}

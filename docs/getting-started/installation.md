@@ -4,11 +4,11 @@ A Skill is a folder with `SKILL.md` and any required supporting files. The insta
 
 ## Pick a Skill
 
-Open the [catalog](/Skills/#explore), check its description and constraints, and inspect its source before using it.
+Open **Library → Unravel Skills**, check its description and constraints, and inspect its source before using it.
 
 ## Copy the entire folder
 
-Clone the repository and copy the desired `skills/<name>/` directory into your Agent client's Skills location. The repository README currently documents these **Windows examples**:
+Clone the repository and copy the desired `skills/<name>/` directory into your Agent client's Skills location. The following paths are Windows examples. Confirm the configured location in your client.
 
 | Client | Example location |
 | --- | --- |
@@ -32,4 +32,4 @@ npx skills add unraveltao/Skills
 3. Test a harmless, read-only request and confirm the correct Skill was actually loaded.
 4. Check platform dependencies, permissions, and safety limits separately.
 
-Continue with [Using Skills](/Skills/docs/guides/using-skills/).
+Continue with [Using Skills](../guides/using-skills.md).

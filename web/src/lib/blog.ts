@@ -1,10 +1,10 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { renderMarkdown } from './markdown';
 
 const contentRoot = resolve(process.cwd(), 'src/content/blog');
 
-export const posts = [
+const seriesPosts = [
   {
     slug: 'skill-candidate',
     title: 'A Task Worth Turning into an Agent Skill?',
@@ -159,31 +159,33 @@ export const posts = [
     seriesDescription: 'Design reliable Skills for realistic, multi-step work.',
     file: 's2-08-release-monitor-maintain.md',
   },
-] as const;
+];
 
-export type BlogPost = (typeof posts)[number];
+export type BlogPost = (typeof seriesPosts)[number];
 
-export const blogSeries = [
-  {
-    id: 'skill-authoring',
-    number: 1,
-    title: 'Skill Authoring Series',
-    description: 'Follow the process from first idea to a maintained Skill.',
-    posts: posts.filter((post) => post.seriesId === 'skill-authoring'),
-  },
-  {
-    id: 'advanced-skill-design',
-    number: 2,
-    title: 'Advanced Skill Design',
-    description: 'Design reliable Skills for realistic, multi-step work.',
-    posts: posts.filter((post) => post.seriesId === 'advanced-skill-design'),
-  },
-] as const;
+// Keep published series slugs stable. New standalone notes need just a file and an H1.
+const registered=new Set(seriesPosts.map(p=>p.file));
+const notes = readdirSync(contentRoot).filter(file=>file.endsWith('.md')&&!registered.has(file)).sort().map((file,index)=>{
+  const slug=file.slice(0,-3);
+  const markdown=readFileSync(join(contentRoot,file),'utf8');
+  const title=markdown.match(/^#\s+([^\r\n]+)/)?.[1]?.trim();
+  const summary=markdown.split(/\r?\n\s*\r?\n/)[1]?.trim().replace(/\s+/g,' ').slice(0,220);
+  if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)||!title||!summary)throw Error('Expected a slug, H1 and opening paragraph in '+file);
+  return {slug,file,title,summary,seriesId:'notes',seriesNumber:3,order:index+1,
+    seriesTitle:'Notes',seriesDescription:'Field notes and experiments from the workbench.'};
+});
+export const posts: BlogPost[]=[...seriesPosts,...notes];
+if(new Set(['hello-world',...posts.map(p=>p.slug)]).size!==posts.length+1)throw Error('Duplicate article slug');
+export const blogSeries=Array.from(new Set(posts.map(p=>p.seriesId))).map(id=>{
+  const members=posts.filter(p=>p.seriesId===id).sort((a,b)=>a.order-b.order);
+  const first=members[0];
+  return {id,number:first.seriesNumber,title:first.seriesTitle,description:first.seriesDescription,posts:members};
+});
 
 export function getBlogPost(slug: string, assetBase = '') {
   const post = posts.find((item) => item.slug === slug);
   if (!post) return undefined;
 
   const markdown = readFileSync(join(contentRoot, post.file), 'utf8');
-  return { ...post, html: renderMarkdown(markdown, undefined, undefined, assetBase) };
+  return { ...post, html: renderMarkdown(post.seriesId==='notes'?markdown.replace(/^#[^\n]*\n/,''):markdown, undefined, undefined, assetBase) };
 }
