@@ -1,0 +1,7 @@
+{
+  "name": "Caveman",
+  "type": "Token optimization",
+  "description": "Skills and proxy tooling for reducing verbose responses and tool output.",
+  "sourceUrl": "https://github.com/JuliusBrussee/caveman",
+  "status": "Collected"
+}

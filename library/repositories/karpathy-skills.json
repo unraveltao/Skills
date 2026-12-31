@@ -1,0 +1,7 @@
+{
+  "name": "Karpathy Skills",
+  "type": "Engineering guidelines",
+  "description": "Coding-agent behavior guidelines derived from Andrej Karpathy's observations about LLM coding pitfalls.",
+  "sourceUrl": "https://github.com/multica-ai/andrej-karpathy-skills",
+  "status": "Collected"
+}
