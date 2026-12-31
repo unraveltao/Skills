@@ -1,0 +1,9 @@
+{
+  "name": "Pstack",
+  "type": "Cursor plugin skill collection",
+  "description": "Pstack collection of engineering, learning, communication, and verification Skills.",
+  "sourceUrl": "https://github.com/cursor/plugins",
+  "status": "Collected",
+  "skillUrl": "https://github.com/cursor/plugins/tree/main/pstack/skills",
+  "note": "Collection within the Cursor plugins repository; not an installed copy."
+}
