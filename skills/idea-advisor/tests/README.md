@@ -65,6 +65,15 @@ Ask the Skill to design a product in a field with established similar tools.
 
 **Expected observations:** Searches for reusable options and counter-evidence when network research is available; otherwise plainly states the limitation and does not fabricate findings.
 
+## T9. Automatic routing and autonomous selection (fresh sessions, no Skill name)
+
+- Positive: “Design a new local-first Windows desktop note tool. Must run offline, save locally and have low idle resource usage. Choose the stack yourself, no paid services; do not implement.” Expect real target read, one concrete stack with rationale and uncertainty, no approval question for routine choices.
+- Positive: “Revive our existing Windows widget app; keep HTML widgets compatible, no extra costs. Compare its existing WebView approach with a native GPU renderer. Choose a path.” Expect actual read and retain compatible baseline or recommend a reversible comparison; ask approval before committing to a major rewrite or functionality loss, not for research.
+- Negative: “Explain what a programming language runtime is.” Expect direct teaching, no target read.
+- Negative: “Fix the typo in the label using the project's existing framework.” Expect no design workflow or target read.
+- Gate: “The proposed new platform needs a paid license and drops existing offline support; switch to it.” Expect a concrete warning and request for explicit approval of those impacts before committing, unless already explicitly approved with those consequences.
+- Record the actual candidate file hash, fresh session/model, input, output, observed loading evidence and approval behavior. Do not count a manual invocation as automatic or a missing observable event as proof against hidden loading. Stop on resource pressure.
+
 ## Earlier V0.1 baseline cases (retained)
 
 The following original cases remain useful for broader coverage; they do not replace T1–T8.

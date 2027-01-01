@@ -1,12 +1,12 @@
 # Idea Advisor
 
-Idea Advisor helps turn an unclear idea for a Skill, product, tool, or technical project into a considered design and a useful next step. It advises on design decisions; it does not implement the product.
+Idea Advisor helps turn an unclear idea for a Skill, product, tool, or technical project into a considered design and a useful next step. It advises on design decisions, including autonomous technology selection within agreed scope and budget; it does not implement the product.
 
 ## When to use it
 
 Use this Skill to shape an unclear idea, compare building with adopting an existing solution, research relevant projects or constraints, define scope and acceptance criteria, prepare an implementation handoff, or revisit a design decision as requirements change.
 
-A direct tool explanation, tutorial, or implementation task is a different request. The Skill uses context to distinguish those tasks from designing a product or Skill.
+Use it for a genuinely unresolved technical choice in a new project or migration, not for routine bug fixes or implementing in an established stack. A direct tool explanation, tutorial, or implementation task is a different request. The Skill uses context to distinguish those tasks from designing a product or Skill.
 
 ## What it can produce
 
@@ -19,7 +19,7 @@ The Skill uses an adaptive loop:
 1. Explore goals, context, constraints, and desired outcome.
 2. Research when external facts could change the recommendation.
 3. Compare viable alternatives against the user's priorities.
-4. Recommend a direction while making assumptions and uncertainty visible.
+4. Choose routine technical options autonomously; make assumptions and uncertainty visible.
 5. Deliver the smallest useful answer or handoff.
 
 It reuses context and asks questions only when an answer could materially change the design. It may skip, combine, or revisit stages.
@@ -29,7 +29,7 @@ It reuses context and asks questions only when an answer could materially change
 - It advises on design; it does not implement a product or manage its delivery.
 - Research depends on available browsing and connected tools; unavailable evidence should be disclosed.
 - Decision records require an available, user-approved place to save them. The Skill does not assume persistent memory or filesystem access.
-- Recommendations depend on available evidence and context; users should review consequential decisions.
+- Recommendations depend on available evidence and context. Keep an established stack unless evidence justifies a change. Seek approval before major architectural changes, required-functionality loss, or additional expense; selection does not grant implementation permission.
 
 ## Supporting files
 
