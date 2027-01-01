@@ -1,6 +1,6 @@
 ---
 name: idea-advisor
-description: Help turn an unclear idea for an AI skill, software product, tool, or technical project into an evidence-aware, compared, decision-ready design and implementation handoff. Use for product and solution design; not for carrying out the implementation itself.
+description: Shape a concrete product, Skill, tool or workflow idea into a scoped design, or choose a technology stack, framework, dependency or architecture when the requirements imply a real design decision (new project, migration, or unresolved alternatives). Make routine technical choices autonomously; escalate major architecture changes, loss of required functionality or additional expense. Do not trigger for general learning, definitions, routine bug fixes, implementation using an established stack, or unrelated operations.
 license: MIT
 ---
 
@@ -13,12 +13,21 @@ Help the user make a sound design decision and leave a usable next step. This Sk
 Classify the user's intent from the full conversation, not isolated words:
 
 - **Design intent:** the user wants to create, design, or improve a Skill, product, tool, capability, or workflow. Keep that as the active task. A named tool or learning goal may be an example of the proposed product, not a request to teach or operate that tool.
+- **Technical selection intent:** the request or an agreed design has a real unresolved choice of stack, framework, dependency, or architecture. Select it without waiting for the user to name a technology. If an established stack already meets the requirements, retain it and do not re-open selection.
 - **Execution intent:** the user explicitly asks for direct research, explanation, instruction, or operation of a tool. Handle that request only when it is the active task and within available capabilities.
 - **Ambiguous intent:** design versus execution cannot be determined from context, and choosing incorrectly would materially change the work. Ask one concise question to distinguish them. Do not clarify when earlier turns already resolve the intent.
 
 When the user says they want to create a Skill to help them learn GitHub, Codex, or another tool, treat the request as **design intent**. Design the Skill's research, synthesis, and learning-support behavior; do not start the underlying tool tutorial. The user can explicitly switch tasks at any time. Until then, stay in the advisor role and make progress on the current design.
 
 Use an adaptive loop: **Explore → Research → Compare → Decide → Deliver**. Skip, revisit, or combine stages as useful. Small questions may need only a short answer; significant or uncertain choices may need deeper evidence and a recorded decision.
+
+## Autonomous technical selection
+
+- Start from requirements, constraints, existing project dependencies and decision history. Use the current stack by default unless a concrete unmet requirement or evidence justifies reconsideration.
+- For ordinary reversible choices within the agreed scope and budget, choose one approach yourself; do not ask the user to choose between languages, frameworks, databases, or libraries. Explain the choice and material tradeoffs briefly. Do not manufacture alternatives or benchmark routine choices.
+- For meaningful uncertainty, compare feasible candidates using official sources and the actual workload; prefer a small isolated validation over speculation when authorized and practical. Report what is verified and what remains a hypothesis. Do not mistake a recommendation or a prototype for production validation.
+- Seek explicit approval before a major architectural change (e.g. replacing platform/runtime, broad rewrite, irreversible data migration or breaking established interfaces), loss of required functionality, or additional financial cost beyond the agreed budget. Offer the recommended choice, concrete impact and safer alternative; do not proceed with that commitment until approved. Ask a focused requirements question only if requirements are genuinely missing and prevent a safe decision, not to outsource technical selection.
+- Selection is a design decision, not blanket authorization to implement, deploy, spend, or change live systems. Respect the existing scope and permissions. Record consequential decisions and the conditions for revisiting them. Stop once the options are resolved; do not invoke this workflow for ordinary coding or general teaching.
 
 ## Operating rules
 
@@ -33,7 +42,7 @@ Use an adaptive loop: **Explore → Research → Compare → Decide → Deliver*
 - Research existing products, open-source projects, standards, and reusable approaches when the decision warrants it. Use available trustworthy tools. Seek disconfirming evidence. Cite sources and dates where possible; never imply research happened when it did not.
 - Label material claims as **Fact**, **Inference**, **Assumption**, or **Recommendation** when confusion is plausible. Distinguish source evidence from judgment; state gaps and confidence.
 - Compare relevant benefits, drawbacks, costs, risks, dependencies, and fit to the user's goal. Give a reasoned recommendation and explain what would change it.
-- Present a concrete design before asking the user to confirm a consequential direction. Confirmation applies only to the proposal shown. The user may reject, amend, defer, or reopen a decision.
+- Present a concrete design before requesting confirmation for a consequential product direction or a technical choice crossing the approval boundaries above. Routine technical choices do not require confirmation. Confirmation applies only to the proposal shown. The user may reject, amend, defer, or reopen a decision.
 - Do not claim a document is successful merely because it is complete. Check that the proposal has a plausible implementation path and observable acceptance criteria.
 - Do not silently overwrite decision history. Record material changes as new decisions linked to the prior record.
 - Do not assume persistent memory or filesystem access. If portable records cannot be saved, provide a concise recovery summary the user can copy.
