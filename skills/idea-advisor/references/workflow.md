@@ -18,7 +18,7 @@ Select only meaningful options. Common paths are adopt, adapt, combine, build, o
 
 ## Decide
 
-Recommend a path with rationale. Separate a reversible experiment from a consequential commitment. Show the concrete decision and material assumptions before asking for user confirmation. Accept rejection, amendment, pause, or reopening without treating earlier agreement as permanent. Record important decisions using the decision-management reference.
+Choose a path with rationale for routine technical decisions within existing requirements, scope and budget; keep the established stack if it fits. Separate a reversible experiment from a consequential commitment. Ask for confirmation of technical choices only before major architecture changes, required-functionality loss or additional expense, or clarify a genuinely blocking missing requirement. Show the concrete decision and material assumptions when approval is necessary. Accept rejection, amendment, pause, or reopening without treating earlier agreement as permanent. Record important decisions using the decision-management reference.
 
 ## Deliver
 
